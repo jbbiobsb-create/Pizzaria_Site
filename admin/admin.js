@@ -5,7 +5,7 @@ import { icone, hidratarIcones } from '../js/icons.js';
 
 hidratarIcones();
 
-const $login = qs('#login'), $app = qs('#app');
+const $login = qs('#login'), $app = qs('#app'), $formLogin = qs('[data-login]'), $formCodigo = qs('[data-codigo]');
 let pedidos = []; let config = null; let somLigado = localStorage.getItem('adm_som') !== '0'; let vistos = new Set(); let canal = null; let timerPoll = null;
 
 // ------------------------------------------------------------------ auth
@@ -23,7 +23,6 @@ qsa('[data-sair]').forEach((b) => b.addEventListener('click', () => supabase.aut
 
 // ------------------------------------------------------------------ 2FA (TOTP)
 // Quem ativou precisa do código a cada login; o banco (is_equipe) recusa sessão sem ele.
-const $formLogin = qs('[data-login]'), $formCodigo = qs('[data-codigo]');
 function mostrarLogin(codigo) { $formLogin.hidden = codigo; $formCodigo.hidden = !codigo; if (codigo) $formCodigo.codigo.focus(); }
 $formCodigo.addEventListener('submit', async (ev) => {
   ev.preventDefault();
