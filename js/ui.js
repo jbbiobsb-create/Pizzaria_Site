@@ -120,7 +120,7 @@ export function montarFooter() {
       <div class="container">
         <div>
           <h2 class="footer-titulo">${esc(c.nome)}</h2>
-          <p>${esc(c.slogan || '')} · desde ${c.fundacao || 2022}</p>
+          <p>${esc(c.slogan || '')} · desde ${esc(c.fundacao || 2022)}</p>
           <div style="margin-top:8px">${lojas}</div>
           <p>${esc(resumoHorario(c.horario))}</p>
         </div>
@@ -448,7 +448,7 @@ export function montarEntrega(raiz, opts = {}) {
     if (emUso) {
       // já escolhido: resumo com taxa e "trocar" (0 toques)
       form.hidden = true; lembrado.hidden = true; resumo.hidden = false;
-      resumo.innerHTML = `<b>${esc(resumoEndereco(e.endereco))}</b> · ${esc(e.endereco.bairro || '')}<br><span class="taxa-linha">Taxa <b>${brl(e.taxa)}</b>${e.a_confirmar ? ' <span class="muted">(a confirmar pela pizzaria)</span>' : e.distancia_km ? ` · ${e.distancia_km} km` : ''}${e.loja_nome ? ` · sai da loja ${esc(e.loja_nome)}` : ''}${CFG ? ` · chega em ${faixaMin(CFG.tempo_entrega_min, CFG.tempo_entrega_max)} depois de confirmar` : ''}</span> <button type="button" class="btn btn-ghost btn-sm" data-trocar-endereco>${icone('lapis')} trocar</button>`;
+      resumo.innerHTML = `<b>${esc(resumoEndereco(e.endereco))}</b> · ${esc(e.endereco.bairro || '')}<br><span class="taxa-linha">Taxa <b>${brl(e.taxa)}</b>${e.a_confirmar ? ' <span class="muted">(a confirmar pela pizzaria)</span>' : e.distancia_km ? ` · ${esc(e.distancia_km)} km` : ''}${e.loja_nome ? ` · sai da loja ${esc(e.loja_nome)}` : ''}${CFG ? ` · chega em ${esc(faixaMin(CFG.tempo_entrega_min, CFG.tempo_entrega_max))} depois de confirmar` : ''}</span> <button type="button" class="btn btn-ghost btn-sm" data-trocar-endereco>${icone('lapis')} trocar</button>`;
       qs('[data-trocar-endereco]', resumo).addEventListener('click', () => { abrirForm(e.endereco); });
     } else if (lemb && lemb.rua) {
       // endereço lembrado do último pedido: "Usar este" em 1 toque
@@ -493,7 +493,7 @@ export function montarEntrega(raiz, opts = {}) {
       lista.innerHTML = lojas.map((l) => `<button type="button" role="radio" aria-checked="${l.slug === atual?.slug}" class="opcao ${l.slug === atual?.slug ? 'ativo' : ''}" data-loja="${esc(l.slug)}"><b>${icone('loja')} ${esc(l.nome)}</b><small>${esc(enderecoLoja(l))}${l.slug === atual?.slug && perto ? ' · a mais perto de você' : l.principal && l.slug === atual?.slug ? ' · loja principal' : ''}</small></button>`).join('');
       qsa('[data-loja]', lista).forEach((b) => b.addEventListener('click', () => escolherLoja(lojaPorSlug({ lojas }, b.dataset.loja))));
       resumo.hidden = false;
-      resumo.innerHTML = `Fica pronta em <b>${faixaMin(c.tempo_retirada_min, c.tempo_retirada_max)}</b> · sem taxa<br><span class="muted">${esc(resumoHorario(c.horario))}</span>`;
+      resumo.innerHTML = `Fica pronta em <b>${esc(faixaMin(c.tempo_retirada_min, c.tempo_retirada_max))}</b> · sem taxa<br><span class="muted">${esc(resumoHorario(c.horario))}</span>`;
     });
   }
   function escolherLoja(l) {

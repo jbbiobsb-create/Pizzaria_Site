@@ -285,7 +285,7 @@ function montarBusca() {
     try {
       const [ps, c] = await Promise.all([pedidosPorTelefone(inp.value), config().catch(() => ({}))]);
       // sem link: o id do pedido só fica com quem fez o pedido (evita ver endereço de terceiros pelo celular)
-      lista.innerHTML = ps.length ? ps.map((p) => `<div class="item"><div><b>#${esc(p.numero)} · ${esc(STATUS[p.status]?.rotulo || p.status)}</b><small>${dataHoraBR(p.criado_em)} · ${brl(p.total)} · ${esc(p.resumo || '')}</small></div>
+      lista.innerHTML = ps.length ? ps.map((p) => `<div class="item"><div><b>#${esc(p.numero)} · ${esc(STATUS[p.status]?.rotulo || p.status)}</b><small>${dataHoraBR(p.criado_em)}</small></div>
           <a class="btn btn-sm btn-wa" href="${whatsappLink(c.whatsapp, `Olá! Quero saber do pedido #${p.numero} (celular ${inp.value}).`)}" target="_blank" rel="noopener" aria-label="Perguntar sobre o pedido ${esc(p.numero)} no WhatsApp">${icone('wa')} WhatsApp</a></div>`).join('')
         + '<p class="muted small" style="margin-top:10px">Por segurança, os detalhes só abrem no aparelho que fez o pedido. Precisa do link? Peça pelo WhatsApp.</p>'
         : '<p class="muted small">Não achamos esse pedido. Procure pelo celular usado no pedido.</p>';

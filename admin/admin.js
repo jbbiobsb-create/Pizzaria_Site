@@ -136,11 +136,11 @@ function preencherLoja() {
   for (const k of ['nome', 'telefone', 'whatsapp', 'instagram', 'tempo_entrega_min', 'tempo_entrega_max', 'tempo_retirada_min', 'tempo_retirada_max', 'raio_entrega_km', 'taxa_padrao', 'pedido_minimo', 'chave_pix', 'pix_nome', 'sobre_massa', 'aviso_preparo']) if (f.elements[k]) f.elements[k].value = config[k] ?? '';
   f.elements.aceita_entrega.checked = !!config.aceita_entrega; f.elements.aceita_retirada.checked = !!config.aceita_retirada;
   for (const p of ['pix', 'cartao_entrega', 'dinheiro']) f.elements['pg_' + p].checked = (config.pagamentos || []).includes(p);
-  qs('[data-horarios]').innerHTML = DIAS_ORDEM.map((d) => `<label>${DIAS[d]}<div class="dupla"><input type="time" name="h_${d}_ini" value="${config.horario?.[d]?.[0] || ''}"><input type="time" name="h_${d}_fim" value="${config.horario?.[d]?.[1] || ''}"></div></label>`).join('');
+  qs('[data-horarios]').innerHTML = DIAS_ORDEM.map((d) => `<label>${DIAS[d]}<div class="dupla"><input type="time" name="h_${d}_ini" value="${esc(config.horario?.[d]?.[0] || '')}"><input type="time" name="h_${d}_fim" value="${esc(config.horario?.[d]?.[1] || '')}"></div></label>`).join('');
   renderFaixas(config.faixas_taxa || []);
 }
 function renderFaixas(lista) {
-  qs('[data-faixas]').innerHTML = lista.map((fx, i) => `<div>até <input type="number" step="0.1" data-fx-km="${i}" value="${fx.ate_km}"> km → R$ <input type="number" step="0.01" data-fx-taxa="${i}" value="${fx.taxa}"> <button type="button" class="btn btn-sm btn-ghost" data-fx-rm="${i}">×</button></div>`).join('');
+  qs('[data-faixas]').innerHTML = lista.map((fx, i) => `<div>até <input type="number" step="0.1" data-fx-km="${i}" value="${esc(fx.ate_km)}"> km → R$ <input type="number" step="0.01" data-fx-taxa="${i}" value="${esc(fx.taxa)}"> <button type="button" class="btn btn-sm btn-ghost" data-fx-rm="${i}">×</button></div>`).join('');
   qsa('[data-fx-rm]').forEach((b) => b.addEventListener('click', () => { const l = lerFaixas(); l.splice(Number(b.dataset.fxRm), 1); renderFaixas(l); }));
 }
 function lerFaixas() { return qsa('[data-fx-km]').map((i, n) => ({ ate_km: Number(i.value), taxa: Number(qs(`[data-fx-taxa="${n}"]`).value) })).filter((f) => f.ate_km > 0).sort((a, b) => a.ate_km - b.ate_km); }
@@ -219,7 +219,7 @@ function cardPedido(p) {
   return `<div class="pedido-card ${p.status === 'recebido' ? 'novo' : ''} ${p.agendado_para ? 'agendado' : ''}" data-abrir="${p.id}">
     <div class="cab"><span>#${p.numero} ${esc(p.cliente_nome)}</span><small>${horaBR(p.criado_em)}</small></div>
     <div class="itens">${esc(itens)}</div>
-    <div class="meta"><span>${p.tipo_entrega === 'entrega' ? icone('moto') + ' Entrega' : icone('loja') + ' Retirada'}</span><span>${PAGAMENTOS[p.pagamento]?.rotulo.split(' ')[0] || p.pagamento}</span><span><b>${brl(p.total)}</b></span>${ag}</div>
+    <div class="meta"><span>${p.tipo_entrega === 'entrega' ? icone('moto') + ' Entrega' : icone('loja') + ' Retirada'}</span><span>${esc(PAGAMENTOS[p.pagamento]?.rotulo.split(' ')[0] || p.pagamento)}</span><span><b>${brl(p.total)}</b></span>${ag}</div>
     ${p.lojas ? `<div class="small muted">${icone('loja')} Loja ${esc(p.lojas.nome)}</div>` : ''}
     ${etiquetasIntegracao(p)}${etiquetaCashback(p)}
     <div class="acoes">
@@ -330,7 +330,7 @@ function abrirDetalhe(id) {
       ${p.saipos_status === 'erro' ? `<button class="btn btn-sm btn-outline" data-reenviar="${p.id}">${icone('seta-dir')} Reenviar à Saipos</button>` : ''}
     </div>
     ${p.observacoes ? `<p class="aviso aviso-ic" style="margin-top:8px">${icone('nota')}<span>${esc(p.observacoes)}</span></p>` : ''}
-    <p class="small muted" style="margin-top:10px">${(p.status_historico || []).map((h) => `${STATUS[h.status]?.rotulo || h.status} ${horaBR(h.em)}`).join(' → ')}</p>
+    <p class="small muted" style="margin-top:10px">${(p.status_historico || []).map((h) => `${esc(STATUS[h.status]?.rotulo || h.status)} ${horaBR(h.em)}`).join(' → ')}</p>
     <div class="acoes no-print"><button class="btn btn-outline" data-imprimir>${icone('impressora')} Imprimir</button></div>
   </div>`;
   qsa('#modal-pedido [data-st]').forEach((b) => b.addEventListener('click', () => mudarStatus(b.dataset.id, b.dataset.st)));
@@ -345,9 +345,9 @@ async function carregarCardapio() {
     supabase.from('tamanhos').select('*').order('ordem'), supabase.from('sabores').select('*').order('ordem'),
     supabase.from('sabor_precos').select('*'), supabase.from('produtos').select('*').order('ordem')]);
   const mapa = {}; (precos || []).forEach((p) => (mapa[`${p.sabor_id}-${p.tamanho_id}`] = p.preco));
-  qs('[data-sabores]').innerHTML = `<table><thead><tr><th>Disp.</th><th>Sabor</th>${tamanhos.map((t) => `<th>${t.nome}</th>`).join('')}<th></th></tr></thead><tbody>${sabores.map((s) => `<tr data-sabor="${s.id}">
+  qs('[data-sabores]').innerHTML = `<table><thead><tr><th>Disp.</th><th>Sabor</th>${tamanhos.map((t) => `<th>${esc(t.nome)}</th>`).join('')}<th></th></tr></thead><tbody>${sabores.map((s) => `<tr data-sabor="${s.id}">
     <td><input type="checkbox" data-disp ${s.disponivel ? 'checked' : ''}></td>
-    <td><b>${esc(s.nome)}</b><br><small class="muted">${esc(s.tipo)}${s.tags?.length ? ' · ' + s.tags.join(', ') : ''}${s.codigo_saipos ? ' · Saipos ' + esc(s.codigo_saipos) : ''}</small><br><textarea data-desc rows="2" style="width:100%;min-width:240px;font-size:.8rem;margin-top:4px;border:1px solid var(--linha);border-radius:6px;padding:4px 6px">${esc(s.descricao || '')}</textarea></td>
+    <td><b>${esc(s.nome)}</b><br><small class="muted">${esc(s.tipo)}${s.tags?.length ? ' · ' + esc(s.tags.join(', ')) : ''}${s.codigo_saipos ? ' · Saipos ' + esc(s.codigo_saipos) : ''}</small><br><textarea data-desc rows="2" style="width:100%;min-width:240px;font-size:.8rem;margin-top:4px;border:1px solid var(--linha);border-radius:6px;padding:4px 6px">${esc(s.descricao || '')}</textarea></td>
     ${tamanhos.map((t) => `<td>${(t.grupo === 'calzone') === (s.tipo === 'calzone') ? `<input type="number" step="0.01" data-tam="${t.id}" value="${mapa[`${s.id}-${t.id}`] ?? ''}" placeholder="—">` : '<span class="muted">—</span>'}</td>`).join('')}
     <td><button class="btn" data-salvar-sabor>Salvar</button></td></tr>`).join('')}</tbody></table>`;
   qsa('[data-salvar-sabor]').forEach((b) => b.addEventListener('click', async () => {
@@ -406,8 +406,8 @@ function preencherFidelidade() {
   f.elements.validade_dias.value = fid.validade_dias; f.elements.min_resgate.value = fid.min_resgate; f.elements.max_pct_pedido.value = fid.max_pct_pedido;
   qs('[data-niveis]').innerHTML = (fid.niveis || []).map((n, i) => `<div class="linha-campos tres" data-nivel="${i}">
     <div class="campo"><label>Nome</label><input data-n-nome value="${esc(n.nome)}"></div>
-    <div class="campo"><label>A partir de (pedidos em 90 dias)</label><input data-n-min type="number" min="0" value="${n.min_pedidos_90d}"></div>
-    <div class="campo"><label>Cashback (%)</label><input data-n-pct type="number" step="0.5" min="0" max="100" value="${n.pct}"></div></div>`).join('');
+    <div class="campo"><label>A partir de (pedidos em 90 dias)</label><input data-n-min type="number" min="0" value="${esc(n.min_pedidos_90d)}"></div>
+    <div class="campo"><label>Cashback (%)</label><input data-n-pct type="number" step="0.5" min="0" max="100" value="${esc(n.pct)}"></div></div>`).join('');
   qs('[data-cliente-fid]').innerHTML = '';
 }
 qs('[data-form-fidelidade]').addEventListener('submit', async (ev) => {

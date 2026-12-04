@@ -171,3 +171,13 @@ begin
 end $$;
 revoke execute on function public.lgpd_limpeza() from public, anon, authenticated;
 select cron.schedule('lgpd-limpeza', '17 6 * * *', 'select public.lgpd_limpeza()');   -- 03:17 em Brasília
+
+-- ---------------------------------------------------------------- 8. busca por celular
+-- Quem digita um celular qualquer vê só número, status e hora; total e itens ficam no link do pedido.
+create or replace function public.pedidos_por_telefone(p_telefone text) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object(
+      'numero', pd.numero, 'status', pd.status, 'tipo_entrega', pd.tipo_entrega, 'criado_em', pd.criado_em)
+    order by pd.criado_em desc), '[]')
+  from (select * from public.pedidos where cliente_telefone = so_digitos(p_telefone) and criado_em > now() - interval '2 days' order by criado_em desc limit 5) pd;
+$$;

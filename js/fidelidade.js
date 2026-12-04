@@ -112,13 +112,13 @@ export function abrirRegulamento(cfg) {
   const ns = niveis(cfg);
   const b = nivelBase(cfg); const outros = ns.slice(1);
   const niveisTxt = outros.length
-    ? `${b.pct}% (${esc(b.nome)})${outros.map((n) => ` ou ${n.pct}% (${esc(n.nome)}, a partir de ${n.min_pedidos_90d} pedidos em 90 dias)`).join('')}`
-    : `${b.pct}%`;
+    ? `${esc(b.pct)}% (${esc(b.nome)})${outros.map((n) => ` ou ${esc(n.pct)}% (${esc(n.nome)}, a partir de ${esc(n.min_pedidos_90d)} pedidos em 90 dias)`).join('')}`
+    : `${esc(b.pct)}%`;
   const el = criarSheet('sheet-regulamento', {
     titulo: 'Como funciona o Clube',
     sub: 'Pediu, ganhou. Parte do que você paga volta para a próxima pizza.',
     corpo: `
-      <div class="niveis-grade">${ns.map((n) => `<div class="nivel-box ${(NIVEIS_UI[n.nome] || NIVEIS_UI.Bronze).classe}">${icone('medalha')}<b>${esc(n.nome)}</b><span>${esc(n.pct)}%</span><small>${Number(n.min_pedidos_90d) > 0 ? `${n.min_pedidos_90d}+ pedidos em 90 dias` : 'a partir do 1º pedido'}</small></div>`).join('')}</div>
+      <div class="niveis-grade">${ns.map((n) => `<div class="nivel-box ${(NIVEIS_UI[n.nome] || NIVEIS_UI.Bronze).classe}">${icone('medalha')}<b>${esc(n.nome)}</b><span>${esc(n.pct)}%</span><small>${Number(n.min_pedidos_90d) > 0 ? `${esc(n.min_pedidos_90d)}+ pedidos em 90 dias` : 'a partir do 1º pedido'}</small></div>`).join('')}</div>
       <ol class="regulamento">
         <li>A cada pedido feito no site, concluído (entregue ou retirado) e pago, você recebe cashback: ${niveisTxt}, calculado sobre o valor dos produtos efetivamente pago (sem taxa de entrega, sem a parte paga com cashback ou cupom).</li>
         <li>O cashback é creditado no celular informado no pedido e fica disponível assim que o pedido é concluído. Pedidos cancelados ou estornados não geram cashback; se já tiver sido creditado, o valor é retirado do saldo.</li>

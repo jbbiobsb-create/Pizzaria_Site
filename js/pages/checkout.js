@@ -69,9 +69,9 @@ function renderItens() {
         <b>${esc(i.nome)}</b>
         ${i.descricao ? `<small>${esc(i.descricao)}</small>` : ''}
         ${i.observacao ? `<small>Obs.: ${esc(i.observacao)}</small>` : ''}
-        <div class="qtd qtd-sm"><button type="button" data-q="${i.uid}" data-d="-1" aria-label="Diminuir quantidade">${icone('menos')}</button><span aria-live="polite">${i.quantidade}</span><button type="button" data-q="${i.uid}" data-d="1" aria-label="Aumentar quantidade">${icone('mais')}</button></div>
+        <div class="qtd qtd-sm"><button type="button" data-q="${esc(i.uid)}" data-d="-1" aria-label="Diminuir quantidade">${icone('menos')}</button><span aria-live="polite">${esc(i.quantidade)}</span><button type="button" data-q="${esc(i.uid)}" data-d="1" aria-label="Aumentar quantidade">${icone('mais')}</button></div>
       </div>
-      <div class="acoes"><span class="p">${brl(i.preco * i.quantidade)}</span><button type="button" class="remover" data-rm="${i.uid}" aria-label="Remover ${esc(i.nome)}">${icone('lixeira')}</button></div>
+      <div class="acoes"><span class="p">${brl(i.preco * i.quantidade)}</span><button type="button" class="remover" data-rm="${esc(i.uid)}" aria-label="Remover ${esc(i.nome)}">${icone('lixeira')}</button></div>
     </div>`).join('');
   qsa('[data-q]', el).forEach((b) => b.addEventListener('click', () => cart.alterarQtd(b.dataset.q, Number(b.dataset.d))));
   qsa('[data-rm]', el).forEach((b) => b.addEventListener('click', () => {
