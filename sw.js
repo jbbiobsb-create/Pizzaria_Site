@@ -7,14 +7,11 @@
  * Estratégias:
  *  - Navegação (HTML), CSS, JS e manifest: network-first, cache como reserva; sem rede → /offline.
  *  - Imagens e fontes locais: stale-while-revalidate.
- *  - esm.sh (supabase-js, só o painel /admin usa; o site público fala com o Supabase por fetch em js/supabase.js):
- *    stale-while-revalidate em cache próprio.
  *  - Supabase, ViaCEP, Nominatim, Google Maps e /admin: NUNCA passam pelo cache (o SW nem intercepta).
  */
-const VERSAO = '2026-09-30-7';
+const VERSAO = '2026-12-04-1';
 const CACHE_APP = 'app-' + VERSAO;
 const CACHE_MIDIA = 'midia-v1';   // imagens e fontes (sobrevive à troca de versão)
-const CACHE_CDN = 'cdn-v1';       // esm.sh (supabase-js)
 
 // Páginas pelo caminho limpo (Vercel cleanUrls); localmente o arquivo .html é tentado como reserva.
 const PAGINAS = ['/', '/cardapio', '/produto', '/carrinho', '/checkout', '/pedido', '/conta', '/offline'];
@@ -27,7 +24,6 @@ const MIDIA_INICIAL = ['/fonts/instrument-sans-var.woff2', '/fonts/young-serif.w
 
 // Hosts/caminhos que o SW deixa passar direto (dados, geolocalização, mapa, painel da equipe)
 const NAO_INTERCEPTAR = [/supabase\.(co|in)/, /viacep\.com\.br/, /nominatim\.openstreetmap\.org/, /maps\.google/, /google\.com\/maps/, /^\/admin(\/|$)/];
-const CDN = [/^https:\/\/esm\.sh\//];
 
 // ------------------------------------------------------------------ utilidades
 // Chave de cache de uma página: sem ".html", sem query/hash ("/index" e "/index.html" viram "/")
@@ -76,7 +72,7 @@ self.addEventListener('install', (ev) => {
 self.addEventListener('activate', (ev) => {
   ev.waitUntil((async () => {
     const chaves = await caches.keys();
-    await Promise.all(chaves.filter((k) => k.startsWith('app-') && k !== CACHE_APP).map((k) => caches.delete(k)));
+    await Promise.all(chaves.filter((k) => (k.startsWith('app-') && k !== CACHE_APP) || k === 'cdn-v1').map((k) => caches.delete(k)));
     if (self.registration.navigationPreload) { try { await self.registration.navigationPreload.disable(); } catch {} }
     await self.clients.claim();
   })());
@@ -98,10 +94,7 @@ self.addEventListener('fetch', (ev) => {
   const alvo = mesmaOrigem ? url.pathname : url.href;
   if (NAO_INTERCEPTAR.some((r) => r.test(alvo))) return;               // dados/painel: direto na rede
 
-  if (!mesmaOrigem) {
-    if (CDN.some((r) => r.test(url.href))) ev.respondWith(staleWhileRevalidate(req, CACHE_CDN));
-    return;                                                             // outros domínios: não intercepta
-  }
+  if (!mesmaOrigem) return;                                            // outros domínios: não intercepta
   if (req.mode === 'navigate') { ev.respondWith(paginaNetworkFirst(req)); return; }
   if (/\.(css|m?js|webmanifest|json)$/.test(url.pathname)) { ev.respondWith(arquivoNetworkFirst(req)); return; }
   if (/\.(png|jpe?g|webp|gif|svg|ico|avif|woff2?|ttf)$/.test(url.pathname)) { ev.respondWith(staleWhileRevalidate(req, CACHE_MIDIA)); }

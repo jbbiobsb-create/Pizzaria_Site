@@ -28,6 +28,14 @@
       <button class="btn btn-block btn-lg" type="submit">Entrar</button>
       <p class="small muted center" style="margin-top:10px"><a href="/" class="link-ic"><span class="ic-w" data-icone="seta-esq"></span>voltar ao site</a></p>
     </form>
+    <form class="painel" data-codigo hidden>
+      <h2 class="center">Verificação em 2 etapas</h2>
+      <p class="small muted center">Digite o código de 6 dígitos do seu app autenticador.</p>
+      <div class="campo"><label for="codigo-2fa">Código</label><input id="codigo-2fa" name="codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"></div>
+      <div class="aviso erro" data-erro hidden></div>
+      <button class="btn btn-block btn-lg" type="submit">Confirmar</button>
+      <button class="btn btn-block btn-ghost" type="button" data-sair style="margin-top:6px">Sair</button>
+    </form>
   </div>
 
   <div id="app" hidden>
@@ -43,6 +51,7 @@
       <div class="topo-dir">
         <label class="switch" title="Fecha a loja para novos pedidos imediatos"><input type="checkbox" data-forcar-fechada><span data-forcar-txt>Loja aberta</span></label>
         <button class="btn btn-sm btn-outline" data-som></button>
+        <button class="btn btn-sm btn-outline" data-2fa hidden>Ativar 2FA</button>
         <button class="btn btn-sm btn-ghost" data-sair>Sair</button>
       </div>
     </header>
@@ -168,6 +177,18 @@
     </main>
   </div>
 
+  <dialog class="painel" data-dialogo-2fa style="max-width:360px">
+    <form data-form-2fa>
+      <h2>Ativar verificação em 2 etapas</h2>
+      <p class="small muted">Leia o QR code com Google Authenticator, Authy ou parecido e digite o código que aparecer. Depois disso o painel pede o código a cada login.</p>
+      <img data-qr alt="QR code para o app autenticador" width="200" height="200" style="display:block;margin:12px auto;background:#fff">
+      <p class="small muted center">Sem câmera? Chave: <code data-segredo></code></p>
+      <div class="campo"><label for="codigo-novo-2fa">Código</label><input id="codigo-novo-2fa" name="codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"></div>
+      <div class="aviso erro" data-erro hidden></div>
+      <button class="btn btn-block" type="submit">Ativar</button>
+      <button class="btn btn-block btn-ghost" type="button" data-cancelar-2fa style="margin-top:6px">Cancelar</button>
+    </form>
+  </dialog>
   <div class="modal-bg" id="modal-pedido"><div class="modal modal-lg"><button class="fechar" data-fechar>×</button><div data-detalhe></div></div></div>
   <audio id="som" preload="auto" src="data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU"></audio>
   <script type="module" src="/admin/admin.js"></script>

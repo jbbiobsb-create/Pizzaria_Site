@@ -97,7 +97,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://esm.sh; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; media-src 'self' data:; frame-src https://maps.google.com https://www.google.com; connect-src 'self' https://jifjovojwmlnsgoqdloh.supabase.co wss://jifjovojwmlnsgoqdloh.supabase.co https://esm.sh https://viacep.com.br https://nominatim.openstreetmap.org; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; media-src 'self' data:; frame-src https://maps.google.com https://www.google.com; connect-src 'self' https://jifjovojwmlnsgoqdloh.supabase.co wss://jifjovojwmlnsgoqdloh.supabase.co https://viacep.com.br https://nominatim.openstreetmap.org; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
         }
       ]
     }

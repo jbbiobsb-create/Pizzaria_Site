@@ -19,10 +19,49 @@ qs('[data-login]').addEventListener('submit', async (ev) => {
   const { error } = await supabase.auth.signInWithPassword({ email: f.email.value.trim(), password: f.senha.value });
   if (error) { erro.textContent = 'E-mail ou senha incorretos.'; erro.hidden = false; }
 });
-qs('[data-sair]').addEventListener('click', () => supabase.auth.signOut());
+qsa('[data-sair]').forEach((b) => b.addEventListener('click', () => supabase.auth.signOut()));
 
-function sair() { $login.hidden = false; $app.hidden = true; if (canal) { supabase.removeChannel(canal); canal = null; } clearInterval(timerPoll); }
+// ------------------------------------------------------------------ 2FA (TOTP)
+// Quem ativou precisa do código a cada login; o banco (is_equipe) recusa sessão sem ele.
+const $formLogin = qs('[data-login]'), $formCodigo = qs('[data-codigo]');
+function mostrarLogin(codigo) { $formLogin.hidden = codigo; $formCodigo.hidden = !codigo; if (codigo) $formCodigo.codigo.focus(); }
+$formCodigo.addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const erro = qs('[data-erro]', $formCodigo); erro.hidden = true;
+  const { data: f } = await supabase.auth.mfa.listFactors();
+  const fator = f?.totp?.[0];
+  const { error } = fator ? await supabase.auth.mfa.challengeAndVerify({ factorId: fator.id, code: $formCodigo.codigo.value.trim() }) : { error: true };
+  if (error) { erro.textContent = 'Código inválido. Confira o horário do celular e tente de novo.'; erro.hidden = false; return; }
+  $formCodigo.reset();
+  entrar((await supabase.auth.getSession()).data.session);
+});
+
+const $dlg = qs('[data-dialogo-2fa]'), $form2fa = qs('[data-form-2fa]'); let fatorNovo = null;
+qs('[data-2fa]').addEventListener('click', async () => {
+  const { data: f } = await supabase.auth.mfa.listFactors();
+  for (const x of f?.all || []) if (x.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: x.id });   // sobras de tentativa anterior
+  const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Painel' });
+  if (error) { toast('Não foi possível iniciar o 2FA: ' + error.message, 'erro'); return; }
+  fatorNovo = data.id;
+  qs('[data-qr]', $dlg).src = data.totp.qr_code;
+  qs('[data-segredo]', $dlg).textContent = data.totp.secret;
+  qs('[data-erro]', $dlg).hidden = true; $form2fa.reset();
+  $dlg.showModal();
+});
+qs('[data-cancelar-2fa]').addEventListener('click', async () => { $dlg.close(); if (fatorNovo) await supabase.auth.mfa.unenroll({ factorId: fatorNovo }); fatorNovo = null; });
+$form2fa.addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: fatorNovo, code: $form2fa.codigo.value.trim() });
+  if (error) { const e = qs('[data-erro]', $dlg); e.textContent = 'Código inválido. Tente o próximo que aparecer no app.'; e.hidden = false; return; }
+  fatorNovo = null; $dlg.close(); qs('[data-2fa]').hidden = true;
+  toast('Verificação em 2 etapas ativada');
+});
+
+function sair() { $login.hidden = false; $app.hidden = true; mostrarLogin(false); if (canal) { supabase.removeChannel(canal); canal = null; } clearInterval(timerPoll); }
 async function entrar(sessao) {
+  if (!sessao) return;
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') { $login.hidden = false; $app.hidden = true; mostrarLogin(true); return; }
   // só quem está na tabela "equipe" usa o painel (o banco também bloqueia pelas políticas RLS)
   const { data: ok } = await supabase.rpc('is_equipe');
   if (!ok) {
@@ -32,6 +71,8 @@ async function entrar(sessao) {
   }
   $login.hidden = true; $app.hidden = false;
   qs('[data-usuario]').textContent = sessao.user.email;
+  qs('[data-2fa]').hidden = aal?.currentLevel === 'aal2';
+  clearInterval(timerPoll); if (canal) { supabase.removeChannel(canal); canal = null; }   // entrar() roda de novo a cada renovação de sessão
   await carregarConfig();
   await carregarLojasFiltro();
   await carregarPedidos(true);
