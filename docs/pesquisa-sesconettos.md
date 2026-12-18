@@ -1,7 +1,7 @@
 # Pesquisa pública sobre a Sesconetto's (18/12/2026)
 
 Tudo o que se acha sobre a pizzaria na internet, para alimentar o site (história, blog, eventos, avaliações).
-Cada fato tem a fonte. **Conferir com a família antes de publicar**, principalmente o que está marcado ⚠️.
+Cada fato tem a fonte. **O texto-base aprovado pela gestão está em `conteudo-site-sesconettos.md`**: quando os dois divergirem, vale ele. **Conferir com a família antes de publicar**, principalmente o que está marcado ⚠️.
 
 ## Fontes
 1. Revista do Correio, "Pizza em família", 01/06/2025 — correiobraziliense.com.br/revista-do-correio/2025/06/7158982
