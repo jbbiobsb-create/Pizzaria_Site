@@ -1,5 +1,6 @@
 import { montarLayout, montarFooter, config } from '../ui.js';
-import { consultarPedido, pedidosPorTelefone, fidelidadeCriarPin } from '../api.js';
+import { consultarPedido, pedidosPorTelefone, fidelidadeCriarPin, avaliarPedido, avaliacaoDoPedido } from '../api.js';
+import { campoEstrelasHTML, estrelasHTML } from '../institucional.js';
 import { qs, qsa, esc, brl, param, toast, lerLS, mascaraTelefone, STATUS, FLUXO_ENTREGA, FLUXO_RETIRADA, rotuloPagamento, dataHoraBR, horaBR, whatsappLink, soDigitos, telefoneDiscavel, faixaMin, track } from '../util.js';
 import { LS } from '../config.js';
 import { icone } from '../icons.js';
@@ -29,7 +30,7 @@ async function carregar(pid) {
     const hist = Object.fromEntries((p.status_historico || []).map((h) => [h.status, h.em]));
     const et = eta(p, hist);
     const chave = JSON.stringify(p) + '|' + (et ? et.atrasado : '') + '|' + !!qs('[data-form-pin]');
-    if (document.activeElement && document.activeElement.closest('[data-form-pin]')) { /* mantém o DOM */ }
+    if (document.activeElement && document.activeElement.closest('[data-form-pin], [data-form-avaliar]')) { /* mantém o DOM */ }
     else if (chave !== chaveRender || !raiz.querySelector('.painel')) { chaveRender = chave; render(p); }
     clearTimeout(timer);
     if (!['entregue', 'cancelado'].includes(p.status)) timer = setTimeout(() => carregar(pid), ['saiu_entrega', 'pronto_retirada'].includes(p.status) ? 10000 : 15000);
@@ -136,6 +137,7 @@ function render(p) {
 
     <!-- Clube Sesconetto's: cashback previsto/creditado e criação do PIN (renderFidelidade) -->
     <div data-fidelidade></div>
+    <div data-avaliar></div>
 
     <div class="painel">
       <h2>Itens</h2>
@@ -160,6 +162,7 @@ function render(p) {
   if (statusAnterior && statusAnterior !== p.status) { try { navigator.vibrate?.([30, 40, 30]); } catch {} }
   statusAnterior = p.status;
   renderFidelidade(p, pinDigitado);
+  renderAvaliacao(p);
   qs('[data-copiar]')?.addEventListener('click', async () => { track('pix_copiado', { numero: p.numero }); try { await navigator.clipboard.writeText(p.pix.chave); toast('Chave Pix copiada'); } catch { toast('Selecione e copie a chave', 'erro'); } });
   qs('[data-salvar-link]')?.addEventListener('click', async () => {
     const url = location.href.replace(/[?&]novo=1/, '');
@@ -292,4 +295,46 @@ function montarBusca() {
     } catch { lista.innerHTML = '<p class="aviso erro">Não foi possível buscar agora.</p>'; }
   });
   if (inp.value) form.requestSubmit();
+}
+
+// ---------------------------------------------------------------
+// Avaliação do pedido (só entregue, até 30 dias; uma por pedido). Aprovada pela equipe antes de aparecer no site.
+const avaliacoes = new Map();
+async function renderAvaliacao(p) {
+  const el = qs('[data-avaliar]'); if (!el || p.status !== 'entregue') return;
+  const quando = (p.status_historico || []).find((h) => h.status === 'entregue')?.em || p.criado_em;
+  if (quando && Date.now() - new Date(quando).getTime() > 30 * 864e5) return;
+  let feita = avaliacoes.get(p.id);
+  if (feita === undefined) { try { feita = await avaliacaoDoPedido(p.id); } catch { return; } avaliacoes.set(p.id, feita || null); }
+  if (!el.isConnected) return;
+  if (feita) {
+    el.innerHTML = `<div class="painel avaliar-feito">${estrelasHTML(feita.nota)}<p class="small"><b>Obrigado pela avaliação!</b>${feita.comentario ? ` “${esc(feita.comentario)}”` : ''}</p></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="painel"><h2>Como estava a pizza?</h2>
+    <form data-form-avaliar novalidate>
+      ${campoEstrelasHTML('nota')}
+      <div class="campo"><label for="av-com">Conte em poucas palavras <span class="muted">opcional</span></label><textarea id="av-com" name="comentario" class="obs" maxlength="500" placeholder="Ex.: massa leve, chegou quentinha"></textarea></div>
+      <p class="aviso erro" data-erro hidden></p>
+      <button type="submit" class="btn btn-block">Enviar avaliação</button>
+      <p class="small muted" style="margin-top:8px">Aparece no site só o seu primeiro nome e a inicial do sobrenome, depois que a equipe revisar.</p>
+    </form></div>`;
+  const f = qs('[data-form-avaliar]', el);
+  f.addEventListener('change', () => { qs('[data-erro]', f).hidden = true; });
+  f.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const nota = Number(f.querySelector('[name="nota"]:checked')?.value || 0);
+    const erro = qs('[data-erro]', f);
+    if (!nota) { erro.textContent = 'Escolha de 1 a 5 estrelas.'; erro.hidden = false; return; }
+    const btn = qs('[type="submit"]', f); btn.disabled = true; btn.textContent = 'Enviando…';
+    try {
+      const r = await avaliarPedido(p.id, nota, f.comentario.value.trim() || null);
+      if (r && r.ok === false) throw new Error(r.erro || 'Não foi possível enviar.');
+      track('pedido_avaliado', { nota });
+      avaliacoes.set(p.id, { nota, comentario: f.comentario.value.trim() || null });
+      document.activeElement?.blur();
+      renderAvaliacao(p);
+      toast('Avaliação enviada. Obrigado!');
+    } catch (e) { erro.textContent = e.message || 'Sem conexão agora. Tente de novo.'; erro.hidden = false; btn.disabled = false; btn.textContent = 'Enviar avaliação'; }
+  });
 }

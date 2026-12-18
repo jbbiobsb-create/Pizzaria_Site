@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Eventos e festas · Sesconetto's Pizzeria</title>
+  <meta name="description" content="Aniversários, confraternizações e comemorações com pizza napolitana na Sesconetto's. Veja a agenda e peça um orçamento.">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/img/icons/favicon-48.png">
+  <link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sesconetto's">
+  <link rel="preload" href="/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/api.js">
+  <link rel="modulepreload" href="js/supabase.js">
+  <link rel="modulepreload" href="js/util.js">
+  <link rel="modulepreload" href="js/icons.js">
+  <link rel="modulepreload" href="js/cart.js">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/pwa.js">
+  <link rel="modulepreload" href="js/repetir.js">
+  <link rel="modulepreload" href="js/fidelidade.js">
+  <link rel="modulepreload" href="js/institucional.js">
+</head>
+<body data-inst="eventos">
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <main id="conteudo" tabindex="-1">
+    <section class="inst-hero">
+      
+      <div class="container">
+        <span class="inst-ic" data-icone="brinde"></span>
+        <h1>Eventos com pizza saindo do forno</h1>
+        <p>Aniversários, confraternizações e noites especiais. Conte o que você imagina e a gente monta a proposta.</p>
+      </div>
+    </section>
+    <section class="secao secao-agenda">
+      <div class="container inst-container">
+        <div data-agenda-wrap hidden>
+          <div class="secao-titulo"><h2>Próximos eventos</h2></div>
+          <div class="eventos-lista" data-agenda></div>
+        </div>
+      </div>
+    </section>
+    <section class="secao ">
+      <div class="container inst-container">
+        <div class="dois-col">
+          <div>
+            <h2>Comemore com a gente</h2>
+            <ul class="pontos lista-check">
+              <li><span class="ic" data-icone="check-circulo"></span><div><b>Aniversários e comemorações</b><br><span class="muted">Mesa reservada para o seu grupo, no almoço ou no jantar.</span></div></li>
+              <li><span class="ic" data-icone="check-circulo"></span><div><b>Confraternizações</b><br><span class="muted">Fim de ano, equipe, turma: cardápio fechado e valor por pessoa.</span></div></li>
+              <li><span class="ic" data-icone="check-circulo"></span><div><b>Do seu jeito</b><br><span class="muted">Conte data, número de pessoas e loja. Respondemos pelo WhatsApp em até 1 dia útil.</span></div></li>
+            </ul>
+          </div>
+          <div class="painel"><h2>Pedir orçamento</h2><form data-form="evento" novalidate></form></div>
+        </div>
+      </div>
+    </section>
+    <section class="secao secao-hub">
+      <div class="container inst-container">
+        <div class="secao-titulo"><h2>Tudo da Sesconetto's</h2></div>
+        <div data-hub></div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="js/pages/inst.js"></script>
+</body>
+</html>

@@ -49,10 +49,10 @@ export function montarLayout({ pagina = '', subheader = true, sacola = true } = 
     <div class="container">
       <a href="index.html" class="logo"><picture><source type="image/webp" srcset="img/logo-96.webp"><img src="img/logo.jpg" alt="${esc(nome)}" width="40" height="40" decoding="async"></picture><span>${esc(nome)}</span></a>
       <nav class="nav">
-        <a href="cardapio.html" class="${pagina === 'cardapio' ? 'ativo' : ''}">Cardápio</a>
-        <a href="cardapio.html#combos" class="${pagina === 'combos' ? 'ativo' : ''}">Combos</a>
-        <a href="index.html#sobre">Nossa massa</a>
-        <a href="pedido.html" class="${pagina === 'pedido' ? 'ativo' : ''}">Meu pedido</a>
+        ${[['cardapio.html', 'cardapio', 'Delivery'], ['reservas.html', 'reservas', 'Reservas'], ['eventos.html', 'eventos', 'Eventos'],
+          ['empresas.html', 'empresas', 'Empresas', 'nav-extra'], ['giftcard.html', 'giftcard', 'Gift card', 'nav-extra'],
+          ['promocoes.html', 'promocoes', 'Clube e promoções'], ['pedido.html', 'pedido', 'Meu pedido', 'nav-extra']]
+          .map(([h, id, rot, cls = '']) => `<a href="${h}" class="${cls}${pagina === id ? ' ativo' : ''}"${pagina === id ? ' aria-current="page"' : ''}>${rot}</a>`).join('')}
       </nav>
       ${subheader ? `<button type="button" class="pill-end" data-abrir-entrega>${icone('pin')}<span data-endereco-txt>Informar endereço</span>${icone('chevron-baixo', 'chevron')}</button>` : ''}
       <div class="header-right">
@@ -131,6 +131,17 @@ export function montarFooter() {
           <a href="pedido.html">Acompanhar pedido</a>
           <a href="checkout.html">Minha sacola</a>
           <a href="conta.html">Minha conta</a>
+        </div>
+        <div>
+          <h2 class="footer-titulo">A Sesconetto's</h2>
+          <a href="sobre.html">Sobre nós e contato</a>
+          <a href="reservas.html">Reservar mesa</a>
+          <a href="eventos.html">Eventos e festas</a>
+          <a href="empresas.html">Para empresas</a>
+          <a href="giftcard.html">Gift card</a>
+          <a href="promocoes.html">Clube e promoções</a>
+          <a href="sobre.html#avaliacoes">Avaliações</a>
+          <a href="trabalhe-conosco.html">Trabalhe conosco</a>
         </div>
         <div>
           <h2 class="footer-titulo">Fale com a gente</h2>

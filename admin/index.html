@@ -47,6 +47,9 @@
         <button data-aba="cardapio">Cardápio</button>
         <button data-aba="cupons">Cupons</button>
         <button data-aba="fidelidade">Fidelidade</button>
+        <button data-aba="site">Site</button>
+        <button data-aba="contatos">Contatos <span class="badge" data-badge-contatos></span></button>
+        <button data-aba="avaliacoes">Avaliações</button>
       </nav>
       <div class="topo-dir">
         <label class="switch" title="Fecha a loja para novos pedidos imediatos"><input type="checkbox" data-forcar-fechada><span data-forcar-txt>Loja aberta</span></label>
@@ -143,9 +146,61 @@
             <div class="campo"><label>Validade</label><input name="validade" type="date"></div>
           </div>
           <div class="campo"><label>Descrição (o cliente vê)</label><input name="descricao"></div>
+          <label class="check" style="margin:0 0 12px"><input type="checkbox" name="publico"> Mostrar em "Clube e promoções" no site (sem marcar, só quem tem o código usa)</label>
           <button class="btn" type="submit">Criar cupom</button>
         </form>
         <div class="tabela" data-cupons style="margin-top:16px"></div>
+      </section>
+
+      <section data-secao="site" hidden>
+        <h2>Reservas e trabalhe conosco</h2>
+        <form class="painel" data-form-reservas style="max-width:760px">
+          <div class="campo"><label>Link de reservas (TagMe)</label><input name="link_reservas" type="url" placeholder="https://reservas.tagme.com.br/..."><small class="muted">Vazio: o botão "Reservar" do site abre o WhatsApp.</small></div>
+          <div class="campo"><label>Texto da página de reservas</label><input name="texto_reservas" maxlength="300"></div>
+          <label class="check" style="margin:0 0 12px"><input type="checkbox" name="vagas_abertas"> Estamos contratando (aviso na página Trabalhe conosco)</label>
+          <button class="btn" type="submit">Salvar</button>
+        </form>
+
+        <h2 style="margin-top:28px">Banners rotativos (home e Clube e promoções)</h2>
+        <form class="painel" data-form-banner style="max-width:760px">
+          <div class="linha-campos"><div class="campo"><label>Título *</label><input name="titulo" maxlength="80" required></div><div class="campo"><label>Subtítulo</label><input name="subtitulo" maxlength="160"></div></div>
+          <div class="campo"><label>Imagem <span class="muted">JPG, PNG ou WebP até 5 MB · ideal 1600×600</span></label><div class="upload"><input type="file" accept="image/jpeg,image/png,image/webp" data-arquivo><input name="imagem_url" placeholder="ou cole um link https://"></div><div class="preview" data-preview></div></div>
+          <div class="linha-campos tres"><div class="campo"><label>Link ao clicar</label><input name="link" placeholder="cardapio.html ou https://"></div><div class="campo"><label>Texto do botão</label><input name="cta" maxlength="30" placeholder="Saiba mais"></div><div class="campo"><label>Ordem</label><input name="ordem" type="number" value="0"></div></div>
+          <div class="linha-campos"><div class="campo"><label>Começa em <span class="muted">vazio = já</span></label><input name="inicio" type="datetime-local"></div><div class="campo"><label>Termina em <span class="muted">vazio = sem fim</span></label><input name="fim" type="datetime-local"></div></div>
+          <label class="check" style="margin:0 0 12px"><input type="checkbox" name="ativo" checked> Ativo</label>
+          <div class="botoes"><button class="btn" type="submit">Criar banner</button><button class="btn btn-ghost" type="button" data-cancelar hidden>Cancelar edição</button></div>
+        </form>
+        <div class="tabela" data-banners-lista style="margin-top:12px"></div>
+
+        <h2 style="margin-top:28px">Agenda de eventos</h2>
+        <form class="painel" data-form-evento style="max-width:760px">
+          <div class="linha-campos"><div class="campo"><label>Título *</label><input name="titulo" maxlength="100" required></div><div class="campo"><label>Data e hora</label><input name="data_evento" type="datetime-local"></div></div>
+          <div class="campo"><label>Descrição</label><textarea name="descricao" maxlength="600" rows="3"></textarea></div>
+          <div class="linha-campos tres"><div class="campo"><label>Local</label><input name="local" maxlength="80" placeholder="Loja Asa Sul"></div><div class="campo"><label>Link (inscrição)</label><input name="link" placeholder="https://"></div><div class="campo"><label>Ordem</label><input name="ordem" type="number" value="0"></div></div>
+          <div class="campo"><label>Imagem <span class="muted">JPG, PNG ou WebP até 5 MB · ideal 1600×600</span></label><div class="upload"><input type="file" accept="image/jpeg,image/png,image/webp" data-arquivo><input name="imagem_url" placeholder="ou cole um link https://"></div><div class="preview" data-preview></div></div>
+          <label class="check" style="margin:0 0 12px"><input type="checkbox" name="ativo" checked> Ativo</label>
+          <div class="botoes"><button class="btn" type="submit">Criar evento</button><button class="btn btn-ghost" type="button" data-cancelar hidden>Cancelar edição</button></div>
+        </form>
+        <div class="tabela" data-eventos-lista style="margin-top:12px"></div>
+      </section>
+
+      <section data-secao="contatos" hidden>
+        <h2>Contatos e pedidos de orçamento</h2>
+        <div class="filtros-adm">
+          <select data-filtro-tipo><option value="">Todos os tipos</option><option value="evento">Eventos</option><option value="empresa">Empresas</option><option value="giftcard">Gift card</option><option value="trabalhe">Trabalhe conosco</option><option value="contato">Contato</option></select>
+          <select data-filtro-status><option value="abertos">Abertos</option><option value="todos">Todos</option><option value="novo">Novos</option><option value="concluido">Concluídos</option><option value="arquivado">Arquivados</option></select>
+        </div>
+        <div class="leads" data-contatos-lista></div>
+        <h2 style="margin-top:28px">Gift cards</h2>
+        <p class="small muted">Fluxo: cliente pede no site → a equipe manda o Pix pelo WhatsApp → quando o Pix cair, "ativar" gera os códigos (cupons de uso único, 12 meses) e abre o WhatsApp com a mensagem pronta.</p>
+        <div class="tabela" data-giftcards-lista style="margin-top:12px"></div>
+      </section>
+
+      <section data-secao="avaliacoes" hidden>
+        <h2>Avaliações dos pedidos</h2>
+        <p class="small muted">Só aparecem no site as aprovadas, com primeiro nome e inicial. Notas sem comentário entram só na média.</p>
+        <div class="filtros-adm"><select data-filtro-av><option value="pendentes">Esperando revisão</option><option value="aprovadas">No site</option><option value="todas">Todas</option></select><span class="small muted" data-av-resumo></span></div>
+        <div class="leads" data-avaliacoes-lista></div>
       </section>
 
       <section data-secao="fidelidade" hidden>

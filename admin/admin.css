@@ -67,3 +67,27 @@ main { padding: 16px; }
 .travados .i { width: 18px; height: 18px; }
 .travado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); color: var(--tinta, #1A1A1A); font-size: 14px; }
 .travado .acoes { display: flex; gap: 6px; }
+
+/* área institucional: site, contatos, avaliações */
+.abas { flex-wrap: wrap; }
+.upload { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; }
+.upload input[type=file] { font-size: .85rem; max-width: 240px; }
+.preview:not(:empty) { margin-top: 8px; }
+.preview img { max-width: 100%; max-height: 180px; border-radius: 10px; border: 1px solid var(--linha); object-fit: cover; }
+.tabela img.mini { width: 96px; height: 40px; object-fit: cover; border-radius: 6px; display: block; }
+.tabela code, .leads code { font-family: ui-monospace, Menlo, monospace; font-size: .8rem; background: var(--papel-2); padding: 2px 6px; border-radius: 5px; display: inline-block; margin: 1px 0; }
+.acoes-gift { white-space: nowrap; }
+.botoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.filtros-adm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.filtros-adm select, .lead-acoes select, .lead-acoes input { min-height: 36px; padding: 0 10px; border: 1px solid var(--linha-2); border-radius: 8px; background: var(--branco); font-size: .88rem; }
+.leads { display: grid; gap: 10px; max-width: 960px; }
+.lead { background: var(--branco); border: 1px solid var(--linha); border-left: 4px solid var(--linha-2); border-radius: var(--r-md); padding: 12px 14px; display: grid; gap: 6px; }
+.lead.novo { border-left-color: var(--tomate); }
+.lead header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.lead .msg { white-space: pre-wrap; font-size: .9rem; background: var(--papel-2); border-radius: 8px; padding: 8px 10px; }
+.lead .nota { color: var(--queijo); letter-spacing: 1px; }
+.dados { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px 12px; font-size: .84rem; }
+.dados dt { color: var(--tinta-3); font-size: .74rem; text-transform: capitalize; }
+.dados dd { overflow-wrap: anywhere; }
+.lead-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+.lead-acoes input[data-notas], .lead-acoes input[data-resposta] { flex: 1 1 260px; }

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Clube e promoções · Sesconetto's Pizzeria</title>
+  <meta name="description" content="Promoções, cupons e o cashback do Clube Sesconetto's: todas as formas de economizar e ganhar na sua pizza.">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/img/icons/favicon-48.png">
+  <link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sesconetto's">
+  <link rel="preload" href="/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/api.js">
+  <link rel="modulepreload" href="js/supabase.js">
+  <link rel="modulepreload" href="js/util.js">
+  <link rel="modulepreload" href="js/icons.js">
+  <link rel="modulepreload" href="js/cart.js">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/pwa.js">
+  <link rel="modulepreload" href="js/repetir.js">
+  <link rel="modulepreload" href="js/fidelidade.js">
+  <link rel="modulepreload" href="js/institucional.js">
+</head>
+<body data-inst="promocoes">
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <main id="conteudo" tabindex="-1">
+    <section class="inst-hero">
+      
+      <div class="container">
+        <span class="inst-ic" data-icone="cupom"></span>
+        <h1>Clube e promoções</h1>
+        <p>Todas as formas de economizar e ganhar na Sesconetto's, num lugar só.</p>
+      </div>
+    </section>
+    <section class="secao secao-banners">
+      <div class="container inst-container">
+        <div data-banners hidden></div>
+      </div>
+    </section>
+    <section class="secao ">
+      <div class="container inst-container">
+        <div class="secao-titulo"><h2>Cupons de hoje</h2></div>
+        <div class="cupons-lista" data-cupons><div class="skeleton" style="min-height:96px"></div></div>
+      </div>
+    </section>
+    <section class="secao ">
+      <div class="container inst-container">
+        <div data-clube-wrap></div>
+      </div>
+    </section>
+    <section class="secao ">
+      <div class="container inst-container">
+        <div class="secao-titulo"><h2>Como ganhar mais</h2></div>
+        <div class="formas-ganhar">
+          <a class="forma" href="conta.html"><span class="ic" data-icone="moeda"></span><b>Cashback em todo pedido</b><small>Parte do que você paga volta para a próxima pizza.</small></a>
+          <a class="forma" href="#cupons-topo" data-ir-cupons><span class="ic" data-icone="cupom"></span><b>Cupons da semana</b><small>Copie o código e use ao fechar o pedido.</small></a>
+          <a class="forma" href="giftcard.html"><span class="ic" data-icone="presente"></span><b>Gift card</b><small>Ganhou um? Use o código no campo de cupom.</small></a>
+          <a class="forma" href="eventos.html"><span class="ic" data-icone="brinde"></span><b>Eventos e noites especiais</b><small>Agenda com experiências nas lojas.</small></a>
+          <a class="forma" href="empresas.html"><span class="ic" data-icone="predio"></span><b>Condições para empresas</b><small>Pedidos recorrentes com atendimento dedicado.</small></a>
+          <a class="forma" href="pedido.html"><span class="ic" data-icone="estrela"></span><b>Avalie seu pedido</b><small>Sua opinião aparece no site e ajuda outras pessoas.</small></a>
+        </div>
+      </div>
+    </section>
+    <section class="secao secao-hub">
+      <div class="container inst-container">
+        <div class="secao-titulo"><h2>Tudo da Sesconetto's</h2></div>
+        <div data-hub></div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="js/pages/inst.js"></script>
+</body>
+</html>

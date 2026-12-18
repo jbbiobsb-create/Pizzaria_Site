@@ -2,6 +2,7 @@
 import { supabase } from './supabase.js';
 import { qs, qsa, esc, brl, toast, STATUS, PAGAMENTOS, dataHoraBR, horaBR, whatsappLink, DIAS, DIAS_ORDEM, mascaraTelefone } from '../js/util.js';
 import { icone, hidratarIcones } from '../js/icons.js';
+import { carregarSite, carregarContatos, carregarAvaliacoes } from './institucional.js';
 
 hidratarIcones();
 
@@ -75,6 +76,7 @@ async function entrar(sessao) {
   await carregarConfig();
   await carregarLojasFiltro();
   await carregarPedidos(true);
+  carregarContatos().catch(() => {});
   assinar();
   timerPoll = setInterval(() => carregarPedidos(), 30000);
 }
@@ -87,6 +89,9 @@ qsa('[data-aba]').forEach((b) => b.addEventListener('click', () => {
   if (b.dataset.aba === 'cupons') carregarCupons();
   if (b.dataset.aba === 'loja') preencherLoja();
   if (b.dataset.aba === 'fidelidade') preencherFidelidade();
+  if (b.dataset.aba === 'site') carregarSite();
+  if (b.dataset.aba === 'contatos') carregarContatos();
+  if (b.dataset.aba === 'avaliacoes') carregarAvaliacoes();
 }));
 qs('[data-som]').addEventListener('click', () => { somLigado = !somLigado; localStorage.setItem('adm_som', somLigado ? '1' : '0'); atualizarSom(); if (somLigado) tocar(); });
 function atualizarSom() { qs('[data-som]').innerHTML = somLigado ? `${icone('sino')} Som ligado` : `${icone('sino-off')} Som desligado`; }
@@ -381,16 +386,17 @@ async function carregarCardapio() {
 // ------------------------------------------------------------------ cupons
 async function carregarCupons() {
   const { data } = await supabase.from('cupons').select('*').order('id', { ascending: false });
-  qs('[data-cupons]').innerHTML = `<table><thead><tr><th>Ativo</th><th>Código</th><th>Desconto</th><th>Mínimo</th><th>Usos</th><th>Validade</th><th></th></tr></thead><tbody>${(data || []).map((c) => `<tr data-cupom="${c.id}">
-    <td><input type="checkbox" data-ativo ${c.ativo ? 'checked' : ''}></td><td><b>${esc(c.codigo)}</b><br><small class="muted">${esc(c.descricao || '')}</small></td>
+  qs('[data-cupons]').innerHTML = `<table><thead><tr><th>Ativo</th><th>No site</th><th>Código</th><th>Desconto</th><th>Mínimo</th><th>Usos</th><th>Validade</th><th></th></tr></thead><tbody>${(data || []).map((c) => `<tr data-cupom="${c.id}">
+    <td><input type="checkbox" data-ativo ${c.ativo ? 'checked' : ''}></td><td><input type="checkbox" data-publico ${c.publico ? 'checked' : ''} title="Aparece em Clube e promoções"></td><td><b>${esc(c.codigo)}</b><br><small class="muted">${esc(c.descricao || '')}</small></td>
     <td>${c.tipo === 'percentual' ? c.valor + '%' : brl(c.valor)}</td><td>${brl(c.minimo)}</td><td>${c.usos}${c.uso_max ? '/' + c.uso_max : ''}</td><td>${c.validade ? new Date(c.validade).toLocaleDateString('pt-BR') : '—'}</td>
     <td><button class="btn btn-ghost" data-excluir>excluir</button></td></tr>`).join('')}</tbody></table>`;
   qsa('[data-cupons] [data-ativo]').forEach((c) => c.addEventListener('change', async () => { await supabase.from('cupons').update({ ativo: c.checked }).eq('id', Number(c.closest('tr').dataset.cupom)); toast('Cupom atualizado'); }));
+  qsa('[data-cupons] [data-publico]').forEach((c) => c.addEventListener('change', async () => { const { error } = await supabase.from('cupons').update({ publico: c.checked }).eq('id', Number(c.closest('tr').dataset.cupom)); toast(error ? 'Erro: ' + error.message : c.checked ? 'Cupom aparece no site' : 'Cupom saiu do site', error ? 'erro' : undefined); }));
   qsa('[data-cupons] [data-excluir]').forEach((b) => b.addEventListener('click', async () => { if (!confirm('Excluir cupom?')) return; await supabase.from('cupons').delete().eq('id', Number(b.closest('tr').dataset.cupom)); carregarCupons(); }));
 }
 qs('[data-form-cupom]').addEventListener('submit', async (ev) => {
   ev.preventDefault(); const f = ev.target;
-  const { error } = await supabase.from('cupons').insert({ codigo: f.codigo.value.trim().toUpperCase(), tipo: f.tipo.value, valor: Number(f.valor.value), minimo: Number(f.minimo.value || 0), uso_max: f.uso_max.value ? Number(f.uso_max.value) : null, validade: f.validade.value ? new Date(f.validade.value + 'T23:59:59').toISOString() : null, descricao: f.descricao.value.trim() || null, ativo: true });
+  const { error } = await supabase.from('cupons').insert({ codigo: f.codigo.value.trim().toUpperCase(), tipo: f.tipo.value, valor: Number(f.valor.value), minimo: Number(f.minimo.value || 0), uso_max: f.uso_max.value ? Number(f.uso_max.value) : null, validade: f.validade.value ? new Date(f.validade.value + 'T23:59:59').toISOString() : null, descricao: f.descricao.value.trim() || null, publico: f.publico.checked, ativo: true });
   if (error) { toast('Erro: ' + error.message, 'erro'); return; }
   f.reset(); toast('Cupom criado'); carregarCupons();
 });

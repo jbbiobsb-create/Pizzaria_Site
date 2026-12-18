@@ -23,7 +23,14 @@ Sem cadastro para o cliente; endereço só é pedido na hora de fechar.
 | `carrinho.html` | Só redireciona para `checkout.html` (links antigos, atalho do PWA, cache do SW) |
 | `pedido.html?id=…&novo=1` | Acompanhamento: bloco Pix no topo (chave copiável, valor, comprovante no WhatsApp) quando o pagamento é Pix, status, previsão em horário, linha do tempo, WhatsApp/ligar, "Pedir de novo" (ou busca pelo celular) |
 | `conta.html` | Minha conta (aba "Conta" da tab bar) |
-| `admin/` | Painel da equipe: pedidos em tempo real, loja, cardápio, cupons |
+| `reservas.html` | Reservar mesa: botão para a TagMe (link no painel → Site) ou WhatsApp enquanto o link não existe; lojas com "Como chegar" |
+| `eventos.html` | Agenda de eventos (painel → Site) + pedido de orçamento para festas e confraternizações |
+| `empresas.html` | B2B: benefícios + formulário para o atendimento corporativo |
+| `giftcard.html` | Gift card: escolhe valor/quantidade com prévia do cartão; vira pedido no painel (Contatos) |
+| `promocoes.html` | Clube e promoções: banners rotativos, cupons públicos ("Usar no pedido" já aplica no checkout), cashback e todas as formas de ganhar |
+| `trabalhe-conosco.html` | Vagas: formulário com vaga, loja, disponibilidade e link do currículo (https) |
+| `sobre.html` | Sobre, lojas, avaliações aprovadas (`#avaliacoes`) e contato (`#contato`) |
+| `admin/` | Painel da equipe: pedidos em tempo real, loja, cardápio, cupons, fidelidade, site (banners/eventos/TagMe), contatos e gift cards, avaliações |
 
 ## Fluxo de compra (conversão)
 
@@ -115,6 +122,19 @@ que chega ao front pelo `cardapio()`; com `ativo=false` nada aparece no site. L�
 Acesse `/admin` com o e-mail e senha cadastrados no Supabase (Authentication → Users).
 No painel dá para: mudar o status dos pedidos (o cliente vê na hora), fechar a loja manualmente,
 alterar horários, taxas por km, tempos, chave Pix, esgotar sabores/produtos, editar preços e criar cupons.
+
+### Área institucional (migração `0012_institucional.sql`)
+
+- **Site**: link de reservas da TagMe (vazio = WhatsApp), texto da página de reservas, aviso de vagas;
+  **banners** rotativos com upload de imagem (bucket público `site`, até 5 MB) e período de exibição; **agenda de eventos**.
+- **Contatos**: tudo que chega pelos formulários do site (eventos, empresas, gift card, trabalhe conosco, contato),
+  com status e notas. Antispam no banco: honeypot + limite por IP (4/h), por celular (3/h) e total (300/dia).
+  Dados pessoais são anonimizados depois de 12 meses (cron `lgpd-contatos`).
+- **Gift card**: o cliente pede no site → a equipe manda o Pix → "Pix recebido: ativar" gera um código `GIFT-XXXXXXXX`
+  por cartão (cupom de valor, uso único, 12 meses) e abre o WhatsApp com a mensagem pronta. Cancelar desativa os códigos não usados.
+- **Avaliações**: o cliente avalia na página do pedido entregue (até 30 dias, uma por pedido). Só aparecem no site
+  depois de aprovadas, com primeiro nome e inicial; a equipe pode responder.
+- **Cupons**: marque "No site" para o cupom aparecer em Clube e promoções.
 
 ## Dados da loja e cardápio
 

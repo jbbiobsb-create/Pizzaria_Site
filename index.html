@@ -29,6 +29,7 @@
   <link rel="modulepreload" href="js/cards.js">
   <link rel="modulepreload" href="js/repetir.js">
   <link rel="modulepreload" href="js/fidelidade.js">
+  <link rel="modulepreload" href="js/institucional.js">
 </head>
 <body class="tem-sub">
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -51,6 +52,7 @@
         <p>Massa aberta à mão, molho San Marzano, assada na hora. Peça sem cadastro: entrega ou retirada.</p>
         <div class="hero-acoes">
           <a class="btn btn-lg" href="cardapio.html#mais-pedidas" data-ver-cardapio><span class="ic-w" data-icone="pizza"></span>Ver cardápio e pedir</a>
+          <a class="btn btn-lg btn-light" href="reservas.html" data-hero-reservar><span class="ic-w" data-icone="mesa"></span>Reservar mesa</a>
         </div>
         <div class="hero-info prova">
           <span data-info-status><i class="dot"></i> …</span>
@@ -67,6 +69,11 @@
         <!-- skeleton já no HTML (mesma geometria dos cards): o conteúdo entra no lugar, sem empurrar a página -->
         <div class="grade grade--destaque" data-mais-pedidas aria-busy="true"><div class="skeleton-card skeleton-card--pizza" aria-hidden="true"><div class="l"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div><div class="f skeleton"></div><div class="c"><span class="skeleton"></span><span class="skeleton"></span></div></div><div class="skeleton-card skeleton-card--pizza" aria-hidden="true"><div class="l"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div><div class="f skeleton"></div><div class="c"><span class="skeleton"></span><span class="skeleton"></span></div></div><div class="skeleton-card skeleton-card--pizza" aria-hidden="true"><div class="l"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div><div class="f skeleton"></div><div class="c"><span class="skeleton"></span><span class="skeleton"></span></div></div><div class="skeleton-card skeleton-card--pizza" aria-hidden="true"><div class="l"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div><div class="f skeleton"></div><div class="c"><span class="skeleton"></span><span class="skeleton"></span></div></div><div class="skeleton-card skeleton-card--pizza" aria-hidden="true"><div class="l"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div><div class="f skeleton"></div><div class="c"><span class="skeleton"></span><span class="skeleton"></span></div></div><div class="skeleton-card skeleton-card--pizza" aria-hidden="true"><div class="l"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div><div class="f skeleton"></div><div class="c"><span class="skeleton"></span><span class="skeleton"></span></div></div><div class="skeleton-card" aria-hidden="true"><div class="l"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div><div class="f skeleton"></div></div><div class="skeleton-card" aria-hidden="true"><div class="l"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div><div class="f skeleton"></div></div></div>
       </div>
+    </section>
+
+    <!-- banners rotativos (admin > Site): some quando não há banner ativo -->
+    <section class="secao secao-banners">
+      <div class="container"><div data-banners hidden></div></div>
     </section>
 
     <section class="secao secao-atalhos">
@@ -92,6 +99,21 @@
         <div class="secao-titulo"><h2>Combos que rendem</h2><a href="cardapio.html#combos">Ver todos <span class="ic-w" data-icone="chevron-dir"></span></a></div>
         <p class="muted small secao-sub">Pizza + bebida com preço fechado.</p>
         <div class="grade" data-combos></div>
+      </div>
+    </section>
+
+    <section class="secao secao-avaliacoes" data-home-avaliacoes hidden>
+      <div class="container">
+        <div class="secao-titulo"><h2>Quem provou, conta</h2><a href="sobre.html#avaliacoes">Ver todas <span class="ic-w" data-icone="chevron-dir"></span></a></div>
+        <div data-avaliacoes></div>
+      </div>
+    </section>
+
+    <section class="secao secao-hub-home">
+      <div class="container">
+        <div class="secao-titulo"><h2>Tudo da Sesconetto's</h2></div>
+        <p class="muted small secao-sub">Delivery, mesa, festas, empresas, presentes e vantagens, num lugar só.</p>
+        <div data-hub></div>
       </div>
     </section>
 

@@ -159,3 +159,33 @@ export async function fidelidadeTrocarPin(telefone, pinAtual, pinNovo) {
   if (error) throw new Error(limparErro(error.message));
   return data || { ok: false, motivo: 'Não foi possível trocar o PIN agora.' };
 }
+
+// ---------- Área institucional (migração 0012) ----------
+// Banners, agenda de eventos, cupons públicos e avaliações aprovadas em uma chamada (cache de 2 min na sessão).
+let _site = null;
+export async function siteConteudo() {
+  if (_site && Date.now() - _site.em < 2 * 60 * 1000) return _site.dados;
+  const { data, error } = await supabase.rpc('site_conteudo');
+  if (error) throw new Error(limparErro(error.message));
+  _site = { em: Date.now(), dados: data || {} };
+  return _site.dados;
+}
+
+// Formulários (eventos, empresas, gift card, trabalhe conosco, fale conosco). Recusa vem como {ok:false, erro}.
+export async function enviarContato(payload) {
+  const { data, error } = await supabase.rpc('contato_enviar', { p: payload });
+  if (error) throw new Error(limparErro(error.message));
+  return data || { ok: false, erro: 'Não foi possível enviar agora.' };
+}
+
+export async function avaliarPedido(pedidoId, nota, comentario) {
+  const { data, error } = await supabase.rpc('avaliar_pedido', { p_pedido: pedidoId, p_nota: nota, p_comentario: comentario || '' });
+  if (error) throw new Error(limparErro(error.message));
+  return data || { ok: false, erro: 'Não foi possível enviar agora.' };
+}
+
+export async function avaliacaoDoPedido(pedidoId) {
+  const { data, error } = await supabase.rpc('avaliacao_do_pedido', { p_pedido: pedidoId });
+  if (error) throw new Error(limparErro(error.message));
+  return data;
+}
