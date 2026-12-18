@@ -37,9 +37,10 @@ export const OFERTAS = [
   { href: 'sobre.html', ic: 'info', titulo: 'Sobre nós e contato', txt: 'Nossa história e as lojas.' },
   { href: 'trabalhe-conosco.html', ic: 'maleta', titulo: 'Trabalhe conosco', txt: 'Venha abrir massa com a gente.' },
 ];
-export function hubHTML(excluir = '') {
-  return `<div class="hub">${OFERTAS.filter((o) => o.href !== excluir).map((o) => `
-    <a class="hub-item" href="${o.href}"><span class="ic">${icone(o.ic)}</span><span><b>${esc(o.titulo)}</b><small>${esc(o.txt)}</small></span>${icone('chevron-dir', 'seta')}</a>`).join('')}</div>`;
+// Mostra sempre os 8 (grade 4×2 fecha certinho); a página atual fica marcada em vez de sumir.
+export function hubHTML(atual = '') {
+  return `<div class="hub">${OFERTAS.map((o) => `
+    <a class="hub-item${o.href === atual ? ' atual' : ''}" href="${o.href}"${o.href === atual ? ' aria-current="page"' : ''}><span class="ic">${icone(o.ic)}</span><span><b>${esc(o.titulo)}</b><small>${o.href === atual ? 'Você está aqui' : esc(o.txt)}</small></span>${icone('chevron-dir', 'seta')}</a>`).join('')}</div>`;
 }
 
 // ------------------------------------------------------------------ carrossel de banners

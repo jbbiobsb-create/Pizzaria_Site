@@ -121,7 +121,7 @@ function giftcard() {
   const valores = [50, 100, 150, 200];
   form.innerHTML = `
     <fieldset class="campo"><legend>Valor de cada cartão</legend>
-      <div class="chips-valor">${valores.map((v, i) => `<label class="chip-valor"><input type="radio" name="valor_rapido" value="${v}"${i === 1 ? ' checked' : ''}><span>${brl(v)}</span></label>`).join('')}
+      <div class="chips-valor">${valores.map((v, i) => `<label class="chip-valor"><input type="radio" name="valor_rapido" value="${v}"${i === 1 ? ' checked' : ''}><span>R$ ${v}</span></label>`).join('')}
         <label class="chip-valor"><input type="radio" name="valor_rapido" value="outro"><span>Outro</span></label></div>
       <div class="campo" data-outro-valor hidden style="margin-top:8px"><label for="f-valor">Valor (R$ 30 a R$ 2.000)</label><input id="f-valor" type="number" inputmode="numeric" min="30" max="2000" step="10"></div>
       <input type="hidden" name="d_valor" value="100">

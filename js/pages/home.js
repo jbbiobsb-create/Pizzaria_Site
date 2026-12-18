@@ -124,7 +124,7 @@ qs('[data-ver-cardapio]')?.addEventListener('click', () => track('ver_cardapio',
 })();
 
 // área institucional: banners rotativos, avaliações, hub e o atalho "Reservar mesa" (TagMe quando configurado)
-qs('[data-hub]').innerHTML = hubHTML('cardapio.html');
+qs('[data-hub]').innerHTML = hubHTML();
 (async () => {
   try {
     const [c, site] = await Promise.all([config(), siteConteudo()]);

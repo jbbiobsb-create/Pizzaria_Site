@@ -1231,6 +1231,8 @@ fieldset.campo legend { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
 .hub-item b { display: block; font-size: 15px; font-weight: 600; }
 .hub-item small { display: block; color: var(--tinta-2); font-size: 13px; line-height: 1.35; }
 .hub-item .seta { width: var(--ic-md); height: var(--ic-md); color: var(--tinta-4); }
+.hub-item.atual { border-color: var(--tinta); box-shadow: inset 0 0 0 1px var(--tinta); }
+.hub-item.atual small { color: var(--tomate); font-weight: 600; }
 .secao-hub + .footer { margin-top: 0; }
 
 @media (min-width: 640px) {
