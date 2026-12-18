@@ -6,13 +6,13 @@ import { qs, qsa, esc, brl, toast, resumoHorario, whatsappLink, lerLS, gravarLS,
 import { icone, hidratarIcones } from '../icons.js';
 import {
   hubHTML, montarCarrossel, linkReservas, linkSeguro, externo, imagemSegura, avaliacoesHTML,
-  ligarFormulario, sucesso, camposContatoHTML, rodapeFormHTML, opcoesLojas,
+  ligarFormulario, sucesso, camposContatoHTML, rodapeFormHTML, opcoesLojas, lojasHTML,
 } from '../institucional.js';
 import { cfgFidelidade, programaAtivo, nivelBase, nivelTopo, abrirRegulamento, telefoneSalvo } from '../fidelidade.js';
 
 const PAGINA = document.body.dataset.inst;
 const HREF = { reservas: 'reservas.html', eventos: 'eventos.html', empresas: 'empresas.html', giftcard: 'giftcard.html', promocoes: 'promocoes.html', trabalhe: 'trabalhe-conosco.html', sobre: 'sobre.html' };
-montarLayout({ pagina: PAGINA, subheader: false });
+montarLayout({ pagina: PAGINA, modo: 'site' });
 montarFooter();
 hidratarIcones();
 const hub = qs('[data-hub]'); if (hub) hub.innerHTML = hubHTML(HREF[PAGINA]);
@@ -26,25 +26,6 @@ let C = {}; let SITE = {};
 })();
 
 // ------------------------------------------------------------------ partes comuns
-function lojasHTML(c, { reservar = false } = {}) {
-  const lojas = c.lojas || [];
-  if (!lojas.length) return '<p class="muted">Não conseguimos carregar as lojas agora.</p>';
-  const r = linkReservas(c);
-  return lojas.map((l) => {
-    const e = l.endereco || {};
-    const mapa = `https://maps.google.com/maps?q=${encodeURIComponent(`${e.rua || ''} ${e.numero || ''} - ${e.bairro || ''}, ${e.cidade || ''} - ${e.uf || ''}`)}`;
-    return `<div class="loja-card">
-      <b>${icone('pin')} ${esc(l.nome)}</b>
-      <p class="small">${esc(enderecoLoja(l))}</p>
-      <p class="small muted">${esc(resumoHorario(c.horario))}</p>
-      <div class="acoes">
-        <a class="btn btn-sm btn-outline" href="${esc(mapa)}" target="_blank" rel="noopener">${icone('externo')} Como chegar</a>
-        ${reservar ? `<a class="btn btn-sm" href="${esc(r.href)}" target="_blank" rel="noopener" data-reservar-loja="${esc(l.nome)}">${icone('calendario')} Reservar</a>` : ''}
-      </div>
-    </div>`;
-  }).join('');
-}
-
 // ------------------------------------------------------------------ reservas
 function reservas() {
   const r = linkReservas(C);

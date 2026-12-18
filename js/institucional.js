@@ -1,7 +1,8 @@
 // Área institucional: banners rotativos, "tudo da Sesconetto's" (hub), formulários, estrelas e avaliações.
 // Usado pela home (js/pages/home.js) e pelas páginas institucionais (js/pages/inst.js).
 import { enviarContato } from './api.js';
-import { qs, qsa, esc, toast, mascaraTelefone, soDigitos, lerLS, whatsappLink, track } from './util.js';
+import { qs, qsa, esc, toast, mascaraTelefone, soDigitos, lerLS, whatsappLink, track, resumoHorario } from './util.js';
+import { enderecoLoja } from './ui.js';
 import { LS } from './config.js';
 import { icone } from './icons.js';
 
@@ -26,9 +27,29 @@ export function linkReservas(c) {
   return { href: whatsappLink(c?.whatsapp, `Olá! Quero reservar uma mesa na ${c?.nome || "Sesconetto's"}.`), externo: true, wa: true };
 }
 
+// cards das lojas: endereço, horário, "Como chegar" e (opcional) "Reservar"
+export function lojasHTML(c, { reservar = false } = {}) {
+  const lojas = c.lojas || [];
+  if (!lojas.length) return '<p class="muted">Não conseguimos carregar as lojas agora.</p>';
+  const r = linkReservas(c);
+  return lojas.map((l) => {
+    const e = l.endereco || {};
+    const mapa = `https://maps.google.com/maps?q=${encodeURIComponent(`${e.rua || ''} ${e.numero || ''} - ${e.bairro || ''}, ${e.cidade || ''} - ${e.uf || ''}`)}`;
+    return `<div class="loja-card">
+      <b>${icone('pin')} ${esc(l.nome)}</b>
+      <p class="small">${esc(enderecoLoja(l))}</p>
+      <p class="small muted">${esc(resumoHorario(c.horario))}</p>
+      <div class="acoes">
+        <a class="btn btn-sm btn-outline" href="${esc(mapa)}" target="_blank" rel="noopener">${icone('externo')} Como chegar</a>
+        ${reservar ? `<a class="btn btn-sm" href="${esc(r.href)}" target="_blank" rel="noopener" data-reservar-loja="${esc(l.nome)}">${icone('calendario')} Reservar</a>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
 // ------------------------------------------------------------------ hub: tudo o que a Sesconetto's oferece
 export const OFERTAS = [
-  { href: 'cardapio.html', ic: 'moto', titulo: 'Delivery e retirada', txt: 'Peça pelo site, sem cadastro.' },
+  { href: 'delivery.html', ic: 'moto', titulo: 'Delivery e retirada', txt: 'Peça pelo site, sem cadastro.' },
   { href: 'reservas.html', ic: 'mesa', titulo: 'Reservar mesa', txt: 'Garanta seu lugar no salão.' },
   { href: 'eventos.html', ic: 'brinde', titulo: 'Eventos e festas', txt: 'Aniversários, confraternizações e agenda.' },
   { href: 'empresas.html', ic: 'predio', titulo: 'Para empresas', txt: 'Pedidos corporativos e vale-pizza.' },

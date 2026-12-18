@@ -35,29 +35,40 @@ export function enderecoLoja(l) {
 // Layout
 // ------------------------------------------------------------------
 let COM_SACOLA = true;
-export function montarLayout({ pagina = '', subheader = true, sacola = true } = {}) {
+// modo 'site' (institucional: home da marca, reservas, eventos…) ou 'delivery' (cardápio → sacola → pedido).
+// Os dois caminhos da Sesconetto's, como dois tipos de cliente: quem pede em casa e quem vem ao restaurante.
+export const MENU_SITE = [
+  ['index.html#restaurantes', 'restaurantes', 'Restaurantes'], ['cardapio.html', 'cardapio', 'Cardápio'],
+  ['eventos.html', 'eventos', 'Eventos'], ['giftcard.html', 'giftcard', 'Gift card'],
+  ['promocoes.html', 'promocoes', 'Clube e promoções'], ['empresas.html', 'empresas', 'Empresas', 'nav-extra'],
+];
+export function montarLayout({ pagina = '', subheader = true, sacola = true, modo = 'delivery' } = {}) {
   const cache = lerLS(LS.cardapio)?.dados;
   const c = cache?.config || {};
   if (cache?.config && cache.aberta != null) CFG_PRE = { ...cache.config, aberta: cache.aberta, lojas: cache.lojas || [] };
   const nome = c.nome || "Sesconetto's Pizzeria";
-  PAGINA = pagina; COM_SACOLA = sacola;
+  const site = modo === 'site';
+  if (site) subheader = false;
+  PAGINA = pagina; COM_SACOLA = sacola && !site;
   document.body.classList.add('com-tabbar');
+  document.body.classList.toggle('modo-site', site);
   document.body.classList.toggle('tem-sub', !!subheader); // espaço do subheader fixo (o HTML já traz a classe: sem salto)
   document.body.dataset.pagina = pagina;
+  const link = ([h, id, rot, cls = '']) => `<a href="${h}" class="${cls}${pagina === id ? ' ativo' : ''}"${pagina === id ? ' aria-current="page"' : ''}>${rot}</a>`;
+  const nav = site ? MENU_SITE : [['delivery.html', 'home', 'Início'], ['cardapio.html', 'cardapio', 'Cardápio'], ['cardapio.html#combos', 'combos', 'Combos'], ['pedido.html', 'pedido', 'Meu pedido'], ['promocoes.html', 'promocoes', 'Cupons', 'nav-extra']];
   const header = `
-  <header class="header">
+  <header class="header${site ? ' header-site' : ''}">
     <div class="container">
       <a href="index.html" class="logo"><picture><source type="image/webp" srcset="img/logo-96.webp"><img src="img/logo.jpg" alt="${esc(nome)}" width="40" height="40" decoding="async"></picture><span>${esc(nome)}</span></a>
-      <nav class="nav">
-        ${[['cardapio.html', 'cardapio', 'Delivery'], ['reservas.html', 'reservas', 'Reservas'], ['eventos.html', 'eventos', 'Eventos'],
-          ['empresas.html', 'empresas', 'Empresas', 'nav-extra'], ['giftcard.html', 'giftcard', 'Gift card', 'nav-extra'],
-          ['promocoes.html', 'promocoes', 'Clube e promoções'], ['pedido.html', 'pedido', 'Meu pedido', 'nav-extra']]
-          .map(([h, id, rot, cls = '']) => `<a href="${h}" class="${cls}${pagina === id ? ' ativo' : ''}"${pagina === id ? ' aria-current="page"' : ''}>${rot}</a>`).join('')}
-      </nav>
+      ${site ? '' : '<span class="modo-tag">Delivery</span>'}
+      <nav class="nav" aria-label="${site ? 'Site' : 'Delivery'}">${nav.map(link).join('')}</nav>
       ${subheader ? `<button type="button" class="pill-end" data-abrir-entrega>${icone('pin')}<span data-endereco-txt>Informar endereço</span>${icone('chevron-baixo', 'chevron')}</button>` : ''}
       <div class="header-right">
-        <a href="cardapio.html" class="btn btn-sm btn-pedir vazio" data-btn-pedir>Pedir agora</a>
-        <a href="checkout.html" class="btn-carrinho" aria-label="Sua sacola">${icone('sacola')}<span class="txt">Sacola</span><span class="badge" data-badge></span></a>
+        ${site ? `<a href="reservas.html" class="btn btn-sm btn-outline btn-reservar">${icone('mesa')}<span>Reservar</span></a>
+        <a href="delivery.html" class="btn btn-sm btn-delivery">${icone('moto')}<span>Pedir delivery</span></a>
+        <a href="checkout.html" class="btn-carrinho" aria-label="Sua sacola" data-sacola-site hidden>${icone('sacola')}<span class="badge" data-badge></span></a>`
+        : `<a href="cardapio.html" class="btn btn-sm btn-pedir vazio" data-btn-pedir>Pedir agora</a>
+        <a href="checkout.html" class="btn-carrinho" aria-label="Sua sacola">${icone('sacola')}<span class="txt">Sacola</span><span class="badge" data-badge></span></a>`}
       </div>
     </div>
   </header>
@@ -69,16 +80,24 @@ export function montarLayout({ pagina = '', subheader = true, sacola = true } = 
       <div class="status-loja" data-status-loja role="status"><i aria-hidden="true"></i><span>…</span></div>
   </div></div><div data-faixa-fechada></div>` : ''}`;
   const aba = (href, id, ic, rot, extra = '') => `<a href="${href}" class="${pagina === id ? 'ativo' : ''}" ${pagina === id ? 'aria-current="page"' : ''}>${icone(ic)}${rot}${extra}</a>`;
-  const tabbar = `
+  const tabbar = site ? `
+  <nav class="tabbar tabbar-site" aria-label="Navegação principal">
+    ${aba('index.html', 'inicio', 'casa', 'Início')}
+    <a href="delivery.html" class="aba-destaque">${icone('moto')}Delivery</a>
+    ${aba('reservas.html', 'reservas', 'mesa', 'Reservar')}
+    <button type="button" data-abrir-menu aria-haspopup="dialog">${icone('menu')}Menu</button>
+  </nav>` : `
   <nav class="tabbar" aria-label="Navegação principal">
-    ${aba('index.html', 'home', 'casa', 'Início')}
+    ${aba('delivery.html', 'home', 'casa', 'Início')}
     ${aba('cardapio.html', 'cardapio', 'pizza', 'Cardápio')}
     ${aba('checkout.html', 'checkout', 'sacola', 'Sacola', '<span class="badge" data-badge></span>')}
     ${aba('conta.html', 'conta', 'usuario', 'Conta')}
   </nav>`;
   document.body.insertAdjacentHTML('afterbegin', header);
   const skip = qs('.skip-link'); if (skip) document.body.prepend(skip);
-  document.body.insertAdjacentHTML('beforeend', tabbar + barraSacolaHTML() + modalEntregaHTML());
+  document.body.insertAdjacentHTML('beforeend', tabbar + (site ? menuSiteHTML(pagina) : barraSacolaHTML() + modalEntregaHTML()));
+  qsa('[data-abrir-menu]').forEach((b) => b.addEventListener('click', () => abrirModal('menu-site')));
+  if (site) { const s = qs('[data-sacola-site]'); const mostrar = () => { if (s) s.hidden = !cart.itens().length; }; mostrar(); cart.onChange(mostrar); }
   hidratarIcones();
   atualizarBadge();
   atualizarSacola();
@@ -125,7 +144,8 @@ export function montarFooter() {
           <p>${esc(resumoHorario(c.horario))}</p>
         </div>
         <div>
-          <h2 class="footer-titulo">Pedidos</h2>
+          <h2 class="footer-titulo">Delivery</h2>
+          <a href="delivery.html">Pedir delivery</a>
           <a href="cardapio.html">Cardápio</a>
           <a href="cardapio.html#combos">Combos</a>
           <a href="pedido.html">Acompanhar pedido</a>
@@ -135,6 +155,7 @@ export function montarFooter() {
         <div>
           <h2 class="footer-titulo">A Sesconetto's</h2>
           <a href="sobre.html">Sobre nós e contato</a>
+          <a href="index.html#restaurantes">Restaurantes</a>
           <a href="reservas.html">Reservar mesa</a>
           <a href="eventos.html">Eventos e festas</a>
           <a href="empresas.html">Para empresas</a>
@@ -357,6 +378,18 @@ function sheetHTML(id, { titulo, sub = '', corpo, rodape = '' }) {
       ${rodape ? `<div class="modal-rodape">${rodape}</div>` : ''}
     </div>
   </div>`;
+}
+
+// menu completo do site (aba "Menu" no celular)
+function menuSiteHTML(pagina) {
+  const grupos = [
+    ['Peça ou venha', [['delivery.html', 'moto', 'Delivery e retirada'], ['cardapio.html', 'pizza', 'Cardápio'], ['reservas.html', 'mesa', 'Reservar mesa'], ['index.html#restaurantes', 'pin', 'Restaurantes']]],
+    ['Experiências', [['eventos.html', 'brinde', 'Eventos e festas'], ['empresas.html', 'predio', 'Para empresas'], ['giftcard.html', 'presente', 'Gift card']]],
+    ['Vantagens', [['promocoes.html', 'cupom', 'Clube e promoções'], ['conta.html', 'moeda', 'Meu cashback'], ['pedido.html', 'relogio', 'Acompanhar pedido']]],
+    ["Sesconetto's", [['sobre.html', 'info', 'Sobre nós e contato'], ['sobre.html#avaliacoes', 'estrela', 'Avaliações'], ['trabalhe-conosco.html', 'maleta', 'Trabalhe conosco']]],
+  ];
+  const corpo = grupos.map(([t, itens]) => `<p class="menu-grupo">${t}</p><div class="menu-lista">${itens.map(([h, ic, rot]) => `<a href="${h}"${h.startsWith(pagina + '.') ? ' aria-current="page"' : ''}>${icone(ic)}<span>${rot}</span>${icone('chevron-dir', 'seta')}</a>`).join('')}</div>`).join('');
+  return sheetHTML('menu-site', { titulo: 'Menu', corpo: `<nav class="menu-site" aria-label="Menu do site">${corpo}</nav>` });
 }
 
 // cria (uma vez) um sheet dinâmico com a estrutura padrão e devolve o elemento.

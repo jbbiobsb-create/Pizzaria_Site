@@ -5,7 +5,7 @@
   "description": "Pizza napolitana em Brasília. Peça para entrega ou retirada e acompanhe o pedido.",
   "lang": "pt-BR",
   "dir": "ltr",
-  "start_url": "/?source=pwa",
+  "start_url": "/delivery?source=pwa",
   "scope": "/",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
@@ -21,6 +21,7 @@
   ],
   "shortcuts": [
     { "name": "Cardápio", "short_name": "Cardápio", "url": "/cardapio?source=pwa-shortcut", "icons": [{ "src": "/img/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Reservar mesa", "short_name": "Reservar", "url": "/reservas?source=pwa-shortcut", "icons": [{ "src": "/img/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
     { "name": "Minha sacola", "short_name": "Sacola", "url": "/carrinho?source=pwa-shortcut", "icons": [{ "src": "/img/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
     { "name": "Meu pedido", "short_name": "Pedido", "url": "/pedido?source=pwa-shortcut", "icons": [{ "src": "/img/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
     { "name": "Conta", "short_name": "Conta", "url": "/conta?source=pwa-shortcut", "icons": [{ "src": "/img/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }

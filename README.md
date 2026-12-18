@@ -14,9 +14,14 @@ Sem cadastro para o cliente; endereço só é pedido na hora de fechar.
 
 ## Páginas
 
+O site tem **dois modos de navegação** (`montarLayout({ modo })` em `js/ui.js`):
+- **site** (home da marca e páginas institucionais): menu com Restaurantes, Cardápio, Eventos, Gift card, Clube; botões "Reservar" e "Pedir delivery" no topo; no celular, barra Início · Delivery · Reservar · Menu.
+- **delivery** (delivery, cardápio, produto, sacola, pedido, conta): selo "Delivery", entrega/retirada, sacola; no celular, barra Início (delivery) · Cardápio · Sacola · Conta. O logo sempre volta para a home da marca.
+
 | Arquivo | O que é |
 |---|---|
-| `index.html` | Home: "Pedir de novo" no topo (recorrente, botão "Repetir e confirmar"), hero curto com 1 CTA, "As mais pedidas" com chips de tamanho na 1ª tela, atalhos, combos, nossa massa, contato |
+| `index.html` | **Home da marca** (estilo Coco Bambu, com a nossa identidade): hero com os dois caminhos (Pedir delivery / Reservar mesa), "Como vai ser hoje?" (em casa × no restaurante), banners do painel, restaurantes, vitrine "Do nosso forno", experiências (eventos, empresas, gift card), vantagens, avaliações, história e Instagram |
+| `delivery.html` | **Home do delivery** (o app de pedido): "Pedir de novo", hero com status da loja, "As mais pedidas" com chips de tamanho, atalhos, combos, banners. O app instalado (PWA) abre aqui |
 | `cardapio.html` (`?cat=slug` mostra só uma categoria) | Cardápio com chips de categoria; card de pizza com chips "Bambina R$ X / Grande R$ Y" que adicionam em 1 toque |
 | `produto.html?sabor=…` / `?meio=1` / `?p=…` | Configurador de pizza (Grande pré-marcada, meio a meio, observações recolhidas) ou produto/combo; "Adicionar" vai direto para "Fechar pedido" |
 | `checkout.html` | **Fechar pedido** (tela única): itens editáveis → "Como você recebe?" inline (endereço lembrado com "Usar este", loja de retirada sugerida em 1 toque, agendar recolhido; loja fechada exige agendamento) → "Quem recebe" (nome/celular lembrados) → "Como você paga" (3 opções; última escolha marcada) → opcionais recolhidos (e-mail, observações, cupom, troco) → faixa "Completa com" → barra fixa "Confirmar pedido · total" com a pendência atual |

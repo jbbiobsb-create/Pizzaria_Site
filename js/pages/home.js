@@ -1,6 +1,6 @@
 import { montarLayout, montarFooter, config, enderecoLoja, horarioHoje, proximaAbertura } from '../ui.js';
 import { carregarCardapio, siteConteudo } from '../api.js';
-import { hubHTML, montarCarrossel, avaliacoesHTML, linkReservas } from '../institucional.js';
+import { montarCarrossel, avaliacoesHTML } from '../institucional.js';
 import { cardSabor, cardProduto, ativarAddRapido, atualizarSteppers } from '../cards.js';
 import * as cart from '../cart.js';
 import { qs, qsa, esc, resumoHorario, whatsappLink, brl, toast, lerLS, faixaMin, rotuloPagamento, track } from '../util.js';
@@ -123,18 +123,15 @@ qs('[data-ver-cardapio]')?.addEventListener('click', () => track('ver_cardapio',
   }
 })();
 
-// área institucional: banners rotativos, avaliações, hub e o atalho "Reservar mesa" (TagMe quando configurado)
-qs('[data-hub]').innerHTML = hubHTML();
+// promoções (banners do painel) e avaliações aprovadas
 (async () => {
   try {
-    const [c, site] = await Promise.all([config(), siteConteudo()]);
-    const r = linkReservas(c); const btn = qs('[data-hero-reservar]');
-    if (btn && !r.wa) { btn.href = r.href; btn.target = '_blank'; btn.rel = 'noopener'; }
+    const site = await siteConteudo();
     montarCarrossel(qs('[data-banners]'), site.banners);
     const av = site.avaliacoes;
     if (av?.total && av.lista?.length) {
       qs('[data-home-avaliacoes] [data-avaliacoes]').innerHTML = avaliacoesHTML(av, { limite: 3 });
       qs('[data-home-avaliacoes]').hidden = false;
     }
-  } catch { /* conteúdo institucional é extra: a home segue sem ele */ }
+  } catch { /* conteúdo extra: o delivery segue sem ele */ }
 })();
