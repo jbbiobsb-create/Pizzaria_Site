@@ -155,7 +155,7 @@ Fotos dos produtos em `img/cardapio/`. Depois da carga inicial, tudo se edita pe
 
 ## Referências de UX
 
-`docs/` guarda o benchmark da Domino's (conceitual + observado) que orientou o formato do site.
+`docs/` guarda o benchmark da Domino's (fluxo de pedido), a referência da Coco Bambu (`docs/referencia-coco-bambu.md`), a pesquisa pública sobre a casa (`docs/pesquisa-sesconettos.md`) e o texto-base da gestão (`docs/conteudo-site-sesconettos.md`).
 
 ## Integração com o PDV Saipos
 
