@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Blog da Sesconetto's · Pizza, ocasiões e histórias da casa</title>
+  <meta name="description" content="Dicas para confraternizações, aniversários e datas especiais, e as histórias por trás das pizzas da Sesconetto's.">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/img/icons/favicon-48.png">
+  <link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sesconetto's">
+  <link rel="preload" href="/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/api.js">
+  <link rel="modulepreload" href="js/supabase.js">
+  <link rel="modulepreload" href="js/util.js">
+  <link rel="modulepreload" href="js/icons.js">
+  <link rel="modulepreload" href="js/cart.js">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/pwa.js">
+  <link rel="modulepreload" href="js/institucional.js">
+  <link rel="modulepreload" href="js/conteudo.js">
+</head>
+<body class="modo-site" data-site="blog">
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <main id="conteudo" tabindex="-1">
+    <section class="inst-hero">
+      <div class="container">
+        <span class="inst-ic" data-icone="nota"></span>
+        <h1>Blog da Sesconetto's</h1>
+        <p>Pizza, ocasiões e as histórias da casa.</p>
+      </div>
+    </section>
+    <section class="secao">
+      <div class="container inst-container">
+        <div data-destaque></div>
+        <div class="secao-titulo" style="margin-top:28px"><h2>Mais posts</h2></div>
+        <div class="posts-grid" data-posts></div>
+      </div>
+    </section>
+    <section class="secao secao-hub">
+      <div class="container inst-container">
+        <div class="secao-titulo"><h2>Tudo da Sesconetto's</h2></div>
+        <div data-hub></div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="js/pages/site.js"></script>
+</body>
+</html>

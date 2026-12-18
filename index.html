@@ -30,26 +30,61 @@
   <link rel="modulepreload" href="js/cards.js">
   <link rel="modulepreload" href="js/fidelidade.js">
   <link rel="modulepreload" href="js/institucional.js">
+  <link rel="modulepreload" href="js/conteudo.js">
 </head>
 <body class="modo-site">
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
   <main id="conteudo" tabindex="-1">
-    <!-- 1. marca + os dois caminhos (delivery / restaurante) -->
-    <section class="marca-hero">
-      <picture>
-        <source type="image/webp" sizes="100vw" srcset="img/hero-pizza-800.webp 800w, img/hero-pizza-1200.webp 1200w, img/hero-pizza-1600.webp 1600w">
-        <img class="marca-hero-foto" src="img/hero-pizza.jpg" alt="" fetchpriority="high" decoding="async">
-      </picture>
-      <div class="container">
-        <p class="eyebrow-marca">Pizzaria napolitana · Brasília</p>
-        <h1>Pizza napolitana de verdade, do forno a lenha para a sua mesa.</h1>
-        <p class="marca-sub">Três restaurantes em Brasília e delivery para a cidade. Massa de 24 horas, ingredientes italianos e o calor do forno.</p>
-        <div class="marca-acoes">
-          <a class="btn btn-lg btn-delivery" href="delivery.html"><span class="ic-w" data-icone="moto"></span>Pedir delivery</a>
-          <a class="btn btn-lg btn-light" href="reservas.html" data-reservar-hero><span class="ic-w" data-icone="mesa"></span>Reservar mesa</a>
+    <!-- 1. banners em tela cheia (estilo Coco Bambu): marca, grupos, Vivência e história -->
+    <section class="hero-banners" aria-roledescription="carrossel" aria-label="Destaques da Sesconetto's" data-hero-banners>
+      <div class="hero-trilho" data-hero-trilho tabindex="0">
+        <div class="hero-slide" role="group" aria-roledescription="slide" aria-label="1 de 4">
+          <picture>
+            <source type="image/webp" sizes="100vw" srcset="img/hero-pizza-800.webp 800w, img/hero-pizza-1200.webp 1200w, img/hero-pizza-1600.webp 1600w">
+            <img src="img/hero-pizza.jpg" alt="" fetchpriority="high" decoding="async">
+          </picture>
+          <div class="container">
+            <p class="eyebrow-marca">Pizzaria napolitana · Brasília</p>
+            <h1>Pizza napolitana de verdade, do forno a lenha para a sua mesa.</h1>
+            <p class="marca-sub">Família servindo amigos. Três casas em Brasília e delivery para a cidade, com massa de longa fermentação e ingredientes italianos.</p>
+            <div class="marca-acoes">
+              <a class="btn btn-lg btn-delivery" href="delivery.html"><span class="ic-w" data-icone="moto"></span>Pedir delivery</a>
+              <a class="btn btn-lg btn-light" href="reservas.html" data-reservar-hero><span class="ic-w" data-icone="mesa"></span>Reservar mesa</a>
+            </div>
+            <p class="marca-lojas"><span data-icone="pin"></span><span data-lojas-linha>Asa Sul · SIG · Vicente Pires</span></p>
+          </div>
         </div>
-        <p class="marca-lojas"><span data-icone="pin"></span><span data-lojas-linha>Asa Sul · SIG · Vicente Pires</span></p>
+        <div class="hero-slide" role="group" aria-roledescription="slide" aria-label="2 de 4">
+          <img src="img/pizza-forno.jpg" alt="" loading="lazy" decoding="async">
+          <div class="container">
+            <p class="eyebrow-marca">Pacote Sesconetto's</p>
+            <p class="hero-titulo">Sua confra é a nossa especialidade.</p>
+            <p class="marca-sub">Drink de boas-vindas, crostini, rodadas de pizza ao centro e tiramisù. R$ 120 por pessoa, para grupos a partir de 15 pessoas.</p>
+            <div class="marca-acoes"><a class="btn btn-lg" href="eventos.html#pacote">Montar meu evento</a></div>
+          </div>
+        </div>
+        <div class="hero-slide" role="group" aria-roledescription="slide" aria-label="3 de 4">
+          <img src="img/chef.jpg" alt="" loading="lazy" decoding="async" class="foto-topo">
+          <div class="container">
+            <p class="eyebrow-marca">Vivência Sesconetto's</p>
+            <p class="hero-titulo">Aprenda a pizza da casa com o chef.</p>
+            <p class="marca-sub">Dois dias de aula prática, da massa ao forno a lenha, na nossa casa do SIG.</p>
+            <div class="marca-acoes"><a class="btn btn-lg" href="vivencia.html">Conhecer o curso</a></div>
+          </div>
+        </div>
+        <div class="hero-slide" role="group" aria-roledescription="slide" aria-label="4 de 4">
+          <img src="img/pizza-calabresa.jpg" alt="" loading="lazy" decoding="async">
+          <div class="container">
+            <p class="eyebrow-marca">Nossa história</p>
+            <p class="hero-titulo">De um forninho em casa a três casas em Brasília.</p>
+            <p class="marca-sub">Começamos em 2022 com oito lugares e os móveis da família. A receita continua a mesma.</p>
+            <div class="marca-acoes"><a class="btn btn-lg btn-light" href="historia.html">Conhecer a história</a></div>
+          </div>
+        </div>
       </div>
+      <button type="button" class="carrossel-seta ant" data-hero-ant aria-label="Destaque anterior"><span class="ic-w" data-icone="seta-esq"></span></button>
+      <button type="button" class="carrossel-seta prox" data-hero-prox aria-label="Próximo destaque"><span class="ic-w" data-icone="seta-dir"></span></button>
+      <div class="carrossel-pontos" role="tablist" aria-label="Escolher destaque"><button type="button" role="tab" data-hero-ponto="0" aria-label="Destaque 1"></button><button type="button" role="tab" data-hero-ponto="1" aria-label="Destaque 2"></button><button type="button" role="tab" data-hero-ponto="2" aria-label="Destaque 3"></button><button type="button" role="tab" data-hero-ponto="3" aria-label="Destaque 4"></button></div>
     </section>
 
     <!-- 2. dois tipos de cliente -->
@@ -80,7 +115,7 @@
     </section>
 
     <!-- 3. promoções do painel (some sem banner ativo) -->
-    <section class="secao secao-banners">
+    <section class="secao secao-banners" hidden>
       <div class="container">
         <div class="secao-titulo"><h2>Novidades e promoções</h2><a href="promocoes.html">Ver todas <span class="ic-w" data-icone="chevron-dir"></span></a></div>
         <div data-banners hidden></div>
@@ -90,8 +125,13 @@
     <!-- 4. restaurantes -->
     <section class="secao" id="restaurantes">
       <div class="container">
-        <div class="secao-titulo"><h2>Nossos restaurantes</h2></div>
-        <p class="muted small secao-sub" data-horario-linha>Abertos todos os dias para jantar.</p>
+        <div class="encontre">
+          <div>
+            <h2>Encontre a Sesconetto's mais perto de você</h2>
+            <p class="muted">Três casas em Brasília. <span data-horario-linha>Abertos todos os dias para jantar.</span></p>
+          </div>
+          <label class="encontre-select"><span class="sr">Escolha a casa</span><select data-escolher-casa><option value="">Selecione a casa desejada</option></select></label>
+        </div>
         <div class="lojas-grid" data-lojas><div class="skeleton" style="min-height:160px"></div><div class="skeleton" style="min-height:160px"></div><div class="skeleton" style="min-height:160px"></div></div>
       </div>
     </section>
@@ -99,7 +139,7 @@
     <!-- 5. cardápio em destaque -->
     <section class="secao secao-forno">
       <div class="container">
-        <div class="secao-titulo"><h2>Do nosso forno</h2><a href="cardapio.html">Cardápio completo <span class="ic-w" data-icone="chevron-dir"></span></a></div>
+        <div class="secao-titulo"><h2>Nossos destaques</h2><a href="cardapio.html">Cardápio completo <span class="ic-w" data-icone="chevron-dir"></span></a></div>
         <p class="muted small secao-sub">As preferidas da casa, no salão e no delivery.</p>
         <div class="vitrine" data-vitrine><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
       </div>
@@ -110,10 +150,10 @@
       <div class="container">
         <div class="secao-titulo"><h2>Experiências Sesconetto's</h2></div>
         <div class="experiencias">
-          <a class="experiencia" href="eventos.html"><span class="ic" data-icone="brinde"></span><b>Eventos e festas</b><small>Aniversários, confraternizações e noites especiais nas nossas lojas.</small><span class="link-acao">Pedir orçamento <span data-icone="seta-dir"></span></span></a>
+          <a class="experiencia" href="eventos.html#pacote"><span class="ic" data-icone="brinde"></span><b>Eventos e festas</b><small>Pacote Sesconetto's para grupos: R$ 120 por pessoa, com drink, entrada, pizzas e sobremesa.</small><span class="link-acao">Ver o pacote <span data-icone="seta-dir"></span></span></a>
           <a class="experiencia" href="empresas.html"><span class="ic" data-icone="predio"></span><b>Para empresas</b><small>Pedidos para a equipe, confraternizações e vale-pizza para clientes.</small><span class="link-acao">Falar com a gente <span data-icone="seta-dir"></span></span></a>
           <a class="experiencia destaque" href="giftcard.html"><span class="ic" data-icone="presente"></span><b>Gift card</b><small>Dê pizza de presente: o código vale em qualquer pedido no site.</small><span class="link-acao">Comprar gift card <span data-icone="seta-dir"></span></span></a>
-          <a class="experiencia" href="#" data-link-curso hidden target="_blank" rel="noopener"><span class="ic" data-icone="chef"></span><b>Curso de pizza</b><small>Vivência Sesconetto's: aprenda a massa e o forno com a nossa equipe.</small><span class="link-acao">Conhecer o curso <span data-icone="externo"></span></span></a>
+          <a class="experiencia" href="vivencia.html"><span class="ic" data-icone="chef"></span><b>Vivência Sesconetto's</b><small>Curso de pizza com o chef: dois dias, da massa ao forno a lenha.</small><span class="link-acao">Conhecer o curso <span data-icone="seta-dir"></span></span></a>
         </div>
       </div>
     </section>
@@ -157,14 +197,30 @@
         <div>
           <p class="eyebrow-marca escuro">Nossa história</p>
           <h2>Uma família, um forno e a receita de Nápoles</h2>
-          <p>A Sesconetto's nasceu em 2022 em Vicente Pires para fazer a pizza napolitana do jeito que ela é feita na Itália: com calma e com as mãos. Hoje são três restaurantes em Brasília.</p>
-          <p data-sobre-massa>Massa artesanal aberta à mão, fermentada por 24 horas com farinha italiana. Molho de tomates San Marzano, mozzarella de búfala e manjericão. Assada no forno a lenha.</p>
-          <div class="marca-acoes" style="margin-top:8px"><a class="btn btn-outline" href="sobre.html">Conheça a Sesconetto's</a><a class="btn btn-ghost" href="trabalhe-conosco.html">Trabalhe conosco</a></div>
+          <p>Na pandemia, a família comprou um forninho a lenha. As pizzas viraram "pizzadas" para os amigos, os elogios viraram convite e, em fevereiro de 2022, abrimos a primeira casa em Vicente Pires, com oito lugares e os móveis da família. Hoje são três casas em Brasília.</p>
+          <p data-sobre-massa>Massa artesanal aberta à mão, fermentada por até 48 horas com farinha italiana Caputo. Molho de tomates San Marzano, mozzarella de búfala e manjericão. Assada no forno a lenha.</p>
+          <div class="marca-acoes" style="margin-top:8px"><a class="btn btn-outline" href="historia.html">Conheça a nossa história</a><a class="btn btn-ghost" href="trabalhe-conosco.html">Trabalhe conosco</a></div>
         </div>
       </div>
     </section>
 
-    <!-- 10. redes -->
+    <!-- 10. imprensa e avaliações -->
+    <section class="secao secao-clara">
+      <div class="container">
+        <div class="secao-titulo"><h2>Na imprensa e nas avaliações</h2><a href="historia.html#imprensa">Ver mais <span class="ic-w" data-icone="chevron-dir"></span></a></div>
+        <div data-home-imprensa></div>
+      </div>
+    </section>
+
+    <!-- 11. blog -->
+    <section class="secao">
+      <div class="container">
+        <div class="secao-titulo"><h2>Do nosso blog</h2><a href="blog.html">Ver todos <span class="ic-w" data-icone="chevron-dir"></span></a></div>
+        <div class="posts-grid" data-home-blog></div>
+      </div>
+    </section>
+
+    <!-- 12. redes -->
     <section class="secao">
       <div class="container">
         <div class="faixa-insta">

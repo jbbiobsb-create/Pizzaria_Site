@@ -1,0 +1,125 @@
+// Páginas do site institucional no estilo Coco Bambu: Nossa história, Blog (lista e post), Vivência (curso),
+// página de cada casa (loja.html?l=slug) e páginas legais. A página diz quem é em <body data-site="…">.
+import { montarLayout, montarFooter, config, enderecoLoja } from '../ui.js';
+import { qs, esc, resumoHorario, whatsappLink, track } from '../util.js';
+import { icone, hidratarIcones } from '../icons.js';
+import { linksLoja, linkReservas, linkSeguro, externo, hubHTML, cardPostHTML, imprensaHTML } from '../institucional.js';
+import { LINHA_DO_TEMPO, FAMILIA, NOSSA_PIZZA, POSTS, VIVENCIA, CASAS, PACOTE, SLOGAN, dataPost } from '../conteudo.js';
+
+const PAGINA = document.body.dataset.site;
+montarLayout({ pagina: PAGINA, modo: 'site' });
+montarFooter();
+
+const R = { historia, blog, post, vivencia, loja };
+(R[PAGINA] || (() => {}))();
+const hub = qs('[data-hub]'); if (hub) hub.innerHTML = hubHTML();
+hidratarIcones();
+
+// ------------------------------------------------------------------ partes comuns
+// ------------------------------------------------------------------ nossa história
+function historia() {
+  qs('[data-slogan]').textContent = SLOGAN;
+  qs('[data-pizza]').innerHTML = NOSSA_PIZZA.map(([ic, t, d]) => `<li><span class="ic">${icone(ic)}</span><div><b>${esc(t)}</b><br><span class="muted">${esc(d)}</span></div></li>`).join('');
+  qs('[data-timeline]').innerHTML = LINHA_DO_TEMPO.map((m, i) => `
+    <li class="marco${i % 2 ? ' dir' : ''}">
+      <span class="marco-quando">${esc(m.quando)}</span>
+      <div class="marco-card">
+        <h3>${esc(m.titulo)}</h3>
+        <p>${esc(m.texto)}</p>
+        ${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy" decoding="async">` : ''}
+      </div>
+    </li>`).join('');
+  qs('[data-familia]').innerHTML = FAMILIA.map((f) => `<div class="familia-card"><span class="familia-ini" aria-hidden="true">${esc(f.nome[0])}</span><b>${esc(f.nome)}</b><small>${esc(f.papel)}</small></div>`).join('');
+  qs('[data-imprensa]').innerHTML = imprensaHTML();
+}
+
+// ------------------------------------------------------------------ blog
+function blog() {
+  const [destaque, ...resto] = POSTS;
+  qs('[data-destaque]').innerHTML = `<a class="post-destaque" href="post.html?p=${esc(destaque.slug)}">
+      <img src="${esc(destaque.img)}" alt="" decoding="async">
+      <span class="post-destaque-txt"><span class="post-tag">Novidade</span><b>${esc(destaque.titulo)}</b><small>${esc(destaque.resumo)}</small><time datetime="${esc(destaque.data)}">${esc(dataPost(destaque.data))}</time></span>
+    </a>`;
+  qs('[data-posts]').innerHTML = resto.map(cardPostHTML).join('');
+}
+
+function post() {
+  const slug = new URLSearchParams(location.search).get('p');
+  const p = POSTS.find((x) => x.slug === slug);
+  const el = qs('[data-post]');
+  if (!p) { el.innerHTML = '<h1>Post não encontrado</h1><p class="muted">Ele pode ter mudado de endereço.</p><p><a class="btn" href="blog.html">Ver todos os posts</a></p>'; return; }
+  document.title = `${p.titulo} · Blog da Sesconetto's`;
+  qs('meta[name="description"]')?.setAttribute('content', p.resumo);
+  const bloco = ([tipo, v]) => tipo === 'ul' ? `<ul>${v.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : `<${tipo}>${esc(v)}</${tipo}>`;
+  el.innerHTML = `
+    <p class="post-meta"><a href="blog.html">Blog</a> · <span class="post-tag">${esc(p.tag)}</span> · <time datetime="${esc(p.data)}">${esc(dataPost(p.data))}</time></p>
+    <h1>${esc(p.titulo)}</h1>
+    <p class="post-resumo">${esc(p.resumo)}</p>
+    <img class="post-capa" src="${esc(p.img)}" alt="" decoding="async">
+    <div class="post-corpo">${p.corpo.map(bloco).join('')}</div>
+    <div class="post-cta"><a class="btn btn-lg" href="${esc(p.cta[0])}">${esc(p.cta[1])} ${icone('seta-dir')}</a><a class="btn btn-lg btn-outline" href="reservas.html">${icone('mesa')} Reservar mesa</a></div>`;
+  qs('[data-outros]').innerHTML = POSTS.filter((x) => x.slug !== p.slug).slice(0, 3).map(cardPostHTML).join('');
+}
+
+// ------------------------------------------------------------------ Vivência (curso)
+async function vivencia() {
+  qs('[data-viv-dias]').innerHTML = VIVENCIA.dias.map((d, i) => `<div class="viv-dia"><span class="viv-num">${i + 1}</span><h3>${esc(d.titulo)}</h3><ul>${d.itens.map((x) => `<li>${icone('check')} ${esc(x)}</li>`).join('')}</ul></div>`).join('');
+  qs('[data-viv-pontos]').innerHTML = VIVENCIA.pontos.map(([ic, t, d]) => `<li><span class="ic">${icone(ic)}</span><div><b>${esc(t)}</b><br><span class="muted">${esc(d)}</span></div></li>`).join('');
+  qs('[data-viv-faq]').innerHTML = VIVENCIA.faq.map(([q, r]) => `<details class="faq"><summary>${esc(q)}${icone('chevron-baixo', 'seta')}</summary><p>${esc(r)}</p></details>`).join('');
+  let c = {}; try { c = await config(); } catch {}
+  const link = linkSeguro(c.institucional?.link_curso);
+  const wa = whatsappLink(c.institucional?.lojas?.sig?.whatsapp || c.whatsapp, 'Olá! Quero saber da próxima turma da Vivência Sesconetto\'s.');
+  document.querySelectorAll('[data-viv-inscricao]').forEach((a) => {
+    if (externo(link)) { a.href = link; } else { a.href = wa; a.innerHTML = `${icone('wa')} Quero participar`; }
+    a.target = '_blank'; a.rel = 'noopener';
+    a.addEventListener('click', () => track('vivencia_inscricao', { canal: externo(link) ? 'pagina' : 'whatsapp' }));
+  });
+}
+
+// ------------------------------------------------------------------ página da casa (loja.html?l=slug)
+async function loja() {
+  const slug = new URLSearchParams(location.search).get('l') || '';
+  let c = {}; try { c = await config(); } catch {}
+  const l = (c.lojas || []).find((x) => x.slug === slug) || (c.lojas || [])[0];
+  const box = qs('[data-loja]');
+  if (!l) { box.innerHTML = '<p class="muted">Não conseguimos carregar esta casa agora. Tente de novo em instantes.</p>'; return; }
+  const info = CASAS[l.slug] || { titulo: `Sesconetto's ${l.nome}`, texto: '', diferenciais: [], img: 'img/pizza-forno.jpg' };
+  const k = linksLoja(c, l);
+  const reserva = k.reserva || linkReservas(c).href;
+  const wa = whatsappLink(k.whatsapp, `Olá! Vim pelo site e quero falar com a Sesconetto's ${l.nome}.`);
+  document.title = `${info.titulo} · Sesconetto's Pizzeria`;
+  qs('[data-loja-titulo]').textContent = `Bem-vindo à ${info.titulo}`;
+  const e = l.endereco || {};
+  const mapaEmbed = (l.lat && l.lng) ? `https://maps.google.com/maps?q=${l.lat},${l.lng}&z=16&output=embed`
+    : `https://maps.google.com/maps?q=${encodeURIComponent(`${e.rua || ''} ${e.numero || ''} - ${e.bairro || ''}, ${e.cidade || ''}`)}&z=16&output=embed`;
+  box.innerHTML = `
+    <div class="casa-acoes">
+      <img class="casa-foto" src="${esc(info.img)}" alt="" decoding="async">
+      <a class="casa-acao escura" href="${esc(reserva)}" ${externo(reserva) ? 'target="_blank" rel="noopener"' : ''} data-casa="reserva"><b>Faça sua reserva</b><span class="btn btn-sm btn-light">Reservar agora</span></a>
+      <a class="casa-acao clara" href="cardapio.html" data-casa="cardapio"><b>Cardápio da casa</b><span class="btn btn-sm">Ver cardápio</span></a>
+      <a class="casa-acao clara" href="eventos.html#pacote" data-casa="evento"><b>Faça seu evento aqui</b><span class="btn btn-sm">Pacote para grupos</span></a>
+      <a class="casa-acao escura" href="${esc(wa)}" target="_blank" rel="noopener" data-casa="whatsapp"><b>Fale com a casa</b><span class="btn btn-sm btn-light">WhatsApp</span></a>
+    </div>
+    <div class="dois-col casa-info">
+      <div>
+        <h2>A casa</h2>
+        ${info.texto ? `<p>${esc(info.texto)}</p>` : ''}
+        ${info.diferenciais.length ? `<ul class="pontos">${info.diferenciais.map(([ic, t]) => `<li><span class="ic">${icone(ic)}</span><div><b>${esc(t)}</b></div></li>`).join('')}</ul>` : ''}
+        <dl class="casa-dados">
+          <dt>Endereço</dt><dd>${esc(enderecoLoja(l))}</dd>
+          <dt>Horário</dt><dd>${esc(resumoHorario(c.horario))}</dd>
+          ${info.desde ? `<dt>Desde</dt><dd>${esc(info.desde)}</dd>` : ''}
+          <dt>Pagamento</dt><dd>Cartão de crédito, débito e Pix</dd>
+        </dl>
+        <p class="casa-links"><a class="btn btn-outline" href="${esc(k.mapa)}" target="_blank" rel="noopener">${icone('externo')} Como chegar</a><a class="btn btn-outline" href="delivery.html">${icone('moto')} Pedir delivery</a></p>
+      </div>
+      <iframe class="casa-mapa" src="${esc(mapaEmbed)}" title="Mapa da ${esc(info.titulo)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+    <div class="faixa-pacote">
+      <div><span class="eyebrow-marca">${esc(PACOTE.titulo)}</span><b>${esc(PACOTE.preco)}</b><small>${esc(PACOTE.obs)} · drink, crostini, rodadas de pizza e tiramisù</small></div>
+      <a class="btn btn-light" href="eventos.html#pacote">Montar meu evento ${icone('seta-dir')}</a>
+    </div>`;
+  box.querySelectorAll('[data-casa]').forEach((a) => a.addEventListener('click', () => track('casa_acao', { loja: l.slug, acao: a.dataset.casa })));
+  // outras casas
+  qs('[data-outras]').innerHTML = (c.lojas || []).filter((x) => x.slug !== l.slug).map((x) => `<a class="outra-casa" href="loja.html?l=${esc(x.slug)}">${icone('pin')}<span><b>${esc(CASAS[x.slug]?.titulo || x.nome)}</b><small>${esc(enderecoLoja(x))}</small></span>${icone('chevron-dir', 'seta')}</a>`).join('');
+}

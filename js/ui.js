@@ -6,6 +6,7 @@ import { brl, esc, qs, qsa, mascaraCep, resumoHorario, whatsappLink, soDigitos, 
 import { LS } from './config.js';
 import { icone, hidratarIcones } from './icons.js';
 import { iniciarPWA } from './pwa.js';
+import { POSTS, dataPost } from './conteudo.js';
 
 // Ícones: ver js/icons.js
 export { icone, hidratarIcones };
@@ -40,8 +41,13 @@ let COM_SACOLA = true;
 export const MENU_SITE = [
   ['index.html#restaurantes', 'restaurantes', 'Restaurantes'], ['cardapio.html', 'cardapio', 'Cardápio'],
   ['eventos.html', 'eventos', 'Eventos'], ['giftcard.html', 'giftcard', 'Gift card'],
-  ['promocoes.html', 'promocoes', 'Clube e promoções'], ['empresas.html', 'empresas', 'Empresas', 'nav-extra'],
+  ['historia.html', 'historia', 'Nossa história', 'nav-extra'], ['blog.html', 'blog', 'Blog', 'nav-extra'],
 ];
+// nome da página ao lado do logo, como no header da Coco Bambu ("COCO BAMBU | GIFT CARD")
+const ROTULO_PAGINA = {
+  inicio: 'Página inicial', reservas: 'Reservas', eventos: 'Eventos', empresas: 'Empresas', giftcard: 'Gift card', promocoes: 'Clube e promoções',
+  trabalhe: 'Trabalhe conosco', sobre: 'Contato', historia: 'Nossa história', blog: 'Blog', post: 'Blog', vivencia: 'Vivência', loja: 'Nossas casas', legal: 'Institucional',
+};
 export function montarLayout({ pagina = '', subheader = true, sacola = true, modo = 'delivery' } = {}) {
   const cache = lerLS(LS.cardapio)?.dados;
   const c = cache?.config || {};
@@ -60,13 +66,14 @@ export function montarLayout({ pagina = '', subheader = true, sacola = true, mod
   <header class="header${site ? ' header-site' : ''}">
     <div class="container">
       <a href="index.html" class="logo"><picture><source type="image/webp" srcset="img/logo-96.webp"><img src="img/logo.jpg" alt="${esc(nome)}" width="40" height="40" decoding="async"></picture><span>${esc(nome)}</span></a>
-      ${site ? '' : '<span class="modo-tag">Delivery</span>'}
+      ${site ? `<span class="header-pagina">${esc(ROTULO_PAGINA[pagina] || '')}</span>` : '<span class="modo-tag">Delivery</span>'}
       <nav class="nav" aria-label="${site ? 'Site' : 'Delivery'}">${nav.map(link).join('')}</nav>
       ${subheader ? `<button type="button" class="pill-end" data-abrir-entrega>${icone('pin')}<span data-endereco-txt>Informar endereço</span>${icone('chevron-baixo', 'chevron')}</button>` : ''}
       <div class="header-right">
         ${site ? `<a href="reservas.html" class="btn btn-sm btn-outline btn-reservar">${icone('mesa')}<span>Reservar</span></a>
         <a href="delivery.html" class="btn btn-sm btn-delivery">${icone('moto')}<span>Pedir delivery</span></a>
-        <a href="checkout.html" class="btn-carrinho" aria-label="Sua sacola" data-sacola-site hidden>${icone('sacola')}<span class="badge" data-badge></span></a>`
+        <a href="checkout.html" class="btn-carrinho" aria-label="Sua sacola" data-sacola-site hidden>${icone('sacola')}<span class="badge" data-badge></span></a>
+        <button type="button" class="btn-menu-site" data-abrir-menu aria-haspopup="dialog"><span>Menu</span>${icone('menu')}</button>`
         : `<a href="cardapio.html" class="btn btn-sm btn-pedir vazio" data-btn-pedir>Pedir agora</a>
         <a href="checkout.html" class="btn-carrinho" aria-label="Sua sacola">${icone('sacola')}<span class="txt">Sacola</span><span class="badge" data-badge></span></a>`}
       </div>
@@ -136,7 +143,6 @@ export function montarFooter() {
     const nomes = (c.lojas || []).map((l) => l.nome);
     const inst = c.institucional || {};
     const https = (u) => (/^https:\/\/[^\s"'<>]+$/i.test(String(u || '').trim()) ? String(u).trim() : '');
-    const curso = https(inst.link_curso);
     const linktree = https(inst.linktree);
     // WhatsApp de delivery por loja (painel → Site → Links por loja); lojas com o mesmo número ficam juntas
     const porNumero = new Map();
@@ -168,34 +174,51 @@ export function montarFooter() {
         </div>
         <div>
           <h2 class="footer-titulo">A Sesconetto's</h2>
-          <a href="sobre.html">Sobre nós e contato</a>
-          <a href="index.html#restaurantes">Restaurantes</a>
+          <a href="historia.html">Nossa história</a>
+          <a href="index.html#restaurantes">Nossas casas</a>
           <a href="reservas.html">Reservar mesa</a>
-          <a href="eventos.html">Eventos e festas</a>
-          <a href="empresas.html">Para empresas</a>
+          <a href="eventos.html">Eventos e Pacote para grupos</a>
+          <a href="vivencia.html">Vivência: curso de pizza</a>
           <a href="giftcard.html">Gift card</a>
-          ${curso ? `<a href="${esc(curso)}" target="_blank" rel="noopener">Curso de pizza</a>` : ''}
+          <a href="empresas.html">Para empresas</a>
           <a href="promocoes.html">Clube e promoções</a>
-          <a href="sobre.html#avaliacoes">Avaliações</a>
-          <a href="trabalhe-conosco.html">Trabalhe conosco</a>
+          <a href="blog.html">Blog</a>
         </div>
         <div>
           <h2 class="footer-titulo">Fale com a gente</h2>
           ${waLojas || `<a href="${whatsappLink(c.whatsapp, 'Olá! Vim pelo site da ' + c.nome + '.')}" target="_blank" rel="noopener">WhatsApp ${esc(c.telefone || '')}</a>`}
+          <a href="sobre.html#contato">Contato</a>
+          <a href="sobre.html#avaliacoes">Avaliações</a>
+          <a href="trabalhe-conosco.html">Trabalhe conosco</a>
           <a href="https://instagram.com/${esc(c.instagram || '')}" target="_blank" rel="noopener">Instagram @${esc(c.instagram || '')}</a>
           ${linktree ? `<a href="${esc(linktree)}" target="_blank" rel="noopener">Todos os nossos links</a>` : ''}
           <a href="admin/index.html" class="muted small">Área da equipe</a>
         </div>
         <div class="legal">Entregamos em Brasília a partir da loja mais próxima${nomes.length ? ' (' + esc(nomes.join(', ')) + ')' : ''}, conforme a área de entrega e o horário de funcionamento. Cobramos taxa de entrega calculada pela distância. Nossos produtos contêm glúten e podem conter leite, ovos e traços de castanhas. Imagens ilustrativas. Bebidas alcoólicas: venda proibida para menores de 18 anos.</div>
+        <div class="footer-base">
+          <span>© ${new Date().getFullYear()} Sesconetto's Pizzeria. Todos os direitos reservados.</span>
+          <span><a href="privacidade.html">Política de privacidade</a> · <a href="termos.html">Termos de uso</a> · <a href="cookies.html">Cookies</a></span>
+        </div>
       </div>
     </footer>
     <a class="wa-flutuante" href="${whatsappLink(c.whatsapp, 'Olá! Quero fazer um pedido na ' + c.nome + '.')}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">${icone('wa')}</a>`;
     document.body.insertAdjacentHTML('beforeend', html);
-    if (curso) qsa('[data-link-curso]').forEach((a) => { a.href = curso; a.hidden = false; });
+    avisoCookies();
   }).catch(() => {});
 }
 
 let nBadge = -1;
+// aviso de cookies no rodapé (como no site da Coco Bambu). O site só usa armazenamento essencial; a escolha fica guardada.
+function avisoCookies() {
+  if (lerLS('ses_cookies', null) || qs('.aviso-cookies')) return;
+  document.body.insertAdjacentHTML('beforeend', `
+    <div class="aviso-cookies" role="region" aria-label="Aviso de cookies">
+      <p>Usamos só o armazenamento essencial do navegador para guardar sua sacola e deixar o site rápido. <a href="cookies.html">Política de cookies</a></p>
+      <button type="button" class="btn btn-sm" data-cookies-ok>Entendi</button>
+    </div>`);
+  qs('[data-cookies-ok]').addEventListener('click', () => { gravarLS('ses_cookies', { ok: true, em: Date.now() }); qs('.aviso-cookies')?.remove(); });
+}
+
 function atualizarBadge(animar = false) {
   const n = cart.quantidadeTotal();
   const cresceu = nBadge >= 0 && n > nBadge; nBadge = n;
@@ -400,15 +423,15 @@ function sheetHTML(id, { titulo, sub = '', corpo, rodape = '' }) {
 // menu completo do site (aba "Menu" no celular)
 function menuSiteHTML(pagina) {
   const grupos = [
-    ['Peça ou venha', [['delivery.html', 'moto', 'Delivery e retirada'], ['cardapio.html', 'pizza', 'Cardápio'], ['reservas.html', 'mesa', 'Reservar mesa'], ['index.html#restaurantes', 'pin', 'Restaurantes']]],
-    ['Experiências', [['eventos.html', 'brinde', 'Eventos e festas'], ['empresas.html', 'predio', 'Para empresas'], ['giftcard.html', 'presente', 'Gift card'], ['curso', 'chef', 'Curso de pizza']]],
+    ['Peça ou venha', [['delivery.html', 'moto', 'Delivery e retirada'], ['cardapio.html', 'pizza', 'Cardápio'], ['reservas.html', 'mesa', 'Reservar mesa'], ['index.html#restaurantes', 'pin', 'Nossas casas']]],
+    ['Experiências', [['eventos.html', 'brinde', 'Eventos e Pacote para grupos'], ['vivencia.html', 'chef', 'Vivência: curso de pizza'], ['giftcard.html', 'presente', 'Gift card'], ['empresas.html', 'predio', 'Para empresas']]],
     ['Vantagens', [['promocoes.html', 'cupom', 'Clube e promoções'], ['conta.html', 'moeda', 'Meu cashback'], ['pedido.html', 'relogio', 'Acompanhar pedido']]],
-    ["Sesconetto's", [['sobre.html', 'info', 'Sobre nós e contato'], ['sobre.html#avaliacoes', 'estrela', 'Avaliações'], ['trabalhe-conosco.html', 'maleta', 'Trabalhe conosco']]],
+    ["Sesconetto's", [['historia.html', 'info', 'Nossa história'], ['blog.html', 'nota', 'Blog'], ['sobre.html', 'telefone', 'Contato e avaliações'], ['trabalhe-conosco.html', 'maleta', 'Trabalhe conosco']]],
   ];
-  const corpo = grupos.map(([t, itens]) => `<p class="menu-grupo">${t}</p><div class="menu-lista">${itens.map(([h, ic, rot]) => h === 'curso'
-    ? `<a href="#" data-link-curso hidden target="_blank" rel="noopener">${icone(ic)}<span>${rot}</span>${icone('externo', 'seta')}</a>`
-    : `<a href="${h}"${h.startsWith(pagina + '.') ? ' aria-current="page"' : ''}>${icone(ic)}<span>${rot}</span>${icone('chevron-dir', 'seta')}</a>`).join('')}</div>`).join('');
-  return sheetHTML('menu-site', { titulo: 'Menu', corpo: `<nav class="menu-site" aria-label="Menu do site">${corpo}</nav>` });
+  const corpo = grupos.map(([t, itens]) => `<p class="menu-grupo">${t}</p><div class="menu-lista">${itens.map(([h, ic, rot]) =>
+    `<a href="${h}"${h.startsWith(pagina + '.') ? ' aria-current="page"' : ''}>${icone(ic)}<span>${rot}</span>${icone('chevron-dir', 'seta')}</a>`).join('')}</div>`).join('');
+  const posts = POSTS.slice(0, 2).map((p) => `<a class="menu-post" href="post.html?p=${esc(p.slug)}"><img src="${esc(p.img)}" alt="" loading="lazy" decoding="async"><span><b>${esc(p.titulo)}</b><small>${esc(dataPost(p.data))}</small></span></a>`).join('');
+  return sheetHTML('menu-site', { titulo: 'Menu', corpo: `<nav class="menu-site" aria-label="Menu do site">${corpo}<p class="menu-grupo">Confira nossos posts mais recentes</p><div class="menu-posts">${posts}</div></nav>` });
 }
 
 // cria (uma vez) um sheet dinâmico com a estrutura padrão e devolve o elemento.

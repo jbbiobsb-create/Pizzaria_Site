@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Nossa história · Sesconetto's Pizzeria</title>
+  <meta name="description" content="Como uma família de Brasília transformou um forninho a lenha da pandemia em três pizzarias napolitanas: Vicente Pires, SIG e Asa Sul.">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/img/icons/favicon-48.png">
+  <link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sesconetto's">
+  <link rel="preload" href="/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/api.js">
+  <link rel="modulepreload" href="js/supabase.js">
+  <link rel="modulepreload" href="js/util.js">
+  <link rel="modulepreload" href="js/icons.js">
+  <link rel="modulepreload" href="js/cart.js">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/pwa.js">
+  <link rel="modulepreload" href="js/institucional.js">
+  <link rel="modulepreload" href="js/conteudo.js">
+</head>
+<body class="modo-site" data-site="historia">
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <main id="conteudo" tabindex="-1">
+    <section class="inst-hero com-foto">
+      <img class="inst-foto" src="img/chef.jpg" alt="" decoding="async" fetchpriority="high">
+      <div class="container">
+        <span class="inst-ic" data-icone="info"></span>
+        <h1>Quem somos</h1>
+        <p>Uma família, um forno e a receita de Nápoles. Desde 2022 em Brasília.</p>
+      </div>
+    </section>
+    <section class="secao">
+      <div class="container inst-container">
+        <div class="historia-intro">
+          <div>
+            <p class="eyebrow-marca escuro" data-slogan></p>
+            <h2>Somos três casas em Brasília</h2>
+            <p>A Sesconetto's nasceu dentro de casa. Na pandemia, a família comprou um pequeno forno a lenha para passar o tempo, e as pizzas feitas pelo João e pelo filho João Lucas começaram a circular em fotos para parentes e amigos. Quando os encontros voltaram a ser possíveis, vieram as "pizzadas": noites de forno aceso que viraram tradição.</p>
+            <p>Os elogios viraram convite, e o convite virou negócio. Em fevereiro de 2022 abrimos a primeira Sesconetto's em Vicente Pires, num cantinho com oito lugares. Hoje somos três casas, sem abrir mão do que nos trouxe até aqui: ingrediente bom, técnica e acolhimento.</p>
+            <p>O nome é o sobrenome da família, e o cardápio conta a nossa história.</p>
+            <p class="marca-acoes"><a class="btn" href="index.html#restaurantes">Visite-nos</a><a class="btn btn-outline" href="reservas.html">Reservar mesa</a></p>
+          </div>
+          <div class="mosaico" aria-hidden="true">
+            <img src="img/pizza-forno.jpg" alt="" loading="lazy" decoding="async">
+            <img src="img/hero-pizza.jpg" alt="" loading="lazy" decoding="async">
+            <img src="img/pizza-calabresa.jpg" alt="" loading="lazy" decoding="async">
+            <img src="img/chef.jpg" alt="" loading="lazy" decoding="async">
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="secao secao-clara">
+      <div class="container inst-container">
+        <h2 class="titulo-centro">Nossa linha do tempo</h2>
+        <ol class="timeline" data-timeline></ol>
+      </div>
+    </section>
+    <section class="secao">
+      <div class="container inst-container">
+        <div class="dois-col">
+          <div>
+            <h2>Nossa pizza</h2>
+            <p class="muted">Pizza napoletana contemporânea: partimos da tradição de Nápoles, com liberdade para criar sabores autorais e com toque brasileiro.</p>
+            <ul class="pontos" data-pizza></ul>
+          </div>
+          <div>
+            <h2>A família</h2>
+            <div class="familia" data-familia></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="secao secao-clara" id="imprensa">
+      <div class="container inst-container">
+        <h2>Na imprensa e nas avaliações</h2>
+        <div data-imprensa></div>
+      </div>
+    </section>
+    <section class="secao secao-hub">
+      <div class="container inst-container">
+        <div class="secao-titulo"><h2>Tudo da Sesconetto's</h2></div>
+        <div data-hub></div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="js/pages/site.js"></script>
+</body>
+</html>

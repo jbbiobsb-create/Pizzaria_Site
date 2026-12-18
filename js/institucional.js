@@ -5,6 +5,7 @@ import { qs, qsa, esc, toast, mascaraTelefone, soDigitos, lerLS, whatsappLink, t
 import { enderecoLoja } from './ui.js';
 import { LS } from './config.js';
 import { icone } from './icons.js';
+import { AVALIACOES_EXTERNAS, IMPRENSA, dataPost } from './conteudo.js';
 
 // ------------------------------------------------------------------ links seguros
 // Conteúdo vem do painel (equipe), mas o front ainda confere: só https:// ou caminho relativo do próprio site.
@@ -53,7 +54,7 @@ export function lojasHTML(c, { reservar = false } = {}) {
     const reserva = k.reserva || (geral.porLoja ? '' : geral.href);
     const wa = whatsappLink(k.whatsapp, `Olá! Vim pelo site e quero falar com a Sesconetto's ${l.nome}.`);
     return `<div class="loja-card">
-      <b>${icone('pin')} ${esc(nomeLoja(c, l))}</b>
+      <b>${icone('pin')} <a href="loja.html?l=${esc(l.slug)}">${esc(nomeLoja(c, l))}</a></b>
       <p class="small">${esc(enderecoLoja(l))}</p>
       <p class="small muted">${esc(resumoHorario(c.horario))}</p>
       <div class="acoes">
@@ -61,6 +62,7 @@ export function lojasHTML(c, { reservar = false } = {}) {
         <a class="btn btn-sm btn-outline" href="${esc(k.mapa)}" target="_blank" rel="noopener">${icone('externo')} Como chegar</a>
         <a class="btn btn-sm btn-wa" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="WhatsApp da loja ${esc(l.nome)}">${icone('wa')} WhatsApp</a>
       </div>
+      <a class="link-acao" href="loja.html?l=${esc(l.slug)}">Conhecer a casa ${icone('seta-dir')}</a>
     </div>`;
   }).join('');
 }
@@ -70,11 +72,11 @@ export const OFERTAS = [
   { href: 'delivery.html', ic: 'moto', titulo: 'Delivery e retirada', txt: 'Peça pelo site, sem cadastro.' },
   { href: 'reservas.html', ic: 'mesa', titulo: 'Reservar mesa', txt: 'Garanta seu lugar no salão.' },
   { href: 'eventos.html', ic: 'brinde', titulo: 'Eventos e festas', txt: 'Aniversários, confraternizações e agenda.' },
-  { href: 'empresas.html', ic: 'predio', titulo: 'Para empresas', txt: 'Pedidos corporativos e vale-pizza.' },
+  { href: 'vivencia.html', ic: 'chef', titulo: 'Vivência', txt: 'Curso de pizza com o chef.' },
   { href: 'giftcard.html', ic: 'presente', titulo: 'Gift card', txt: 'Dê pizza de presente.' },
   { href: 'promocoes.html', ic: 'cupom', titulo: 'Clube e promoções', txt: 'Cashback, cupons e ofertas.' },
-  { href: 'sobre.html', ic: 'info', titulo: 'Sobre nós e contato', txt: 'Nossa história e as lojas.' },
-  { href: 'trabalhe-conosco.html', ic: 'maleta', titulo: 'Trabalhe conosco', txt: 'Venha abrir massa com a gente.' },
+  { href: 'historia.html', ic: 'info', titulo: 'Nossa história', txt: 'Da cozinha de casa a três casas.' },
+  { href: 'blog.html', ic: 'nota', titulo: 'Blog', txt: 'Ocasiões, dicas e histórias da casa.' },
 ];
 // Mostra sempre os 8 (grade 4×2 fecha certinho); a página atual fica marcada em vez de sumir.
 export function hubHTML(atual = '') {
@@ -230,3 +232,18 @@ export function opcoesLojas(c, nomeCampo = 'd_loja', rotulo = 'Loja', qualquer =
   if (!lojas.length) return '';
   return `<div class="campo"><label for="f-${nomeCampo}">${rotulo}</label><select id="f-${nomeCampo}" name="${nomeCampo}"><option value="">${qualquer}</option>${lojas.map((l) => `<option>${esc(l.nome)}</option>`).join('')}</select></div>`;
 }
+
+// ------------------------------------------------------------------ blog e imprensa (home, história, post)
+export function cardPostHTML(p) {
+  return `<a class="post-card" href="post.html?p=${esc(p.slug)}">
+    <img src="${esc(p.img)}" alt="" loading="lazy" decoding="async">
+    <span class="post-card-txt"><span class="post-tag">${esc(p.tag)}</span><b>${esc(p.titulo)}</b><small>${esc(p.resumo)}</small><time datetime="${esc(p.data)}">${esc(dataPost(p.data))}</time></span>
+  </a>`;
+}
+export function imprensaHTML() {
+  return `<div class="prova">
+    ${AVALIACOES_EXTERNAS.map((a) => `<div class="prova-nota"><b>${esc(a.nota)}</b><span>${icone('estrela')} ${esc(a.fonte)}</span><small>${esc(a.casa)} · ${esc(a.detalhe)}</small></div>`).join('')}
+  </div>
+  <ul class="imprensa">${IMPRENSA.map((m) => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener"><small>${esc(m.veiculo)} · ${esc(m.data)}</small><b>${esc(m.titulo)}</b>${icone('externo', 'seta')}</a></li>`).join('')}</ul>`;
+}
+

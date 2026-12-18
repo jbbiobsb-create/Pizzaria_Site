@@ -5,12 +5,38 @@ import { siteConteudo, carregarCardapio } from '../api.js';
 import { qs, qsa, esc, brl, faixaMin, resumoHorario, track } from '../util.js';
 import { hidratarIcones } from '../icons.js';
 import { fotoHTML, nomeCurto, descricaoCurta, tamanhosDoSabor } from '../cards.js';
-import { montarCarrossel, avaliacoesHTML, linkReservas, lojasHTML } from '../institucional.js';
+import { montarCarrossel, avaliacoesHTML, linkReservas, lojasHTML, cardPostHTML, imprensaHTML } from '../institucional.js';
+import { POSTS } from '../conteudo.js';
 import { cfgFidelidade, programaAtivo, nivelBase, nivelTopo } from '../fidelidade.js';
 
 montarLayout({ pagina: 'inicio', modo: 'site' });
 montarFooter();
 hidratarIcones();
+
+heroBanners();
+qs('[data-home-blog]').innerHTML = POSTS.slice(0, 3).map(cardPostHTML).join('');
+qs('[data-home-imprensa]').innerHTML = imprensaHTML();
+hidratarIcones();
+
+// banners em tela cheia: arrasta no celular, setas e bolinhas; troca sozinho a cada 7 s até a pessoa mexer
+function heroBanners() {
+  const raiz = qs('[data-hero-banners]'); const trilho = qs('[data-hero-trilho]', raiz);
+  const pontos = qsa('[data-hero-ponto]', raiz); const n = pontos.length;
+  const atual = () => Math.round(trilho.scrollLeft / Math.max(1, trilho.clientWidth));
+  const ir = (i) => trilho.scrollTo({ left: ((i + n) % n) * trilho.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const pintar = () => { const a = atual(); pontos.forEach((p, i) => p.setAttribute('aria-selected', String(i === a))); };
+  let timer = null; const parar = () => { clearInterval(timer); timer = null; };
+  trilho.addEventListener('scroll', () => requestAnimationFrame(pintar), { passive: true });
+  qs('[data-hero-ant]', raiz).addEventListener('click', () => { parar(); ir(atual() - 1); });
+  qs('[data-hero-prox]', raiz).addEventListener('click', () => { parar(); ir(atual() + 1); });
+  pontos.forEach((p, i) => p.addEventListener('click', () => { parar(); ir(i); }));
+  trilho.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); parar(); ir(atual() + (e.key === 'ArrowRight' ? 1 : -1)); } });
+  pintar();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    timer = setInterval(() => { if (!document.hidden) ir(atual() + 1); }, 7000);
+    ['pointerdown', 'focusin', 'touchstart', 'wheel'].forEach((ev) => raiz.addEventListener(ev, parar, { once: true, passive: true }));
+  }
+}
 
 qsa('a[href="delivery.html"]').forEach((a) => a.addEventListener('click', () => track('home_caminho', { caminho: 'delivery' })));
 qsa('[data-reservar-hero], [data-reservar-caminho]').forEach((a) => a.addEventListener('click', () => track('home_caminho', { caminho: 'reservas' })));
@@ -21,6 +47,9 @@ qsa('[data-reservar-hero], [data-reservar-caminho]').forEach((a) => a.addEventLi
   if (c.lojas?.length) {
     qs('[data-lojas-linha]').textContent = c.lojas.map((l) => l.nome).join(' · ');
     qs('[data-lojas]').innerHTML = lojasHTML(c, { reservar: true });
+    const sel = qs('[data-escolher-casa]');
+    sel.insertAdjacentHTML('beforeend', c.lojas.map((l) => `<option value="${esc(l.slug)}">${esc(l.nome)}</option>`).join(''));
+    sel.addEventListener('change', () => { if (sel.value) { track('home_casa', { loja: sel.value }); location.href = `loja.html?l=${encodeURIComponent(sel.value)}`; } });
     qsa('[data-reservar-loja]').forEach((a) => a.addEventListener('click', () => track('reservar', { loja: a.dataset.reservarLoja, origem: 'home' })));
   } else qs('[data-lojas]').innerHTML = '<p class="muted">Não conseguimos carregar os restaurantes agora.</p>';
   if (c.horario) qs('[data-horario-linha]').textContent = resumoHorario(c.horario);
@@ -58,6 +87,7 @@ qsa('[data-reservar-hero], [data-reservar-caminho]').forEach((a) => a.addEventLi
   try {
     const site = await siteConteudo();
     montarCarrossel(qs('[data-banners]'), site.banners);
+    qs('.secao-banners').hidden = qs('[data-banners]').hidden;
     const av = site.avaliacoes;
     if (av?.total && av.lista?.length) {
       qs('[data-home-avaliacoes] [data-avaliacoes]').innerHTML = avaliacoesHTML(av, { limite: 3 });
