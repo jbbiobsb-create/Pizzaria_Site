@@ -87,14 +87,29 @@ async function loja() {
   const k = linksLoja(c, l);
   const reserva = k.reserva || linkReservas(c).href;
   const wa = whatsappLink(k.whatsapp, `Olá! Vim pelo site e quero falar com a Sesconetto's ${l.nome}.`);
-  document.title = `${info.titulo} · Sesconetto's Pizzeria`;
+  // SEO da casa (estudo Coco Bambu: título com bairro e cidade, descrição única, endereço em texto e dados estruturados)
+  const e0 = l.endereco || {};
+  const bairro = e0.bairro || l.nome;
+  document.title = `Pizzaria napolitana em Brasília, ${bairro}: reserva e cardápio · Sesconetto's ${l.nome}`;
+  qs('meta[name="description"]')?.setAttribute('content', `Sesconetto's ${l.nome}: pizza napolitana em forno a lenha, ${enderecoLoja(l)}, Brasília. Reserve mesa, veja o cardápio, faça seu evento ou chame no WhatsApp.`);
+  const ld = document.createElement('script');
+  ld.type = 'application/ld+json';
+  ld.textContent = JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'Restaurant', name: `Sesconetto's Pizzeria ${l.nome}`, servesCuisine: 'Pizza napolitana',
+    url: location.origin + '/loja?l=' + l.slug, image: new URL(info.img, location.href).href, priceRange: 'R$$',
+    address: { '@type': 'PostalAddress', streetAddress: [e0.rua, e0.numero, e0.complemento].filter(Boolean).join(', '), addressLocality: 'Brasília', addressRegion: 'DF', addressCountry: 'BR' },
+    ...(l.lat && l.lng ? { geo: { '@type': 'GeoCoordinates', latitude: l.lat, longitude: l.lng } } : {}),
+    ...(k.whatsapp ? { telephone: '+' + String(k.whatsapp).replace(/\D/g, '') } : {}),
+    ...(externo(reserva) ? { acceptsReservations: reserva } : { acceptsReservations: true }),
+  });
+  document.head.appendChild(ld);
   qs('[data-loja-titulo]').textContent = `Bem-vindo à ${info.titulo}`;
   const e = l.endereco || {};
   const mapaEmbed = (l.lat && l.lng) ? `https://maps.google.com/maps?q=${l.lat},${l.lng}&z=16&output=embed`
     : `https://maps.google.com/maps?q=${encodeURIComponent(`${e.rua || ''} ${e.numero || ''} - ${e.bairro || ''}, ${e.cidade || ''}`)}&z=16&output=embed`;
   box.innerHTML = `
     <div class="casa-acoes">
-      <img class="casa-foto" src="${esc(info.img)}" alt="" decoding="async">
+      <img class="casa-foto" src="${esc(info.img)}" alt="Pizza napolitana da ${esc(info.titulo)}" decoding="async">
       <a class="casa-acao escura" href="${esc(reserva)}" ${externo(reserva) ? 'target="_blank" rel="noopener"' : ''} data-casa="reserva"><b>Faça sua reserva</b><span class="btn btn-sm btn-light">Reservar agora</span></a>
       <a class="casa-acao clara" href="cardapio.html" data-casa="cardapio"><b>Cardápio da casa</b><span class="btn btn-sm">Ver cardápio</span></a>
       <a class="casa-acao clara" href="eventos.html#pacote" data-casa="evento"><b>Faça seu evento aqui</b><span class="btn btn-sm">Pacote para grupos</span></a>
