@@ -61,12 +61,13 @@ export function montarLayout({ pagina = '', subheader = true, sacola = true, mod
   document.body.classList.toggle('tem-sub', !!subheader); // espaço do subheader fixo (o HTML já traz a classe: sem salto)
   document.body.dataset.pagina = pagina;
   const link = ([h, id, rot, cls = '']) => `<a href="${h}" class="${cls}${pagina === id ? ' ativo' : ''}"${pagina === id ? ' aria-current="page"' : ''}>${rot}</a>`;
-  const nav = site ? MENU_SITE : [['delivery.html', 'home', 'Início'], ['cardapio.html', 'cardapio', 'Cardápio'], ['cardapio.html#combos', 'combos', 'Combos'], ['pedido.html', 'pedido', 'Meu pedido'], ['promocoes.html', 'promocoes', 'Cupons', 'nav-extra']];
+  // no delivery, "Início" volta para a home da marca (index); a home do delivery é "Delivery"
+  const nav = site ? MENU_SITE : [['index.html', 'inicio', 'Início'], ['delivery.html', 'home', 'Delivery'], ['cardapio.html', 'cardapio', 'Cardápio'], ['cardapio.html#combos', 'combos', 'Combos'], ['pedido.html', 'pedido', 'Meu pedido'], ['promocoes.html', 'promocoes', 'Cupons', 'nav-extra']];
   const header = `
   <header class="header${site ? ' header-site' : ''}">
     <div class="container">
       <a href="index.html" class="logo"><picture><source type="image/webp" srcset="img/logo-96.webp"><img src="img/logo.jpg" alt="${esc(nome)}" width="40" height="40" decoding="async"></picture><span>${esc(nome)}</span></a>
-      ${site ? `<span class="header-pagina">${esc(ROTULO_PAGINA[pagina] || '')}</span>` : '<span class="modo-tag">Delivery</span>'}
+      ${site ? `<span class="header-pagina">${esc(ROTULO_PAGINA[pagina] || '')}</span>` : '<a href="delivery.html" class="modo-tag">Delivery</a>'}
       <nav class="nav" aria-label="${site ? 'Site' : 'Delivery'}">${nav.map(link).join('')}</nav>
       ${subheader ? `<button type="button" class="pill-end" data-abrir-entrega>${icone('pin')}<span data-endereco-txt>Informar endereço</span>${icone('chevron-baixo', 'chevron')}</button>` : ''}
       <div class="header-right">
@@ -75,7 +76,8 @@ export function montarLayout({ pagina = '', subheader = true, sacola = true, mod
         <a href="checkout.html" class="btn-carrinho" aria-label="Sua sacola" data-sacola-site hidden>${icone('sacola')}<span class="badge" data-badge></span></a>
         <button type="button" class="btn-menu-site" data-abrir-menu aria-haspopup="dialog"><span>Menu</span>${icone('menu')}</button>`
         : `<a href="cardapio.html" class="btn btn-sm btn-pedir vazio" data-btn-pedir>Pedir agora</a>
-        <a href="checkout.html" class="btn-carrinho" aria-label="Sua sacola">${icone('sacola')}<span class="txt">Sacola</span><span class="badge" data-badge></span></a>`}
+        <a href="checkout.html" class="btn-carrinho" aria-label="Sua sacola">${icone('sacola')}<span class="txt">Sacola</span><span class="badge" data-badge></span></a>
+        <button type="button" class="btn-menu-site" data-abrir-menu aria-haspopup="dialog"><span>Menu</span>${icone('menu')}</button>`}
       </div>
     </div>
   </header>
@@ -94,15 +96,16 @@ export function montarLayout({ pagina = '', subheader = true, sacola = true, mod
     ${aba('reservas.html', 'reservas', 'mesa', 'Reservar')}
     <button type="button" data-abrir-menu aria-haspopup="dialog">${icone('menu')}Menu</button>
   </nav>` : `
-  <nav class="tabbar" aria-label="Navegação principal">
-    ${aba('delivery.html', 'home', 'casa', 'Início')}
+  <nav class="tabbar tabbar-site" aria-label="Navegação principal">
+    ${aba('index.html', 'inicio', 'casa', 'Início')}
+    ${aba('delivery.html', 'home', 'moto', 'Delivery')}
     ${aba('cardapio.html', 'cardapio', 'pizza', 'Cardápio')}
     ${aba('checkout.html', 'checkout', 'sacola', 'Sacola', '<span class="badge" data-badge></span>')}
-    ${aba('conta.html', 'conta', 'usuario', 'Conta')}
+    <button type="button" data-abrir-menu aria-haspopup="dialog">${icone('menu')}Menu</button>
   </nav>`;
   document.body.insertAdjacentHTML('afterbegin', header);
   const skip = qs('.skip-link'); if (skip) document.body.prepend(skip);
-  document.body.insertAdjacentHTML('beforeend', tabbar + (site ? menuSiteHTML(pagina) : barraSacolaHTML() + modalEntregaHTML()));
+  document.body.insertAdjacentHTML('beforeend', tabbar + menuSiteHTML(pagina) + (site ? '' : barraSacolaHTML() + modalEntregaHTML()));
   qsa('[data-abrir-menu]').forEach((b) => b.addEventListener('click', () => abrirModal('menu-site')));
   if (site) { const s = qs('[data-sacola-site]'); const mostrar = () => { if (s) s.hidden = !cart.itens().length; }; mostrar(); cart.onChange(mostrar); }
   hidratarIcones();

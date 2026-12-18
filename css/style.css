@@ -1394,20 +1394,20 @@ body.modo-site .secao-banners .secao-titulo:has(+ [data-banners][hidden]) { disp
 .titulo-centro { text-align: center; margin-bottom: 24px; }
 
 /* ---------- header escuro ---------- */
-.header-site { background: var(--forno); border-bottom-color: var(--forno); color: var(--forno-texto); }
-.header-site .logo span { color: var(--forno-texto); }
-.header-site .logo img { border-color: var(--forno-linha); }
+.header { background: var(--forno); border-bottom-color: var(--forno); color: var(--forno-texto); }
+.header .logo span { color: var(--forno-texto); }
+.header .logo img { border-color: var(--forno-linha); }
 .header-pagina { display: inline-flex; align-items: center; height: 22px; padding-left: 12px; margin-left: 2px; border-left: 1px solid rgba(255,255,255,.35); color: var(--dourado); font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; }
-.header-site .nav a { color: rgba(255,255,255,.78); }
-.header-site .nav a.ativo { color: var(--forno-texto); border-bottom-color: var(--tomate); }
-@media (hover: hover) { .header-site .nav a:hover { color: var(--forno-texto); } }
-.header-site .btn-outline { background: transparent; color: var(--forno-texto); border-color: rgba(255,255,255,.4); }
-@media (hover: hover) { .header-site .btn-outline:hover { background: rgba(255,255,255,.1); border-color: var(--forno-texto); } }
-.header-site .btn-carrinho { color: var(--forno-texto); }
+.header .nav a { color: rgba(255,255,255,.78); }
+.header .nav a.ativo { color: var(--forno-texto); border-bottom-color: var(--tomate); }
+@media (hover: hover) { .header .nav a:hover { color: var(--forno-texto); } }
+.header .btn-outline { background: transparent; color: var(--forno-texto); border-color: rgba(255,255,255,.4); }
+@media (hover: hover) { .header .btn-outline:hover { background: rgba(255,255,255,.1); border-color: var(--forno-texto); } }
+.header .btn-carrinho { color: var(--forno-texto); }
 .btn-menu-site { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px 0 8px; color: var(--forno-texto); font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
 .btn-menu-site .i { width: 26px; height: 26px; }
 @media (max-width: 1180px) { .header-pagina { display: none; } }
-@media (max-width: 760px) { .btn-menu-site { display: none; } .header-site .logo span { color: var(--forno-texto); } }
+@media (max-width: 760px) { .btn-menu-site { display: none; } .header .logo span { color: var(--forno-texto); } }
 
 /* menu: posts do blog no rodapé do painel (como o menu da Coco Bambu) */
 .menu-posts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
@@ -1615,6 +1615,31 @@ body.modo-site .secao-banners .secao-titulo:has(+ [data-banners][hidden]) { disp
 @media (max-width: 760px) { body.com-tabbar .aviso-cookies { bottom: calc(var(--tab-h) + var(--safe-b) + 10px); } }
 @media print { .aviso-cookies { display: none !important; } }
 /* header escuro: o botão Menu sempre cabe; "Nossa história" e "Blog" saem da barra antes dele (ficam no menu) */
-@media (max-width: 1499px) { .header-site .nav a.nav-extra { display: none; } }
+@media (max-width: 1499px) { .header .nav a.nav-extra { display: none; } }
 .header-site .header-right { flex: none; }
 .header-site .nav { min-width: 0; overflow: hidden; }
+
+/* ---------- delivery com a mesma identidade da home (header escuro, menu, tabbar) ---------- */
+.header .modo-tag { color: var(--dourado); background: transparent; border: 1px solid rgba(217,178,111,.55); }
+@media (hover: hover) { .header .modo-tag:hover { background: rgba(217,178,111,.12); } }
+.header .pill-end { background: rgba(255,255,255,.1); color: var(--forno-texto); }
+@media (hover: hover) { .header .pill-end:hover { background: rgba(255,255,255,.16); } }
+.header .btn-pedir.vazio { background: var(--tomate); color: #fff; }
+@media (hover: hover) { .header .btn-pedir.vazio:hover { background: var(--tomate-2, #a92816); } }
+.header:not(.header-site) .header-right { flex: none; }
+.header:not(.header-site) .nav { min-width: 0; overflow: hidden; }
+.subheader { background: var(--bege); border-bottom-color: rgba(58,30,20,.12); }
+/* aviso de cookies mais discreto no celular */
+@media (max-width: 760px) {
+  .aviso-cookies { padding: 10px 12px; gap: 8px 12px; font-size: 13px; line-height: 1.35; flex-wrap: nowrap; }
+  .aviso-cookies p { flex: 1 1 auto; }
+  .aviso-cookies .btn { flex: none; }
+}
+.header .btn-carrinho { background: rgba(255,255,255,.1); color: var(--forno-texto); }
+@media (hover: hover) { .header .btn-carrinho:hover { background: rgba(255,255,255,.18); } }
+/* nav do delivery: só o essencial cabe ao lado do endereço, do "Pedir agora" e da sacola; o resto está no Menu */
+.header:not(.header-site) .nav a[href="cardapio.html#combos"], .header:not(.header-site) .nav a.nav-extra { display: none; }
+.header:not(.header-site) .nav a[href="pedido.html"] { display: none; }
+@media (max-width: 1099px) { .header:not(.header-site) .nav a[href="cardapio.html"] { display: none; } }
+@media (max-width: 899px) { .header:not(.header-site) .nav a[href="delivery.html"] { display: none; } }
+body.modal-aberto .aviso-cookies { display: none; }
