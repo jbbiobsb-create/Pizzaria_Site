@@ -45,10 +45,11 @@
         <div class="painel reserva-cta">
           <p data-texto-reservas class="lead">Reserve sua mesa em uma das nossas lojas. A confirmação chega na hora.</p>
           <a class="btn btn-lg btn-block" href="#" data-reservar target="_blank" rel="noopener"><span class="ic-w" data-icone="calendario"></span>Reservar agora</a>
+          <div class="reserva-lojas" data-reserva-lojas hidden></div>
           <p class="small muted center" data-reservar-nota>Você vai para a página de reservas (TagMe) em outra aba.</p>
         </div>
         <div class="secao-titulo" style="margin-top:28px"><h2>Nossas lojas</h2></div>
-        <div class="lojas-grid" data-lojas><div class="skeleton" style="min-height:140px"></div><div class="skeleton" style="min-height:140px"></div><div class="skeleton" style="min-height:140px"></div></div>
+        <div class="lojas-grid" id="lojas" data-lojas><div class="skeleton" style="min-height:140px"></div><div class="skeleton" style="min-height:140px"></div><div class="skeleton" style="min-height:140px"></div></div>
         <div class="dicas">
           <div><b>Grupo grande ou comemoração?</b><p class="small muted">Para mais de 15 pessoas ou espaço reservado, fale com a gente em <a class="link-acao" href="eventos.html">Eventos e festas</a>.</p></div>
           <div><b>Prefere em casa?</b><p class="small muted">A mesma pizza, quentinha, pelo <a class="link-acao" href="cardapio.html">delivery</a>, sem cadastro.</p></div>

@@ -28,7 +28,7 @@ O site tem **dois modos de navegação** (`montarLayout({ modo })` em `js/ui.js`
 | `carrinho.html` | Só redireciona para `checkout.html` (links antigos, atalho do PWA, cache do SW) |
 | `pedido.html?id=…&novo=1` | Acompanhamento: bloco Pix no topo (chave copiável, valor, comprovante no WhatsApp) quando o pagamento é Pix, status, previsão em horário, linha do tempo, WhatsApp/ligar, "Pedir de novo" (ou busca pelo celular) |
 | `conta.html` | Minha conta (aba "Conta" da tab bar) |
-| `reservas.html` | Reservar mesa: botão para a TagMe (link no painel → Site) ou WhatsApp enquanto o link não existe; lojas com "Como chegar" |
+| `reservas.html` | Reservar mesa: um botão por loja para a TagMe de cada uma (painel → Site → Links por loja); sem links, WhatsApp. Lojas com "Como chegar" (mapa oficial) e WhatsApp do delivery |
 | `eventos.html` | Agenda de eventos (painel → Site) + pedido de orçamento para festas e confraternizações |
 | `empresas.html` | B2B: benefícios + formulário para o atendimento corporativo |
 | `giftcard.html` | Gift card: escolhe valor/quantidade com prévia do cartão; vira pedido no painel (Contatos) |
@@ -130,7 +130,7 @@ alterar horários, taxas por km, tempos, chave Pix, esgotar sabores/produtos, ed
 
 ### Área institucional (migração `0012_institucional.sql`)
 
-- **Site**: link de reservas da TagMe (vazio = WhatsApp), texto da página de reservas, aviso de vagas;
+- **Site**: links gerais (reserva geral, TagMe de eventos, curso de pizza, Linktree), **links por loja** (TagMe, Google Maps, WhatsApp do delivery, apelido como "Sudoeste"), texto da página de reservas, aviso de vagas. Tudo fica em `config.institucional`; só `https://` é aceito;
   **banners** rotativos com upload de imagem (bucket público `site`, até 5 MB) e período de exibição; **agenda de eventos**.
 - **Contatos**: tudo que chega pelos formulários do site (eventos, empresas, gift card, trabalhe conosco, contato),
   com status e notas. Antispam no banco: honeypot + limite por IP (4/h), por celular (3/h) e total (300/dia).

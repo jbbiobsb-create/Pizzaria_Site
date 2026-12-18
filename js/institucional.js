@@ -24,24 +24,42 @@ export function imagemSegura(u) {
 export function linkReservas(c) {
   const l = linkSeguro(c?.institucional?.link_reservas);
   if (l && externo(l)) return { href: l, externo: true };
+  // sem link geral mas com TagMe por loja: o botão geral leva à escolha da loja
+  if (lojasComReserva(c).length) return { href: 'reservas.html#lojas', externo: false, porLoja: true };
   return { href: whatsappLink(c?.whatsapp, `Olá! Quero reservar uma mesa na ${c?.nome || "Sesconetto's"}.`), externo: true, wa: true };
 }
 
-// cards das lojas: endereço, horário, "Como chegar" e (opcional) "Reservar"
+// Links de cada loja (painel → Site → "Links por loja"): TagMe, mapa oficial e WhatsApp de delivery.
+// Só https é aceito; sem link próprio, cai no mapa pelo endereço e no WhatsApp geral.
+export function linksLoja(c, l) {
+  const x = c?.institucional?.lojas?.[l?.slug] || {};
+  const e = l?.endereco || {};
+  const reserva = /^https:\/\//i.test(linkSeguro(x.reserva)) ? linkSeguro(x.reserva) : '';
+  const mapa = /^https:\/\//i.test(linkSeguro(x.mapa)) ? linkSeguro(x.mapa)
+    : `https://maps.google.com/maps?q=${encodeURIComponent(`${e.rua || ''} ${e.numero || ''} - ${e.bairro || ''}, ${e.cidade || ''} - ${e.uf || ''}`)}`;
+  const whatsapp = soDigitos(x.whatsapp).length >= 12 ? soDigitos(x.whatsapp) : soDigitos(c?.whatsapp);
+  return { reserva, mapa, whatsapp, apelido: String(x.apelido || '').slice(0, 30) };
+}
+export function lojasComReserva(c) { return (c?.lojas || []).filter((l) => linksLoja(c, l).reserva); }
+export const nomeLoja = (c, l) => { const a = linksLoja(c, l).apelido; return a && a !== l.nome ? `${l.nome} (${a})` : l.nome; };
+
+// cards das lojas: endereço, horário, "Como chegar", WhatsApp e (opcional) "Reservar"
 export function lojasHTML(c, { reservar = false } = {}) {
   const lojas = c.lojas || [];
   if (!lojas.length) return '<p class="muted">Não conseguimos carregar as lojas agora.</p>';
-  const r = linkReservas(c);
+  const geral = linkReservas(c);
   return lojas.map((l) => {
-    const e = l.endereco || {};
-    const mapa = `https://maps.google.com/maps?q=${encodeURIComponent(`${e.rua || ''} ${e.numero || ''} - ${e.bairro || ''}, ${e.cidade || ''} - ${e.uf || ''}`)}`;
+    const k = linksLoja(c, l);
+    const reserva = k.reserva || (geral.porLoja ? '' : geral.href);
+    const wa = whatsappLink(k.whatsapp, `Olá! Vim pelo site e quero falar com a Sesconetto's ${l.nome}.`);
     return `<div class="loja-card">
-      <b>${icone('pin')} ${esc(l.nome)}</b>
+      <b>${icone('pin')} ${esc(nomeLoja(c, l))}</b>
       <p class="small">${esc(enderecoLoja(l))}</p>
       <p class="small muted">${esc(resumoHorario(c.horario))}</p>
       <div class="acoes">
-        <a class="btn btn-sm btn-outline" href="${esc(mapa)}" target="_blank" rel="noopener">${icone('externo')} Como chegar</a>
-        ${reservar ? `<a class="btn btn-sm" href="${esc(r.href)}" target="_blank" rel="noopener" data-reservar-loja="${esc(l.nome)}">${icone('calendario')} Reservar</a>` : ''}
+        ${reservar && reserva ? `<a class="btn btn-sm" href="${esc(reserva)}" target="_blank" rel="noopener" data-reservar-loja="${esc(l.nome)}">${icone('calendario')} Reservar</a>` : ''}
+        <a class="btn btn-sm btn-outline" href="${esc(k.mapa)}" target="_blank" rel="noopener">${icone('externo')} Como chegar</a>
+        <a class="btn btn-sm btn-wa" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="WhatsApp da loja ${esc(l.nome)}">${icone('wa')} WhatsApp</a>
       </div>
     </div>`;
   }).join('');

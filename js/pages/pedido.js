@@ -15,7 +15,9 @@ const id = param('id');
 const novo = param('novo') === '1';
 let timer; let ultimaAtualizacao = 0; let timerRelogio; let chaveRender = '';
 let CFG = {};
-config().then((c) => { CFG = c; }).catch(() => {});
+const cfgPronta = config().then((c) => { CFG = c; }).catch(() => {});
+// WhatsApp da loja do pedido (painel → Site → Links por loja); sem link da loja, o número geral
+const waDaLoja = (p) => CFG?.institucional?.lojas?.[p.loja?.slug]?.whatsapp || null;
 
 if (id) carregar(id); else montarBusca();
 // voltou para a aba/app: atualiza na hora (o celular pausa os timers em segundo plano)
@@ -23,7 +25,9 @@ document.addEventListener('visibilitychange', () => { if (id && document.visibil
 
 async function carregar(pid) {
   try {
+    await cfgPronta;
     const p = await consultarPedido(pid);
+    if (p && waDaLoja(p)) p.whatsapp = waDaLoja(p);
     if (!p) { raiz.innerHTML = '<div class="painel"><p class="aviso erro">Pedido não encontrado.</p><p style="margin-top:10px"><a href="pedido.html" class="link-acao">Buscar pelo celular</a></p></div>'; return; }
     ultimaAtualizacao = Date.now();
     // cliente digitando o PIN: não redesenha agora (perderia foco e teclado); a próxima atualização redesenha
@@ -75,7 +79,7 @@ function render(p) {
   const idx = p.status === 'cancelado' ? -1 : fluxo.indexOf(p.status);
   const hist = Object.fromEntries((p.status_historico || []).map((h) => [h.status, h.em]));
   const wa = whatsappLink(p.whatsapp, `Olá! Sou ${p.cliente_nome}, pedido #${p.numero} pelo site.`);
-  const tel = telefoneDiscavel(CFG.telefone, p.whatsapp); // telefone da loja com DDI 55; cai no WhatsApp se não houver
+  const tel = telefoneDiscavel(waDaLoja(p) ? null : CFG.telefone, p.whatsapp); // telefone da loja com DDI 55; cai no WhatsApp se não houver
   const e = p.endereco || {};
   const andamento = idx >= 0 && idx < fluxo.length - 1;
   const et = andamento ? eta(p, hist) : null;

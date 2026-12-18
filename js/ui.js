@@ -2,7 +2,7 @@
 // bottom sheets (entrega/retirada, upsell) com puxador, arraste para fechar e rodapé fixo.
 import * as cart from './cart.js';
 import { carregarCardapio, buscarCep, geocodificar, calcularEntrega } from './api.js';
-import { brl, esc, qs, qsa, mascaraCep, resumoHorario, whatsappLink, toast, lerLS, gravarLS, faixaMin, debounce, track } from './util.js';
+import { brl, esc, qs, qsa, mascaraCep, resumoHorario, whatsappLink, soDigitos, toast, lerLS, gravarLS, faixaMin, debounce, track } from './util.js';
 import { LS } from './config.js';
 import { icone, hidratarIcones } from './icons.js';
 import { iniciarPWA } from './pwa.js';
@@ -134,6 +134,20 @@ export function montarFooter() {
   config().then((c) => {
     const lojas = (c.lojas || []).map((l) => `<p><b>${esc(l.nome)}</b> · ${esc(enderecoLoja(l))}</p>`).join('');
     const nomes = (c.lojas || []).map((l) => l.nome);
+    const inst = c.institucional || {};
+    const https = (u) => (/^https:\/\/[^\s"'<>]+$/i.test(String(u || '').trim()) ? String(u).trim() : '');
+    const curso = https(inst.link_curso);
+    const linktree = https(inst.linktree);
+    // WhatsApp de delivery por loja (painel → Site → Links por loja); lojas com o mesmo número ficam juntas
+    const porNumero = new Map();
+    (c.lojas || []).forEach((l) => {
+      const n = soDigitos(inst.lojas?.[l.slug]?.whatsapp);
+      if (n.length < 12) return;
+      if (!porNumero.has(n)) porNumero.set(n, []);
+      porNumero.get(n).push(l.nome);
+    });
+    const fone = (n) => { const d = n.replace(/^55/, ''); return `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}`; };
+    const waLojas = [...porNumero].map(([n, ls]) => `<a href="${whatsappLink(n, 'Olá! Vim pelo site e quero pedir na ' + c.nome + ' ' + ls[0] + '.')}" target="_blank" rel="noopener">Delivery ${esc(ls.join(' / '))} · ${esc(fone(n))}</a>`).join('');
     const html = `
     <footer class="footer">
       <div class="container">
@@ -160,14 +174,16 @@ export function montarFooter() {
           <a href="eventos.html">Eventos e festas</a>
           <a href="empresas.html">Para empresas</a>
           <a href="giftcard.html">Gift card</a>
+          ${curso ? `<a href="${esc(curso)}" target="_blank" rel="noopener">Curso de pizza</a>` : ''}
           <a href="promocoes.html">Clube e promoções</a>
           <a href="sobre.html#avaliacoes">Avaliações</a>
           <a href="trabalhe-conosco.html">Trabalhe conosco</a>
         </div>
         <div>
           <h2 class="footer-titulo">Fale com a gente</h2>
-          <a href="${whatsappLink(c.whatsapp, 'Olá! Vim pelo site da ' + c.nome + '.')}" target="_blank" rel="noopener">WhatsApp ${esc(c.telefone || '')}</a>
+          ${waLojas || `<a href="${whatsappLink(c.whatsapp, 'Olá! Vim pelo site da ' + c.nome + '.')}" target="_blank" rel="noopener">WhatsApp ${esc(c.telefone || '')}</a>`}
           <a href="https://instagram.com/${esc(c.instagram || '')}" target="_blank" rel="noopener">Instagram @${esc(c.instagram || '')}</a>
+          ${linktree ? `<a href="${esc(linktree)}" target="_blank" rel="noopener">Todos os nossos links</a>` : ''}
           <a href="admin/index.html" class="muted small">Área da equipe</a>
         </div>
         <div class="legal">Entregamos em Brasília a partir da loja mais próxima${nomes.length ? ' (' + esc(nomes.join(', ')) + ')' : ''}, conforme a área de entrega e o horário de funcionamento. Cobramos taxa de entrega calculada pela distância. Nossos produtos contêm glúten e podem conter leite, ovos e traços de castanhas. Imagens ilustrativas. Bebidas alcoólicas: venda proibida para menores de 18 anos.</div>
@@ -175,6 +191,7 @@ export function montarFooter() {
     </footer>
     <a class="wa-flutuante" href="${whatsappLink(c.whatsapp, 'Olá! Quero fazer um pedido na ' + c.nome + '.')}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">${icone('wa')}</a>`;
     document.body.insertAdjacentHTML('beforeend', html);
+    if (curso) qsa('[data-link-curso]').forEach((a) => { a.href = curso; a.hidden = false; });
   }).catch(() => {});
 }
 
@@ -384,11 +401,13 @@ function sheetHTML(id, { titulo, sub = '', corpo, rodape = '' }) {
 function menuSiteHTML(pagina) {
   const grupos = [
     ['Peça ou venha', [['delivery.html', 'moto', 'Delivery e retirada'], ['cardapio.html', 'pizza', 'Cardápio'], ['reservas.html', 'mesa', 'Reservar mesa'], ['index.html#restaurantes', 'pin', 'Restaurantes']]],
-    ['Experiências', [['eventos.html', 'brinde', 'Eventos e festas'], ['empresas.html', 'predio', 'Para empresas'], ['giftcard.html', 'presente', 'Gift card']]],
+    ['Experiências', [['eventos.html', 'brinde', 'Eventos e festas'], ['empresas.html', 'predio', 'Para empresas'], ['giftcard.html', 'presente', 'Gift card'], ['curso', 'chef', 'Curso de pizza']]],
     ['Vantagens', [['promocoes.html', 'cupom', 'Clube e promoções'], ['conta.html', 'moeda', 'Meu cashback'], ['pedido.html', 'relogio', 'Acompanhar pedido']]],
     ["Sesconetto's", [['sobre.html', 'info', 'Sobre nós e contato'], ['sobre.html#avaliacoes', 'estrela', 'Avaliações'], ['trabalhe-conosco.html', 'maleta', 'Trabalhe conosco']]],
   ];
-  const corpo = grupos.map(([t, itens]) => `<p class="menu-grupo">${t}</p><div class="menu-lista">${itens.map(([h, ic, rot]) => `<a href="${h}"${h.startsWith(pagina + '.') ? ' aria-current="page"' : ''}>${icone(ic)}<span>${rot}</span>${icone('chevron-dir', 'seta')}</a>`).join('')}</div>`).join('');
+  const corpo = grupos.map(([t, itens]) => `<p class="menu-grupo">${t}</p><div class="menu-lista">${itens.map(([h, ic, rot]) => h === 'curso'
+    ? `<a href="#" data-link-curso hidden target="_blank" rel="noopener">${icone(ic)}<span>${rot}</span>${icone('externo', 'seta')}</a>`
+    : `<a href="${h}"${h.startsWith(pagina + '.') ? ' aria-current="page"' : ''}>${icone(ic)}<span>${rot}</span>${icone('chevron-dir', 'seta')}</a>`).join('')}</div>`).join('');
   return sheetHTML('menu-site', { titulo: 'Menu', corpo: `<nav class="menu-site" aria-label="Menu do site">${corpo}</nav>` });
 }
 

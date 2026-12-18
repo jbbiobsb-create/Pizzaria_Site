@@ -1356,8 +1356,20 @@ body.modo-site .secao-banners .secao-titulo:has(+ [data-banners][hidden]) { disp
   .caminho { min-height: 460px; }
   .caminho b { font-size: 34px; }
   .experiencias { grid-template-columns: repeat(3, 1fr); }
+  .experiencias:has(> [data-link-curso]:not([hidden])) { grid-template-columns: repeat(2, 1fr); }
   .vantagens { grid-template-columns: 1.1fr .9fr; padding: 40px; gap: 40px; }
 }
+
+@media (min-width: 640px) and (max-width: 899px) {
+  .experiencias:has(> [data-link-curso]:not([hidden])) { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1180px) {
+  .experiencias:has(> [data-link-curso]:not([hidden])) { grid-template-columns: repeat(4, 1fr); }
+}
+/* reservas por loja (TagMe de cada uma) e TagMe de eventos */
+.reserva-lojas { display: grid; gap: 10px; margin-bottom: 10px; }
+.reserva-lojas .btn { margin-bottom: 0; }
+.evento-tagme { margin-top: 20px; display: grid; gap: 8px; justify-items: start; }
 
 /* ---------- movimento reduzido / impressão ---------- */
 @media (prefers-reduced-motion: reduce) {

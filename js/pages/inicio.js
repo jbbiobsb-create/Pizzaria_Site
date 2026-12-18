@@ -29,7 +29,7 @@ qsa('[data-reservar-hero], [data-reservar-caminho]').forEach((a) => a.addEventLi
   if (c.instagram) { const a = qs('[data-link-insta]'); a.href = `https://instagram.com/${encodeURIComponent(c.instagram)}`; a.textContent = '@' + c.instagram; }
   // TagMe configurada: os botões "Reservar" da home já levam direto para a reserva
   const r = linkReservas(c);
-  if (!r.wa) qsa('[data-reservar-hero], [data-reservar-caminho]').forEach((a) => { a.href = r.href; a.target = '_blank'; a.rel = 'noopener'; });
+  if (!r.wa && r.externo) qsa('[data-reservar-hero], [data-reservar-caminho]').forEach((a) => { a.href = r.href; a.target = '_blank'; a.rel = 'noopener'; });
   if (programaAtivo(c)) { const F = cfgFidelidade(c); qs('[data-clube-pct]').textContent = `${nivelBase(F).pct}% a ${nivelTopo(F).pct}% de cashback em todo pedido`; }
 })();
 

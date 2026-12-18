@@ -45,17 +45,46 @@ export async function carregarSite() {
   f.link_reservas.value = configAtual.link_reservas || '';
   f.texto_reservas.value = configAtual.texto_reservas || '';
   f.vagas_abertas.checked = configAtual.vagas_abertas !== false;
+  f.link_eventos.value = configAtual.link_eventos || '';
+  f.link_curso.value = configAtual.link_curso || '';
+  f.linktree.value = configAtual.linktree || '';
+  const { data: lojas } = await supabase.from('lojas').select('slug, nome').order('ordem');
+  const ll = configAtual.lojas || {};
+  qs('[data-links-lojas]').innerHTML = (lojas || []).map((l) => {
+    const x = ll[l.slug] || {}; const k = esc(l.slug);
+    return `<fieldset class="painel" data-loja-links="${k}" style="margin-bottom:10px;padding:12px">
+      <legend><b>${esc(l.nome)}</b></legend>
+      <div class="linha-campos">
+        <div class="campo"><label>Reserva (TagMe)</label><input name="reserva" type="url" value="${esc(x.reserva || '')}" placeholder="https://usetag.me/..."></div>
+        <div class="campo"><label>Como chegar (Google Maps)</label><input name="mapa" type="url" value="${esc(x.mapa || '')}" placeholder="https://maps.app.goo.gl/..."></div>
+      </div>
+      <div class="linha-campos">
+        <div class="campo"><label>WhatsApp do delivery</label><input name="whatsapp" inputmode="tel" value="${esc(x.whatsapp || '')}" placeholder="5561999999999"></div>
+        <div class="campo"><label>Apelido (opcional)</label><input name="apelido" maxlength="30" value="${esc(x.apelido || '')}" placeholder="Ex.: Sudoeste"></div>
+      </div>
+    </fieldset>`;
+  }).join('') || '<p class="muted small">Nenhuma loja cadastrada.</p>';
   await Promise.all([listarBanners(), listarEventos()]);
 }
 
 qs('[data-form-reservas]')?.addEventListener('submit', async (ev) => {
   ev.preventDefault(); const f = ev.target;
   const link = f.link_reservas.value.trim();
-  if (link && !/^https:\/\/\S+$/i.test(link)) { toast('O link da TagMe precisa começar com https://', 'erro'); return; }
-  const institucional = { ...(configAtual || {}), link_reservas: link, texto_reservas: f.texto_reservas.value.trim().slice(0, 300), vagas_abertas: f.vagas_abertas.checked };
+  const ok = (u) => !u || /^https:\/\/[^\s"'<>]+$/i.test(u);
+  const gerais = { link_reservas: link, link_eventos: f.link_eventos.value.trim(), link_curso: f.link_curso.value.trim(), linktree: f.linktree.value.trim() };
+  if (!Object.values(gerais).every(ok)) { toast('Os links precisam começar com https://', 'erro'); return; }
+  const lojas = { ...(configAtual?.lojas || {}) };
+  for (const fs of qsa('[data-loja-links]', f)) {
+    const v = (n) => fs.querySelector(`[name="${n}"]`).value.trim();
+    const item = { reserva: v('reserva'), mapa: v('mapa'), whatsapp: v('whatsapp').replace(/\D/g, ''), apelido: v('apelido').slice(0, 30) };
+    if (!ok(item.reserva) || !ok(item.mapa)) { toast(`Links da loja ${fs.querySelector('legend').textContent} precisam começar com https://`, 'erro'); return; }
+    if (item.whatsapp && !/^55\d{10,11}$/.test(item.whatsapp)) { toast(`WhatsApp da loja ${fs.querySelector('legend').textContent}: use 55 + DDD + número`, 'erro'); return; }
+    lojas[fs.dataset.lojaLinks] = item;
+  }
+  const institucional = { ...(configAtual || {}), ...gerais, lojas, texto_reservas: f.texto_reservas.value.trim().slice(0, 300), vagas_abertas: f.vagas_abertas.checked };
   const { error } = await supabase.from('config').update({ institucional }).eq('id', 1);
   if (error) { toast('Erro: ' + error.message, 'erro'); return; }
-  configAtual = institucional; toast('Reservas salvas');
+  configAtual = institucional; toast('Links e reservas salvos');
 });
 
 // banners

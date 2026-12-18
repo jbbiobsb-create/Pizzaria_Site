@@ -5,7 +5,7 @@ import { siteConteudo } from '../api.js';
 import { qs, qsa, esc, brl, toast, resumoHorario, whatsappLink, lerLS, gravarLS, dataHoraBR, track } from '../util.js';
 import { icone, hidratarIcones } from '../icons.js';
 import {
-  hubHTML, montarCarrossel, linkReservas, linkSeguro, externo, imagemSegura, avaliacoesHTML,
+  hubHTML, montarCarrossel, linkReservas, linksLoja, lojasComReserva, nomeLoja, linkSeguro, externo, imagemSegura, avaliacoesHTML,
   ligarFormulario, sucesso, camposContatoHTML, rodapeFormHTML, opcoesLojas, lojasHTML,
 } from '../institucional.js';
 import { cfgFidelidade, programaAtivo, nivelBase, nivelTopo, abrirRegulamento, telefoneSalvo } from '../fidelidade.js';
@@ -32,13 +32,25 @@ function reservas() {
   const inst = C.institucional || {};
   if (inst.texto_reservas) qs('[data-texto-reservas]').textContent = inst.texto_reservas;
   const btn = qs('[data-reservar]'); btn.href = r.href;
-  if (r.wa) { btn.innerHTML = `${icone('wa')} Reservar pelo WhatsApp`; btn.classList.add('btn-wa'); qs('[data-reservar-nota]').textContent = 'Você fala direto com a loja e confirmamos sua mesa.'; }
+  const porLoja = lojasComReserva(C);
+  if (porLoja.length) {
+    // uma TagMe por loja: o botão único vira um por loja
+    btn.hidden = true;
+    const box = qs('[data-reserva-lojas]'); box.hidden = false;
+    box.innerHTML = porLoja.map((l) => `<a class="btn btn-lg btn-block" href="${esc(linksLoja(C, l).reserva)}" target="_blank" rel="noopener" data-reservar-loja="${esc(l.nome)}">${icone('calendario')} Reservar em ${esc(nomeLoja(C, l))}</a>`).join('');
+  } else if (r.wa) { btn.innerHTML = `${icone('wa')} Reservar pelo WhatsApp`; btn.classList.add('btn-wa'); qs('[data-reservar-nota]').textContent = 'Você fala direto com a loja e confirmamos sua mesa.'; }
   qs('[data-lojas]').innerHTML = lojasHTML(C, { reservar: true });
   qsa('[data-reservar], [data-reservar-loja]').forEach((a) => a.addEventListener('click', () => track('reservar', { loja: a.dataset.reservarLoja || '', canal: r.wa ? 'whatsapp' : 'tagme' })));
 }
 
 // ------------------------------------------------------------------ eventos
 function eventos() {
+  const tagme = linkSeguro(C.institucional?.link_eventos);
+  if (externo(tagme)) {
+    qs('[data-evento-tagme]').hidden = false;
+    const a = qs('[data-link-eventos]'); a.href = tagme;
+    a.addEventListener('click', () => track('reservar_evento', { canal: 'tagme' }));
+  }
   const lista = SITE.eventos || [];
   if (lista.length) {
     qs('[data-agenda-wrap]').hidden = false;

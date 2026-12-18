@@ -153,9 +153,16 @@
       </section>
 
       <section data-secao="site" hidden>
-        <h2>Reservas e trabalhe conosco</h2>
+        <h2>Links, reservas e trabalhe conosco</h2>
         <form class="painel" data-form-reservas style="max-width:760px">
-          <div class="campo"><label>Link de reservas (TagMe)</label><input name="link_reservas" type="url" placeholder="https://reservas.tagme.com.br/..."><small class="muted">Vazio: o botão "Reservar" do site abre o WhatsApp.</small></div>
+          <div class="campo"><label>Link de reservas (TagMe)</label><input name="link_reservas" type="url" placeholder="https://reservas.tagme.com.br/..."><small class="muted">Link geral (opcional). Vazio: o site usa a TagMe de cada loja (abaixo) ou, sem nenhuma, o WhatsApp.</small></div>
+          <div class="linha-campos">
+            <div class="campo"><label>Reserva de eventos (TagMe)</label><input name="link_eventos" type="url" placeholder="https://reservation-widget.tagme.com.br/..."></div>
+            <div class="campo"><label>Curso de pizza</label><input name="link_curso" type="url" placeholder="https://..."></div>
+          </div>
+          <div class="campo"><label>Linktree / todos os links</label><input name="linktree" type="url" placeholder="https://linktr.ee/..."></div>
+          <h3 style="margin:16px 0 8px">Links por loja</h3>
+          <div data-links-lojas><p class="muted small">Carregando lojas…</p></div>
           <div class="campo"><label>Texto da página de reservas</label><input name="texto_reservas" maxlength="300"></div>
           <label class="check" style="margin:0 0 12px"><input type="checkbox" name="vagas_abertas"> Estamos contratando (aviso na página Trabalhe conosco)</label>
           <button class="btn" type="submit">Salvar</button>
