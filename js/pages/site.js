@@ -89,7 +89,7 @@ async function loja() {
   const wa = whatsappLink(k.whatsapp, `Olá! Vim pelo site e quero falar com a Sesconetto's ${l.nome}.`);
   // SEO da casa (estudo Coco Bambu: título com bairro e cidade, descrição única, endereço em texto e dados estruturados)
   const e0 = l.endereco || {};
-  const bairro = e0.bairro || l.nome;
+  const bairro = l.nome || e0.bairro;
   document.title = `Pizzaria napolitana em Brasília, ${bairro}: reserva e cardápio · Sesconetto's ${l.nome}`;
   qs('meta[name="description"]')?.setAttribute('content', `Sesconetto's ${l.nome}: pizza napolitana em forno a lenha, ${enderecoLoja(l)}, Brasília. Reserve mesa, veja o cardápio, faça seu evento ou chame no WhatsApp.`);
   const ld = document.createElement('script');
