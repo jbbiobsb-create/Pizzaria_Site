@@ -54,13 +54,13 @@ function montarPizza(saborInicial) {
       <p class="desc" data-desc>${sab ? esc(sab.descricao || '') : 'Escolha o tamanho e até dois sabores na mesma pizza.'}</p>
 
       <div class="bloco">
-        <h3>1. Tamanho</h3>
+        <h2 class="bloco-titulo">1. Tamanho</h2>
         <p class="ajuda">${CZ ? 'Individual serve 1 pessoa; Família serve 2 ou mais.' : 'Grande já vem marcada: é a mais pedida, 8 fatias, serve 2 a 3 e aceita meio a meio. Bambina (4 fatias) serve 1.'}</p>
         <div class="opcoes tamanho-chips-config" data-tamanhos role="radiogroup" aria-label="Tamanho"></div>
       </div>
 
       <div class="bloco">
-        <h3>2. ${CZ ? 'Recheio' : 'Sabores'} <span class="muted small" data-contagem></span></h3>
+        <h2 class="bloco-titulo">2. ${CZ ? 'Recheio' : 'Sabores'} <span class="muted small" data-contagem></span></h2>
         <p class="ajuda" data-ajuda-sabor></p>
         <div class="metades" data-metades></div>
         <input class="busca" type="search" placeholder="Buscar sabor…" aria-label="Buscar sabor" autocomplete="off" enterkeyhint="search" data-busca>
@@ -173,7 +173,7 @@ function renderSabores() {
     const off = !s.disponivel || !preco || (cheio && !ativo);
     return `<button type="button" aria-pressed="${ativo}" class="sabor-item ${ativo ? 'ativo' : ''}" data-s="${esc(s.slug)}" ${off ? 'disabled' : ''}>
       ${s.imagem_url ? fotoHTML(s.imagem_url, { w: 48, cls: '' }) : `<div class="ph">${icone('pizza')}</div>`}
-      <div><b>${esc(s.nome)} ${s.tipo === 'doce' ? '<span class="tag">doce</span>' : ''}${!s.disponivel ? '<span class="tag esgotado">esgotado</span>' : ''}</b><small>${esc(s.descricao || '')}</small></div>
+      <div><b>${esc(s.nome)} ${s.tipo === 'doce' ? '<span class="tag">doce</span>' : ''}${!s.disponivel ? '<span class="tag esgotado">esgotado</span>' : !preco ? '<span class="tag esgotado">não tem neste tamanho</span>' : ''}</b><small>${esc(s.descricao || '')}</small></div>
       <span class="p">${preco ? brl(preco) : ''}</span></button>`;
   }).join('') || '<p class="muted small">Nenhum sabor encontrado.</p>';
   qsa('[data-s]').forEach((b) => b.addEventListener('click', () => {
@@ -250,13 +250,13 @@ function montarProduto(p) {
       <p class="preco">${brl(p.preco)}</p>
       ${passos.map((ps, i) => `
       <div class="bloco">
-        <h3>${i + 1}. ${esc(ps.titulo)} <span class="muted small">${ps.min > 0 ? 'obrigatório' : 'opcional'}</span></h3>
+        <h2 class="bloco-titulo">${i + 1}. ${esc(ps.titulo)} <span class="muted small">${ps.min > 0 ? 'obrigatório' : 'opcional'}</span></h2>
         <div class="radio-lista" data-passo="${i}" ${ps.max === 1 ? `role="radiogroup" aria-label="${esc(ps.titulo)}"` : `role="group" aria-label="${esc(ps.titulo)}"`}>
           ${(ps.opcoes || []).map((slug) => { const o = D.produtosPorSlug[slug]; if (!o) return ''; return `<button type="button" ${ps.max === 1 ? 'role="radio" aria-checked="false"' : 'aria-pressed="false"'} class="opcao ${ps.max === 1 ? '' : 'check'}" data-op="${esc(slug)}" ${o.disponivel ? '' : 'disabled'}><b>${esc(o.nome)}</b>${o.disponivel ? '' : '<small>esgotado</small>'}</button>`; }).join('')}
         </div>
       </div>`).join('')}
       <div class="bloco">
-        <h3>Observações <span class="muted small">opcional</span></h3>
+        <h2 class="bloco-titulo">Observações <span class="muted small">opcional</span></h2>
         <textarea class="obs" placeholder="Alguma observação?" data-obs maxlength="200" aria-label="Observações"></textarea>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px">
           <span class="strong">Quantidade</span>

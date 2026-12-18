@@ -9,7 +9,7 @@
  *  - Imagens e fontes locais: stale-while-revalidate.
  *  - Supabase, ViaCEP, Nominatim, Google Maps e /admin: NUNCA passam pelo cache (o SW nem intercepta).
  */
-const VERSAO = '2026-12-18-6';
+const VERSAO = '2026-12-18-8';
 const CACHE_APP = 'app-' + VERSAO;
 const CACHE_MIDIA = 'midia-v1';   // imagens e fontes (sobrevive à troca de versão)
 

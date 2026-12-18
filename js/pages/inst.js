@@ -5,10 +5,12 @@ import { siteConteudo } from '../api.js';
 import { qs, qsa, esc, brl, toast, resumoHorario, whatsappLink, lerLS, gravarLS, dataHoraBR, track } from '../util.js';
 import { icone, hidratarIcones } from '../icons.js';
 import {
-  hubHTML, montarCarrossel, linkReservas, linksLoja, lojasComReserva, nomeLoja, linkSeguro, externo, imagemSegura, avaliacoesHTML,
+  hubHTML, montarCarrossel, linkReservas, linksLoja, lojasComReserva, nomeLoja, linkSeguro, externo, imagemSegura, avaliacoesHTML, imprensaHTML,
   ligarFormulario, sucesso, camposContatoHTML, rodapeFormHTML, opcoesLojas, lojasHTML,
 } from '../institucional.js';
 import { cfgFidelidade, programaAtivo, nivelBase, nivelTopo, abrirRegulamento, telefoneSalvo } from '../fidelidade.js';
+// preposição certa para cada casa: "na Asa Sul", "no SIG", "em Vicente Pires"
+const prepLoja = (n) => (/^asa/i.test(n) ? 'na ' : /^sig/i.test(n) ? 'no ' : 'em ') + n;
 
 const PAGINA = document.body.dataset.inst;
 const HREF = { reservas: 'reservas.html', eventos: 'eventos.html', empresas: 'empresas.html', giftcard: 'giftcard.html', promocoes: 'promocoes.html', trabalhe: 'trabalhe-conosco.html', sobre: 'sobre.html' };
@@ -37,7 +39,7 @@ function reservas() {
     // uma TagMe por loja: o botão único vira um por loja
     btn.hidden = true;
     const box = qs('[data-reserva-lojas]'); box.hidden = false;
-    box.innerHTML = porLoja.map((l) => `<a class="btn btn-lg btn-block" href="${esc(linksLoja(C, l).reserva)}" target="_blank" rel="noopener" data-reservar-loja="${esc(l.nome)}">${icone('calendario')} Reservar em ${esc(nomeLoja(C, l))}</a>`).join('');
+    box.innerHTML = porLoja.map((l) => `<a class="btn btn-lg btn-block" href="${esc(linksLoja(C, l).reserva)}" target="_blank" rel="noopener" data-reservar-loja="${esc(l.nome)}">${icone('calendario')} Reservar ${esc(prepLoja(nomeLoja(C, l)))}</a>`).join('');
   } else if (r.wa) { btn.innerHTML = `${icone('wa')} Reservar pelo WhatsApp`; btn.classList.add('btn-wa'); qs('[data-reservar-nota]').textContent = 'Você fala direto com a loja e confirmamos sua mesa.'; }
   qs('[data-lojas]').innerHTML = lojasHTML(C, { reservar: true });
   qsa('[data-reservar], [data-reservar-loja]').forEach((a) => a.addEventListener('click', () => track('reservar', { loja: a.dataset.reservarLoja || '', canal: r.wa ? 'whatsapp' : 'tagme' })));
@@ -76,7 +78,7 @@ function eventos() {
     </div>
     <div class="linha-campos">
       <div class="campo"><label for="f-pessoas">Pessoas (aprox.)</label><input id="f-pessoas" name="d_pessoas" type="number" inputmode="numeric" min="2" max="500" placeholder="Ex.: 25"></div>
-      <div class="campo"><label for="f-periodo">Período</label><select id="f-periodo" name="d_periodo"><option value="">Tanto faz</option><option>Almoço</option><option>Jantar</option></select></div>
+      <div class="campo"><label for="f-periodo">Horário</label><select id="f-periodo" name="d_periodo"><option value="">Tanto faz</option><option>Entrada às 18h30</option><option>Entrada às 21h30</option></select></div>
     </div>
     ${opcoesLojas(C)}
     <div class="campo"><label for="f-msg">Conte um pouco <span class="muted">opcional</span></label><textarea id="f-msg" name="mensagem" class="obs" maxlength="1500" placeholder="Ex.: queremos rodízio de pizzas e um bolo no final"></textarea></div>
@@ -218,7 +220,9 @@ function sobre() {
   if (C.sobre_massa) qs('[data-sobre-massa]').textContent = C.sobre_massa;
   qs('[data-lojas]').innerHTML = lojasHTML(C);
   const av = SITE.avaliacoes;
-  if (av?.total) qs('[data-avaliacoes]').innerHTML = avaliacoesHTML(av, { limite: 12 });
+  // sem avaliações do site ainda: mostra as notas públicas (TripAdvisor) e a imprensa no lugar do estado vazio
+  qs('[data-avaliacoes]').innerHTML = av?.total ? avaliacoesHTML(av, { limite: 12 }) : imprensaHTML();
+  hidratarIcones(qs('[data-avaliacoes]'));
   const wa = whatsappLink(C.whatsapp, `Olá! Vim pelo site da ${C.nome || "Sesconetto's"}.`);
   qs('[data-contatos-rapidos]').innerHTML = `
     <a class="btn btn-wa btn-block" href="${esc(wa)}" target="_blank" rel="noopener">${icone('wa')} WhatsApp ${esc(C.telefone || '')}</a>

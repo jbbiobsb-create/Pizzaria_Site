@@ -10,7 +10,7 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
-  "theme_color": "#FFFFFF",
+  "theme_color": "#171717",
   "background_color": "#FBF9F6",
   "categories": ["food", "shopping"],
   "icons": [

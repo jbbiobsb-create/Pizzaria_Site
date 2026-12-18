@@ -1443,7 +1443,7 @@ body.modo-site .secao-banners .secao-titulo:has(+ [data-banners][hidden]) { disp
 /* ---------- "Encontre a Sesconetto's mais perto de você" ---------- */
 .encontre { display: grid; gap: 14px; align-items: end; margin-bottom: 18px; }
 .encontre h2 { font-size: 26px; margin-bottom: 4px; }
-.encontre-select select { width: 100%; min-height: 48px; padding: 0 16px; border-radius: var(--r-pill); border: 1px solid var(--queijo-linha); background: var(--bege); color: var(--tinta); font-weight: 600; font-size: 15px; cursor: pointer; }
+.encontre-select-campo { width: 100%; min-height: 48px; padding: 0 16px; border-radius: var(--r-pill); border: 1px solid var(--queijo-linha); background: var(--bege); color: var(--tinta); font-weight: 600; font-size: 15px; cursor: pointer; }
 @media (min-width: 761px) { .encontre { grid-template-columns: 1fr 320px; } }
 .loja-card > b a { color: inherit; text-decoration: underline; text-decoration-color: var(--linha-2); text-underline-offset: 3px; }
 .loja-card .link-acao { margin-top: 6px; }
@@ -1643,3 +1643,17 @@ body.modo-site .secao-banners .secao-titulo:has(+ [data-banners][hidden]) { disp
 @media (max-width: 1099px) { .header:not(.header-site) .nav a[href="cardapio.html"] { display: none; } }
 @media (max-width: 899px) { .header:not(.header-site) .nav a[href="delivery.html"] { display: none; } }
 body.modal-aberto .aviso-cookies { display: none; }
+
+/* ---------- passada de UX/UI (auditoria 18/12) ---------- */
+/* título da sacola é o h1 da página, com o tamanho do antigo h2 */
+.titulo-secao-h1 { font-size: 22px; line-height: 1.2; }
+/* passos do produto viraram h2 (h1 -> h2, sem pular nível), mesmo visual */
+.bloco .bloco-titulo { font-family: var(--f-ui); font-size: 17px; font-weight: 600; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.bloco .bloco-titulo .muted { font-weight: 500; font-size: 13px; }
+/* eyebrow vermelho sobre bege: tomate-2 passa de 4,5:1 */
+.pacote .eyebrow-marca.escuro, .eyebrow-marca.escuro { color: var(--tomate-2); }
+/* tabbar do site: só a aba atual fica vermelha (antes Delivery ficava sempre vermelho e parecia selecionado) */
+.tabbar-site .aba-destaque { color: var(--tinta-2); }
+.tabbar-site a.ativo { color: var(--tomate); }
+/* banner de instalar: título inteiro, sem reticências */
+.banner-instalar .txt b { white-space: normal; }

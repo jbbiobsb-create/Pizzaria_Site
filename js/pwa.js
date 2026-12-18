@@ -85,6 +85,7 @@ function avisarNovaVersao(sw) {
 let promptInstalacao = null;
 function podeMostrarBanner() {
   if (instalado() || emAdmin()) return false;
+  if (document.body.classList.contains('modo-site')) return false; // no site institucional o convite atrapalha: só no delivery
   if (!promptInstalacao && !isIOS) return false;            // desktop/Firefox sem prompt: nada a oferecer
   const disp = Number(lerLS(LS.instalarDispensado, 0)) || 0;
   if (disp && Date.now() - disp < DIAS_DISPENSA * 86400000) return false;
