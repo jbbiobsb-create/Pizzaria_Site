@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Delivery · Sesconetto's Pizzeria · Pizza napolitana em Brasília</title>
+  <meta name="description" content="Delivery da Sesconetto's: pizza napolitana de forno a lenha para entrega ou retirada na Asa Sul, SIG e Vicente Pires. Peça online, sem cadastro.">
+  <link rel="canonical" href="/delivery">
+  <meta name="theme-color" content="#171717">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/img/icons/favicon-48.png">
+  <link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sesconetto's">
+  <link rel="preload" href="/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="js/pre.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/api.js">
+  <link rel="modulepreload" href="js/supabase.js">
+  <link rel="modulepreload" href="js/util.js">
+  <link rel="modulepreload" href="js/icons.js">
+  <link rel="modulepreload" href="js/cart.js">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/pwa.js">
+  <link rel="modulepreload" href="js/cards.js">
+  <link rel="modulepreload" href="js/repetir.js">
+  <link rel="modulepreload" href="js/fidelidade.js">
+  <link rel="modulepreload" href="js/institucional.js">
+</head>
+<body class="tem-sub">
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <main id="conteudo" tabindex="-1">
+    <!-- recorrente: primeiro bloco da página (js/pages/home.js preenche quando há um pedido salvo neste aparelho) -->
+    <section class="secao pedir-de-novo" data-pedir-de-novo hidden>
+      <div class="container">
+        <div class="secao-titulo"><h2 data-boas-vindas>Pedir de novo</h2><a href="pedido.html">Acompanhar <span class="ic-w" data-icone="chevron-dir"></span></a></div>
+        <div data-repetir-card><div class="repetir repetir-completo" aria-busy="true"><div class="skeleton" style="min-height:84px"></div><div class="skeleton" style="min-height:52px;border-radius:var(--r-md)"></div><div class="skeleton" style="min-height:22px;width:62%;margin:0 auto;border-radius:var(--r-xs)"></div></div></div>
+      </div>
+    </section>
+
+    <section class="hero hero-curto">
+      <picture>
+        <source type="image/webp" sizes="100vw" srcset="img/hero-pizza-480.webp 480w, img/hero-pizza-800.webp 800w, img/hero-pizza-1200.webp 1200w, img/hero-pizza-1600.webp 1600w">
+        <img class="bg" src="img/hero-pizza.jpg" alt="" fetchpriority="high" decoding="async" width="1800" height="1105">
+      </picture>
+      <div class="container">
+        <h1>Napolitana de verdade, na sua mesa em 40 minutos.</h1>
+        <p>Massa aberta à mão, molho San Marzano, assada na hora. Peça sem cadastro: entrega ou retirada.</p>
+        <div class="hero-acoes">
+          <a class="btn btn-lg" href="cardapio.html#mais-pedidas" data-ver-cardapio><span class="ic-w" data-icone="pizza"></span>Ver cardápio e pedir</a>
+        </div>
+        <div class="hero-info prova">
+          <span data-info-status><i class="dot"></i> …</span>
+          <span data-info-tempo></span>
+          <span data-info-endereco></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- novo cliente: "Mais pedidas" com chips de tamanho logo abaixo do hero (1 toque adiciona) -->
+    <section class="secao" id="mais-pedidas">
+      <div class="container">
+        <div class="secao-titulo"><h2>As mais pedidas</h2><a href="cardapio.html">Ver o cardápio completo</a></div>
+        <!-- skeleton já no HTML (mesma geometria dos cards): o conteúdo entra no lugar, sem empurrar a página -->
+        <div class="grade grade--destaque" data-mais-pedidas aria-busy="true"><div class="skeleton-card skeleton-card--pizza" aria-hidden="true"><div class="l"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div><div class="f skeleton"></div><div class="c"><span class="skeleton"></span><span class="skeleton"></span></div></div><div class="skeleton-card skeleton-card--pizza" aria-hidden="true"><div class="l"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div><div class="f skeleton"></div><div class="c"><span class="skeleton"></span><span class="skeleton"></span></div></div><div class="skeleton-card skeleton-card--pizza" aria-hidden="true"><div class="l"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div><div class="f skeleton"></div><div class="c"><span class="skeleton"></span><span class="skeleton"></span></div></div><div class="skeleton-card skeleton-card--pizza" aria-hidden="true"><div class="l"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div><div class="f skeleton"></div><div class="c"><span class="skeleton"></span><span class="skeleton"></span></div></div><div class="skeleton-card skeleton-card--pizza" aria-hidden="true"><div class="l"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div><div class="f skeleton"></div><div class="c"><span class="skeleton"></span><span class="skeleton"></span></div></div><div class="skeleton-card skeleton-card--pizza" aria-hidden="true"><div class="l"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div><div class="f skeleton"></div><div class="c"><span class="skeleton"></span><span class="skeleton"></span></div></div><div class="skeleton-card" aria-hidden="true"><div class="l"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div><div class="f skeleton"></div></div><div class="skeleton-card" aria-hidden="true"><div class="l"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div><div class="f skeleton"></div></div></div>
+      </div>
+    </section>
+
+    <!-- banners rotativos (admin > Site): some quando não há banner ativo -->
+    <section class="secao secao-banners">
+      <div class="container"><div data-banners hidden></div></div>
+    </section>
+
+    <section class="secao secao-atalhos">
+      <div class="container">
+        <div class="atalhos">
+          <a class="atalho" href="cardapio.html#pizzas"><div class="ic" data-icone="pizza"></div><b>Pizzas</b><small>salgadas</small></a>
+          <a class="atalho" href="produto.html?meio=1"><div class="ic" data-icone="meio"></div><b>Meio a meio</b><small>2 sabores</small></a>
+          <a class="atalho" href="cardapio.html#pizzas-doces"><div class="ic" data-icone="doce"></div><b>Pizzas doces</b><small>pra fechar</small></a>
+          <a class="atalho" href="cardapio.html#calzones"><div class="ic" data-icone="calzone"></div><b>Calzones</b><small>24 recheios</small></a>
+          <a class="atalho" href="cardapio.html?cat=bebidas"><div class="ic" data-icone="vinho"></div><b>Bebidas e vinhos</b><small>geladas</small></a>
+          <a class="atalho" href="pedido.html"><div class="ic" data-icone="relogio"></div><b>Acompanhar</b><small>meu pedido</small></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clube Sesconetto's (cashback): js/pages/home.js mostra quando o programa está ativo -->
+    <section class="secao secao-clube" data-clube hidden>
+      <div class="container"><div class="clube-banner" data-clube-banner></div></div>
+    </section>
+
+    <section class="secao secao-combos">
+      <div class="container">
+        <div class="secao-titulo"><h2>Combos que rendem</h2><a href="cardapio.html#combos">Ver os combos</a></div>
+        <p class="muted small secao-sub">Pizza + bebida com preço fechado.</p>
+        <div class="grade" data-combos></div>
+      </div>
+    </section>
+
+    <section class="secao secao-avaliacoes" data-home-avaliacoes hidden>
+      <div class="container">
+        <div class="secao-titulo"><h2>Quem provou, conta</h2><a href="sobre.html#avaliacoes">Ler as avaliações</a></div>
+        <div data-avaliacoes></div>
+      </div>
+    </section>
+
+    <section class="secao" id="sobre">
+      <div class="container sobre">
+        <picture>
+          <source type="image/webp" sizes="(min-width: 900px) 40vw, 100vw" srcset="img/chef-480.webp 480w, img/chef-800.webp 800w">
+          <img src="img/chef.jpg" alt="Chef da Sesconetto's segurando uma pizza napolitana" loading="lazy" decoding="async" width="1058" height="887">
+        </picture>
+        <div>
+          <h2>Nossa massa, nossa história</h2>
+          <p>A Sesconetto's nasceu em 2022 em Vicente Pires com uma ideia simples: fazer a pizza napolitana do jeito que ela é feita na Itália, com calma e com as mãos.</p>
+          <p data-sobre-massa>Massa artesanal aberta à mão, fermentada por até 48 horas com farinha italiana Caputo. Molho feito com tomates San Marzano e manjericão. Assada no forno a lenha.</p>
+          <ul class="pontos">
+            <li><span class="ic" data-icone="trigo"></span><div><b>Longa fermentação</b><br><span class="muted">Até 48 horas de descanso e 70% de hidratação: massa leve, que não pesa.</span></div></li>
+            <li><span class="ic" data-icone="folha"></span><div><b>Ingredientes escolhidos</b><br><span class="muted">Tomate San Marzano, mozzarella de búfala, manjericão fresco.</span></div></li>
+            <li><span class="ic" data-icone="fogo"></span><div><b>Forno a lenha</b><br><span class="muted">Borda alta, macia por dentro e com as manchinhas do forno.</span></div></li>
+          </ul>
+          <p class="small" style="margin-top:16px" data-aviso-preparo></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao" id="contato">
+      <div class="container contato-grid">
+        <div>
+          <h2>Nossas lojas</h2>
+          <p data-contato-endereco style="margin-top:10px"></p>
+          <p><b>Horário:</b> <span data-contato-horario></span></p>
+          <p><b>Entrega:</b> <span data-contato-entrega></span></p>
+          <p><b>WhatsApp:</b> <a data-contato-wa href="#" target="_blank" rel="noopener" class="preco"></a></p>
+          <p style="margin-top:14px"><a class="btn btn-wa" data-contato-wa-btn href="#" target="_blank" rel="noopener"><span class="ic-w" data-icone="wa"></span>Falar no WhatsApp</a></p>
+          <p class="link-mapa so-mobile"><a class="link-acao strong" data-abrir-mapa href="#" target="_blank" rel="noopener"><span class="ic-w" data-icone="pin"></span> Abrir no mapa</a></p>
+        </div>
+        <iframe class="esconder-mobile" data-mapa title="Mapa da pizzaria" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="js/pages/home.js"></script>
+</body>
+</html>

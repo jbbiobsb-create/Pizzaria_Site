@@ -2,95 +2,126 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Sesconetto's Pizzeria — Pizza napolitana em Vicente Pires, Brasília</title>
-  <meta name="description" content="Pizza napolitana artesanal, massa de longa fermentação e forno a lenha. Peça online para entrega em Vicente Pires e região ou retire na loja.">
-  <meta name="theme-color" content="#1f1b18">
-  <link rel="icon" href="img/logo.jpg">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Sesconetto's Pizzeria · Pizzaria napolitana em Brasília</title>
+  <meta name="description" content="Pizzaria napolitana com forno a lenha em Brasília: restaurantes na Asa Sul, SIG e Vicente Pires. Reserve sua mesa ou peça delivery. Eventos, gift card e clube de vantagens.">
+  <link rel="canonical" href="/">
+  <meta name="theme-color" content="#171717">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/img/icons/favicon-48.png">
+  <link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sesconetto's">
+  <link rel="preload" href="/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="js/pre.js"></script>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/api.js">
+  <link rel="modulepreload" href="js/supabase.js">
+  <link rel="modulepreload" href="js/util.js">
+  <link rel="modulepreload" href="js/icons.js">
+  <link rel="modulepreload" href="js/cart.js">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/pwa.js">
+  <link rel="modulepreload" href="js/cards.js">
+  <link rel="modulepreload" href="js/fidelidade.js">
+  <link rel="modulepreload" href="js/institucional.js">
+  <link rel="modulepreload" href="js/conteudo.js">
 </head>
-<body>
-  <main>
-    <section class="hero">
-      <img class="bg" src="img/hero-pizza.jpg" alt="" fetchpriority="high">
+<body class="modo-site">
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <main id="conteudo" tabindex="-1">
+    <!-- 1. hero: uma foto, a categoria e o lugar, o forno aceso e uma ação (frontend-master) -->
+    <section class="hero-casa">
+      <picture>
+        <source type="image/webp" sizes="100vw" srcset="img/hero-pizza-800.webp 800w, img/hero-pizza-1200.webp 1200w, img/hero-pizza-1600.webp 1600w">
+        <img src="img/hero-pizza.jpg" alt="Pizza napolitana saindo do forno a lenha da Sesconetto's" fetchpriority="high" decoding="async" width="1800" height="1105">
+      </picture>
       <div class="container">
-        <span class="eyebrow">🔥 Forno a lenha · massa de 24h de fermentação</span>
-        <h1>Pizza napolitana <em>de verdade</em>, feita por uma família.</h1>
-        <p>Massa aberta à mão, molho de tomate San Marzano e ingredientes frescos. Peça e receba em casa ou retire na loja em Vicente Pires.</p>
-        <div class="hero-acoes">
-          <a class="btn btn-lg" href="#" data-pedir="entrega">🛵 Pedir para entrega</a>
-          <a class="btn btn-lg btn-light" href="#" data-pedir="retirada">🏪 Retirar na loja</a>
+        <h1>Pizzaria napolitana em Brasília</h1>
+        <p class="hero-casa-sub">Massa de longa fermentação e forno a lenha. Delivery pelo site e três casas: <span data-lojas-linha>Vicente Pires, Asa Sul e SIG</span>.</p>
+        <p class="forno-linha" data-forno>Forno acende às 18:00</p>
+        <div class="hero-casa-acoes">
+          <a class="btn btn-lg" href="cardapio.html" data-pedir-hero>Pedir pizza</a>
+          <a class="link-claro" href="reservas.html" data-reservar-hero>Reservar mesa</a>
         </div>
-        <div class="hero-info">
-          <span data-info-status>⏱ …</span>
-          <span data-info-tempo></span>
-          <span data-info-endereco></span>
-        </div>
+        <p class="hero-casa-fato" data-delivery-info>Entrega ou retirada na loja, sem cadastro.</p>
       </div>
     </section>
 
-    <section class="secao" style="padding-top:28px">
+    <!-- 2. as mais pedidas: o que pedir e quanto custa -->
+    <section class="secao">
       <div class="container">
-        <div class="atalhos">
-          <a class="atalho" href="cardapio.html#pizzas"><div class="ic">🍕</div><b>Pizzas</b><small>salgadas</small></a>
-          <a class="atalho" href="produto.html?meio=1"><div class="ic">🔀</div><b>Meio a meio</b><small>2 sabores</small></a>
-          <a class="atalho" href="cardapio.html#pizzas-doces"><div class="ic">🍫</div><b>Pizzas doces</b><small>pra fechar</small></a>
-          <a class="atalho" href="cardapio.html#calzones"><div class="ic">🥟</div><b>Calzones</b><small>24 recheios</small></a>
-          <a class="atalho" href="cardapio.html#bebidas"><div class="ic">🍷</div><b>Bebidas e vinhos</b><small>geladas</small></a>
-          <a class="atalho" href="pedido.html"><div class="ic">⏱</div><b>Acompanhar</b><small>meu pedido</small></a>
-        </div>
+        <div class="secao-titulo"><h2>As mais pedidas</h2><a href="cardapio.html">Ver o cardápio completo</a></div>
+        <p class="muted secao-sub">Bambina de 4 fatias, Média de 6 e Grande de 8. Na Média e na Grande dá para pedir meio a meio.</p>
+        <div class="vitrine" data-vitrine><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+        <p class="clube-linha"><span data-icone="moeda"></span><span><b data-clube-pct>Cashback do Clube Sesconetto's</b>: o celular do pedido é a sua conta, sem app e sem cadastro.</span> <a href="promocoes.html">Ver como funciona o Clube</a></p>
       </div>
     </section>
 
-    <section class="secao" style="padding-top:0">
+    <!-- 3. promoções do painel (some sem banner ativo) -->
+    <section class="secao secao-banners" hidden>
       <div class="container">
-        <div class="secao-titulo"><h2>As mais pedidas</h2><a href="cardapio.html">Ver cardápio completo →</a></div>
-        <div class="grade" data-mais-pedidas>
-          <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
-        </div>
+        <div class="secao-titulo"><h2>Promoções da semana</h2><a href="promocoes.html">Ir para as promoções</a></div>
+        <div data-banners hidden></div>
       </div>
     </section>
 
-    <section class="secao" style="padding-top:0">
+    <!-- 4. as casas: densas, com o forno aceso e o caminho até cada uma -->
+    <section class="secao secao-casas" id="restaurantes">
       <div class="container">
-        <div class="secao-titulo"><h2>Combos e promoções</h2><a href="cardapio.html#combos">Ver todos →</a></div>
-        <div class="grade" data-combos></div>
+        <div class="secao-titulo"><h2>Nossas casas em Brasília</h2></div>
+        <p class="muted secao-sub"><span data-horario-linha>Abertas todos os dias para o jantar.</span></p>
+        <div class="lojas-grid" data-lojas><div class="skeleton" style="min-height:160px"></div><div class="skeleton" style="min-height:160px"></div><div class="skeleton" style="min-height:160px"></div></div>
       </div>
     </section>
 
-    <section class="secao secao-escura" id="sobre">
+    <!-- 5. a massa e a família: arejado, assimétrico -->
+    <section class="secao secao-massa">
       <div class="container sobre">
-        <img src="img/chef.jpg" alt="Chef da Sesconetto's segurando uma pizza napolitana" loading="lazy">
+        <picture>
+          <source type="image/webp" sizes="(min-width: 900px) 40vw, 100vw" srcset="img/chef-480.webp 480w, img/chef-800.webp 800w">
+          <img src="img/chef.jpg" alt="João Sesconetto, chef da casa, segurando uma pizza napolitana" loading="lazy" decoding="async" width="1058" height="887">
+        </picture>
         <div>
-          <h2>Nossa massa, nossa história</h2>
-          <p>A Sesconetto's nasceu em 2022 em Vicente Pires com uma ideia simples: fazer a pizza napolitana do jeito que ela é feita na Itália, com calma e com as mãos.</p>
-          <p data-sobre-massa>Massa artesanal aberta à mão, fermentada por 24 horas com farinha de trigo italiana. Molho feito com tomates San Marzano e manjericão. Assada no forno a lenha.</p>
-          <ul class="pontos">
-            <li><span>🌾</span><div><b>Longa fermentação</b><br><span class="muted">24 horas de descanso para uma massa leve e digestiva.</span></div></li>
-            <li><span>🍅</span><div><b>Ingredientes escolhidos</b><br><span class="muted">Tomate San Marzano, mozzarella de búfala, manjericão fresco.</span></div></li>
-            <li><span>🔥</span><div><b>Forno a lenha</b><br><span class="muted">Borda alta, macia por dentro e com as manchinhas do forno.</span></div></li>
-          </ul>
-          <p class="small" style="margin-top:16px" data-aviso-preparo></p>
+          <h2>Uma família, um forno e a receita de Nápoles</h2>
+          <p>Na pandemia, a família comprou um forninho a lenha. As pizzas viraram “pizzadas” para os amigos, os elogios viraram convite e, em fevereiro de 2022, abrimos a primeira casa em Vicente Pires, com oito lugares e os móveis da família. Hoje são três casas em Brasília.</p>
+          <p data-sobre-massa>Massa artesanal aberta à mão, fermentada por até 48 horas com farinha italiana Caputo. Molho de tomates San Marzano, mozzarella de búfala e manjericão. Assada no forno a lenha.</p>
+          <a class="btn btn-outline" href="historia.html">Ler a nossa história</a>
         </div>
       </div>
     </section>
 
-    <section class="secao" id="contato">
-      <div class="container contato-grid">
-        <div>
-          <h2>Onde estamos</h2>
-          <p data-contato-endereco style="margin-top:10px"></p>
-          <p><b>Horário:</b> <span data-contato-horario></span></p>
-          <p><b>Entrega:</b> <span data-contato-entrega></span></p>
-          <p><b>WhatsApp:</b> <a data-contato-wa href="#" target="_blank" rel="noopener" class="preco"></a></p>
-          <p style="margin-top:14px"><a class="btn btn-wa" data-contato-wa-btn href="#" target="_blank" rel="noopener">Falar no WhatsApp</a></p>
+    <!-- 6. grupos: o Pacote com preço e o próximo passo -->
+    <section class="secao">
+      <div class="container">
+        <div class="faixa-pacote">
+          <div><b>Grupos de 15 pessoas ou mais: R$&nbsp;120 por pessoa</b><small>Drink de boas-vindas, crostini, rodadas de pizza ao centro e tiramisù. Bebidas à parte.</small></div>
+          <a class="btn btn-light" href="eventos.html#orcamento">Pedir orçamento do grupo</a>
         </div>
-        <iframe data-mapa title="Mapa da pizzaria" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </section>
+
+    <!-- 7. avaliações aprovadas do site (só aparece com avaliações reais) -->
+    <section class="secao" data-home-avaliacoes hidden>
+      <div class="container">
+        <div class="secao-titulo"><h2>Avaliações de quem pediu</h2><a href="sobre.html#avaliacoes">Ler as avaliações</a></div>
+        <div data-avaliacoes></div>
+      </div>
+    </section>
+
+    <!-- 8. imprensa -->
+    <section class="secao secao-clara">
+      <div class="container">
+        <div class="secao-titulo"><h2>Na imprensa</h2><a href="historia.html#imprensa">Ler as matérias</a></div>
+        <div data-home-imprensa></div>
       </div>
     </section>
   </main>
-  <script type="module" src="js/pages/home.js"></script>
+  <script type="module" src="js/pages/inicio.js"></script>
 </body>
 </html>
