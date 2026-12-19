@@ -43,11 +43,6 @@ export const MENU_SITE = [
   ['eventos.html', 'eventos', 'Eventos'], ['giftcard.html', 'giftcard', 'Gift card'],
   ['historia.html', 'historia', 'Nossa história', 'nav-extra'], ['blog.html', 'blog', 'Blog', 'nav-extra'],
 ];
-// nome da página ao lado do logo, como no header da Coco Bambu ("COCO BAMBU | GIFT CARD")
-const ROTULO_PAGINA = {
-  inicio: 'Página inicial', reservas: 'Reservas', eventos: 'Eventos', empresas: 'Empresas', giftcard: 'Gift card', promocoes: 'Clube e promoções',
-  trabalhe: 'Trabalhe conosco', sobre: 'Contato', historia: 'Nossa história', blog: 'Blog', post: 'Blog', vivencia: 'Vivência', loja: 'Nossas casas', legal: 'Institucional',
-};
 export function montarLayout({ pagina = '', subheader = true, sacola = true, modo = 'delivery' } = {}) {
   const cache = lerLS(LS.cardapio)?.dados;
   const c = cache?.config || {};
@@ -67,7 +62,7 @@ export function montarLayout({ pagina = '', subheader = true, sacola = true, mod
   <header class="header${site ? ' header-site' : ''}">
     <div class="container">
       <a href="index.html" class="logo"><picture><source type="image/webp" srcset="img/logo-96.webp"><img src="img/logo.jpg" alt="${esc(nome)}" width="40" height="40" decoding="async"></picture><span>${esc(nome)}</span></a>
-      ${site ? `<span class="header-pagina">${esc(ROTULO_PAGINA[pagina] || '')}</span>` : '<a href="delivery.html" class="modo-tag">Delivery</a>'}
+      ${site ? '' : '<a href="delivery.html" class="modo-tag">Delivery</a>'}
       <nav class="nav" aria-label="${site ? 'Site' : 'Delivery'}">${nav.map(link).join('')}</nav>
       ${subheader ? `<button type="button" class="pill-end" data-abrir-entrega>${icone('pin')}<span data-endereco-txt>Informar endereço</span>${icone('chevron-baixo', 'chevron')}</button>` : ''}
       <div class="header-right">
@@ -118,7 +113,27 @@ export function montarLayout({ pagina = '', subheader = true, sacola = true, mod
   atualizarSubheader();
   config().then((c) => { atualizarSubheader(); pintarForno(c); }).catch(() => {});
   observarFixos();
+  ajustarNav();
   iniciarPWA(); // service worker, banner "Instalar app" e push (js/pwa.js)
+}
+
+// Nav do header: o que não cabe inteiro sai (fica no Menu), do fim para o começo, sem cortar palavra.
+// O item da página atual fica sempre. Roda no load, no resize e quando as fontes terminam de carregar.
+function ajustarNav() {
+  const nav = qs('.header .nav'); if (!nav) return;
+  const caber = () => {
+    const itens = qsa('a', nav);
+    itens.forEach((a) => a.classList.remove('nav-sem-espaco'));
+    const visiveis = () => itens.filter((a) => a.offsetWidth > 0 && !a.classList.contains('nav-sem-espaco'));
+    let v = visiveis();
+    for (let i = v.length - 1; i >= 0 && nav.scrollWidth > nav.clientWidth + 1; i--) {
+      if (v[i].classList.contains('ativo')) continue;
+      v[i].classList.add('nav-sem-espaco');
+    }
+  };
+  caber();
+  window.addEventListener('resize', caber);
+  document.fonts?.ready.then(caber);
 }
 
 // Altura REAL das barras fixas (checkout cresce com a linha "falta…") e do banner de instalação → --barra-h / --banner-h

@@ -1717,3 +1717,5 @@ b, strong, th { font-weight: 600; }
 /* frontend-master: sem rótulo em caixa alta espaçada; a informação de apoio vai em caixa de frase */
 .eyebrow-marca, .caminho-tag, .header-pagina, .btn-menu-site, .marco-quando, .imprensa small, .post-tag, .modo-tag, .menu-grupo { text-transform: none; letter-spacing: 0; }
 .marco-quando, .post-tag { font-size: 13px; }
+.nav a.nav-sem-espaco { display: none; }
+.header .nav a.ativo { display: inline-flex !important; }
