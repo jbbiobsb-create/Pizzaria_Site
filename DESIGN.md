@@ -1,5 +1,7 @@
 # DESIGN.md · Sesconetto's Pizzeria
 
+> As decisões atuais (skill frontend-master, dez/2026) estão em `.design/system.md` e valem sobre este arquivo onde divergirem.
+
 Sistema de design para o site/app de pedidos (CSS puro, sem build) e base para o app nativo.
 Formato de cada item: **token** + **regra** + **porquê**. Valores em px (mobile-first, 390 de referência).
 
