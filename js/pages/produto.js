@@ -3,7 +3,7 @@ import { montarLayout, montarFooter, tagHTML } from '../ui.js';
 import { carregarCardapio } from '../api.js';
 import * as cart from '../cart.js';
 import { qs, qsa, esc, brl, param, toast, track } from '../util.js';
-import { nomeCurto, fotoHTML } from '../cards.js'; // fotoHTML: lista de sabores (48px); o fallback de <picture> mora em cards.js
+import { nomeCurto, nomeExibir, fotoHTML } from '../cards.js'; // fotoHTML: lista de sabores (48px); o fallback de <picture> mora em cards.js
 import { icone } from '../icons.js';
 
 montarLayout({ pagina: 'cardapio', sacola: false }); // a página tem a própria barra fixa
@@ -55,7 +55,7 @@ function montarPizza(saborInicial) {
 
       <div class="bloco">
         <h2 class="bloco-titulo">1. Tamanho</h2>
-        <p class="ajuda">${CZ ? 'Individual serve 1 pessoa; Família serve 2 ou mais.' : 'Grande já vem marcada: é a mais pedida, 8 fatias, serve 2 a 3 e aceita meio a meio. Bambina (4 fatias) serve 1.'}</p>
+        <p class="ajuda">${CZ ? 'Individual serve 1 pessoa; Família serve 2 ou mais.' : 'Grande já vem marcada: 8 fatias e aceita meio a meio. A Bambina tem 4 fatias.'}</p>
         <div class="opcoes tamanho-chips-config" data-tamanhos role="radiogroup" aria-label="Tamanho"></div>
       </div>
 
@@ -118,7 +118,7 @@ function renderTamanhos() {
     const escolhido = estado.sabores.length ? Math.max(...estado.sabores.map((sl) => Number(D.saboresPorSlug[sl].precos[t.slug] || 0))) : 0;
     const semPreco = estado.sabores.some((sl) => !D.saboresPorSlug[sl].precos[t.slug]);
     return `<button type="button" role="radio" aria-checked="${estado.tamanho === t.slug}" class="opcao ${estado.tamanho === t.slug ? 'ativo' : ''}" data-t="${esc(t.slug)}" ${semPreco ? 'disabled' : ''}>
-      <b>${esc(t.nome)}${t.slug === 'grande' ? ' <span class="tag mais-pedida">Mais pedida</span>' : ''}</b><small>${t.grupo === 'calzone' ? '1 recheio' : `${t.fatias} fatias · ${t.slug === 'grande' ? 'serve 2 a 3' : 'serve 1'} · ${t.max_sabores > 1 ? `até ${t.max_sabores} sabores` : '1 sabor'}`}</small>
+      <b>${esc(t.nome)}</b><small>${t.grupo === 'calzone' ? '1 recheio' : `${t.fatias} fatias, ${t.max_sabores > 1 ? `até ${t.max_sabores} sabores` : '1 sabor'}`}</small>
       <span class="p">${semPreco ? 'indisponível p/ este sabor' : (escolhido ? brl(escolhido) : (minimo ? 'a partir de ' + brl(minimo) : ''))}</span></button>`;
   }).join('');
   qsa('[data-t]', el).forEach((b) => b.addEventListener('click', () => {
@@ -238,14 +238,14 @@ function adicionarPizza() {
 function montarProduto(p) {
   if (!p) { raiz.innerHTML = '<p class="aviso erro">Produto não encontrado. <a href="cardapio.html">Voltar ao cardápio</a></p>'; return; }
   estado.produto = p;
-  document.title = `${p.nome} · Sesconetto's Pizzeria`;
+  document.title = `${nomeExibir(p.nome)} · Sesconetto's Pizzeria`;
   const passos = Array.isArray(p.passos) ? p.passos : [];
   raiz.removeAttribute('aria-busy');
   raiz.innerHTML = `
     <div><div class="foto-grande ${p.imagem_url ? '' : 'vazia'}">${p.imagem_url ? fotoGrande(p.imagem_url) : icone('pizza')}</div></div>
     <div class="produto-corpo">
       <div class="tags" style="margin-bottom:6px">${(p.tags || []).map(tagHTML).join('')}${p.disponivel ? '' : tagHTML('esgotado')}</div>
-      <h1>${esc(p.nome)}</h1>
+      <h1>${esc(nomeExibir(p.nome))}</h1>
       <p class="desc">${esc(p.descricao || '')}</p>
       <p class="preco">${brl(p.preco)}</p>
       ${passos.map((ps, i) => `

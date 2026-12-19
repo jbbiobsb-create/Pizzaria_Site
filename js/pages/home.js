@@ -1,4 +1,4 @@
-import { montarLayout, montarFooter, config, enderecoLoja, horarioHoje, proximaAbertura } from '../ui.js';
+import { montarLayout, montarFooter, config, enderecoLoja, horarioHoje, proximaAbertura, fornoTexto } from '../ui.js';
 import { carregarCardapio, siteConteudo } from '../api.js';
 import { montarCarrossel, avaliacoesHTML } from '../institucional.js';
 import { cardSabor, cardProduto, ativarAddRapido, atualizarSteppers } from '../cards.js';
@@ -93,11 +93,11 @@ qs('[data-ver-cardapio]')?.addEventListener('click', () => track('ver_cardapio',
     // infos
     // linha de prova (dados reais: horário, tempos, lojas, ano de fundação)
     const hoje = horarioHoje(c);
-    qs('[data-info-status]').innerHTML = d.aberta ? `<i class="dot aberta"></i> Aberto agora${hoje ? ` · fecha às ${esc(hoje[1])}` : ''}` : `<i class="dot fechada"></i> Abre às ${esc(proximaAbertura(c))} · <a href="cardapio.html" style="text-decoration:underline">Agendar para hoje</a>`;
+    qs('[data-info-status]').innerHTML = d.aberta ? `<i class="dot aberta"></i> ${esc(fornoTexto(c))}` : `<i class="dot fechada"></i> Pedidos agendados a partir das ${esc(proximaAbertura(c))}`;
     // cabe em 1 linha em 358px (o ticket reserva 3 linhas no CSS: sem salto quando preenche)
-    qs('[data-info-tempo]').innerHTML = `${icone('moto')} Entrega em ${esc(faixaMin(c.tempo_entrega_min, c.tempo_entrega_max))} · retirada em ${esc(faixaMin(c.tempo_retirada_min, c.tempo_retirada_max))}`;
+    qs('[data-info-tempo]').innerHTML = `${icone('moto')} Entrega em ${esc(faixaMin(c.tempo_entrega_min, c.tempo_entrega_max))} ou retirada em ${esc(faixaMin(c.tempo_retirada_min, c.tempo_retirada_max))}`;
     const lojas = d.lojas || [];
-    qs('[data-info-endereco]').innerHTML = `${icone('pin')} ${lojas.length > 1 ? `${lojas.length} lojas: ${esc(lojas.map((l) => l.nome).join(', '))}` : esc(c.endereco?.bairro + ', ' + c.endereco?.cidade)} · desde ${esc(c.fundacao || 2022)}`;
+    qs('[data-info-endereco]').innerHTML = `${icone('pin')} ${lojas.length > 1 ? `${lojas.length} lojas: ${esc(lojas.map((l) => l.nome).join(', '))}` : esc(c.endereco?.bairro + ', ' + c.endereco?.cidade)}, desde ${esc(c.fundacao || 2022)}`;
     if (!d.aberta) { qs('.hero h1').textContent = `O forno acende às ${proximaAbertura(c)}. Agende a sua pizza.`; qs('.hero p').textContent = 'Escolha o horário e a gente assa na hora combinada. Sem cadastro: entrega ou retirada.'; }
     if (!d.aberta) { const cta = qs('[data-ver-cardapio]'); cta.innerHTML = `${icone('calendario')} Agendar para hoje`; }
     if (c.sobre_massa) qs('[data-sobre-massa]').textContent = c.sobre_massa;
@@ -105,11 +105,11 @@ qs('[data-ver-cardapio]')?.addEventListener('click', () => track('ver_cardapio',
     // lojas: clicar mostra a loja no mapa
     const mapa = (l) => { const e = l.endereco || {}; qs('[data-mapa]').src = `https://maps.google.com/maps?q=${encodeURIComponent(`${e.rua} ${e.numero || ''} - ${e.bairro}, ${e.cidade} - ${e.uf}`)}&z=15&output=embed`; };
     qs('[data-contato-endereco]').innerHTML = `<b>${esc(c.nome_completo || c.nome)}</b>` + lojas.map((l, i) =>
-      `<br><a href="#contato" class="link-loja link-acao" data-loja-mapa="${i}">${icone('pin')} <b>${esc(l.nome)}</b></a> · ${esc(enderecoLoja(l))}`).join('');
+      `<br><a href="#contato" class="link-loja link-acao" data-loja-mapa="${i}">${icone('pin')} <b>${esc(l.nome)}</b></a>: ${esc(enderecoLoja(l))}`).join('');
     qsa('[data-loja-mapa]').forEach((a) => a.addEventListener('click', (ev) => { ev.preventDefault(); mapa(lojas[Number(a.dataset.lojaMapa)]); }));
     qs('[data-contato-horario]').textContent = resumoHorario(c.horario);
     const faixas = (c.faixas_taxa || []);
-    qs('[data-contato-entrega]').textContent = (faixas.length ? `até ${c.raio_entrega_km} km · taxa a partir de ${brl(faixas[0].taxa)}` : `até ${c.raio_entrega_km} km`) + (lojas.length > 1 ? ' · sai da loja mais próxima de você' : '');
+    qs('[data-contato-entrega]').textContent = (faixas.length ? `até ${c.raio_entrega_km} km, com taxa a partir de ${brl(faixas[0].taxa)}` : `até ${c.raio_entrega_km} km`) + (lojas.length > 1 ? '. Sai da loja mais próxima de você' : '');
     const wa = whatsappLink(c.whatsapp, `Olá! Vim pelo site da ${c.nome}.`);
     const a = qs('[data-contato-wa]'); a.href = wa; a.textContent = c.telefone; a.classList.add('link-acao');
     qs('[data-contato-wa-btn]').href = wa;

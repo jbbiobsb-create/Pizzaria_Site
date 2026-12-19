@@ -65,8 +65,8 @@ export const VIVENCIA = {
   titulo: 'Vivência Sesconetto\'s',
   sub: 'Dois dias de aula prática com o chef, da massa à mesa, na nossa casa do SIG.',
   dias: [
-    { titulo: 'Dia 1 · A massa', itens: ['Farinhas e hidratação', 'A receita da napoletana contemporânea da casa', 'Sova e dobras com farinha Caputo', 'Longa fermentação'] },
-    { titulo: 'Dia 2 · O forno', itens: ['Como acender o forno a lenha', 'Controle de temperatura', 'Abrir a massa à mão', 'Fornear e servir'] },
+    { titulo: 'Dia 1: a massa', itens: ['Farinhas e hidratação', 'A receita da napoletana contemporânea da casa', 'Sova e dobras com farinha Caputo', 'Longa fermentação'] },
+    { titulo: 'Dia 2: o forno', itens: ['Como acender o forno a lenha', 'Controle de temperatura', 'Abrir a massa à mão', 'Fornear e servir'] },
   ],
   pontos: [['usuario', 'Turma pequena', 'Poucas vagas, para o chef acompanhar cada aluno de perto.'], ['chef', 'Com o João', 'Quem ensina é quem faz a pizza da casa todos os dias.'], ['pin', 'No SIG', 'Na cozinha de uma pizzaria de verdade.']],
   faq: [

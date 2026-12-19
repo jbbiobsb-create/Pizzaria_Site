@@ -2,7 +2,7 @@
 // Usado pela home (js/pages/home.js) e pelas páginas institucionais (js/pages/inst.js).
 import { enviarContato } from './api.js';
 import { qs, qsa, esc, toast, mascaraTelefone, soDigitos, lerLS, whatsappLink, track, resumoHorario } from './util.js';
-import { enderecoLoja } from './ui.js';
+import { enderecoLoja, fornoTexto } from './ui.js';
 import { LS } from './config.js';
 import { icone } from './icons.js';
 import { AVALIACOES_EXTERNAS, IMPRENSA, dataPost } from './conteudo.js';
@@ -55,14 +55,15 @@ export function lojasHTML(c, { reservar = false } = {}) {
     const wa = whatsappLink(k.whatsapp, `Olá! Vim pelo site e quero falar com a Sesconetto's ${l.nome}.`);
     return `<div class="loja-card">
       <b>${icone('pin')} <a href="loja.html?l=${esc(l.slug)}">${esc(nomeLoja(c, l))}</a></b>
+      ${fornoTexto(c) ? `<p class="forno-linha${c.aberta ? ' aceso' : ''}" data-forno-pronto="1">${esc(fornoTexto(c))}</p>` : ''}
       <p class="small">${esc(enderecoLoja(l))}</p>
       <p class="small muted">${esc(resumoHorario(c.horario))}</p>
       <div class="acoes">
-        ${reservar && reserva ? `<a class="btn btn-sm" href="${esc(reserva)}" target="_blank" rel="noopener" data-reservar-loja="${esc(l.nome)}">${icone('calendario')} Reservar</a>` : ''}
+        ${reservar && reserva ? `<a class="btn btn-sm btn-outline" href="${esc(reserva)}" target="_blank" rel="noopener" data-reservar-loja="${esc(l.nome)}">${icone('calendario')} Reservar mesa</a>` : ''}
         <a class="btn btn-sm btn-outline" href="${esc(k.mapa)}" target="_blank" rel="noopener">${icone('externo')} Como chegar</a>
         <a class="btn btn-sm btn-wa" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="WhatsApp da loja ${esc(l.nome)}">${icone('wa')} WhatsApp</a>
       </div>
-      <a class="link-acao" href="loja.html?l=${esc(l.slug)}">Conhecer a casa ${icone('seta-dir')}</a>
+      <a class="link-acao" href="loja.html?l=${esc(l.slug)}">Ver a casa ${esc(l.nome)}</a>
     </div>`;
   }).join('');
 }
@@ -151,7 +152,7 @@ export function avaliacoesHTML(av, { limite = 6 } = {}) {
       <figure class="avaliacao">
         ${estrelasHTML(a.nota)}
         <blockquote>${esc(a.comentario)}</blockquote>
-        <figcaption><b>${esc(a.nome)}</b>${a.loja ? ` · loja ${esc(a.loja)}` : ''}</figcaption>
+        <figcaption><b>${esc(a.nome)}</b>${a.loja ? `, loja ${esc(a.loja)}` : ''}</figcaption>
         ${a.resposta ? `<p class="resposta"><b>Resposta da Sesconetto's:</b> ${esc(a.resposta)}</p>` : ''}
       </figure>`).join('')}</div>` : ''}`;
 }
@@ -200,7 +201,7 @@ export function ligarFormulario(form, tipo, { aoEnviar, validar } = {}) {
   }
 }
 
-export function sucesso(form, r, texto = 'Recebemos sua mensagem. A equipe responde pelo WhatsApp em até 1 dia útil.') {
+export function sucesso(form, r, texto = 'Recebemos sua mensagem. A equipe responde pelo WhatsApp.') {
   const caixa = document.createElement('div');
   caixa.className = 'aviso ok aviso-ic enviado';
   caixa.setAttribute('role', 'status');
@@ -242,8 +243,8 @@ export function cardPostHTML(p) {
 }
 export function imprensaHTML() {
   return `<div class="prova">
-    ${AVALIACOES_EXTERNAS.map((a) => `<div class="prova-nota"><b>${esc(a.nota)}</b><span>${icone('estrela')} ${esc(a.fonte)}</span><small>${esc(a.casa)} · ${esc(a.detalhe)}</small></div>`).join('')}
+    ${AVALIACOES_EXTERNAS.map((a) => `<div class="prova-nota"><b>${esc(a.nota)}</b><span>${icone('estrela')} ${esc(a.fonte)}</span><small>${esc(a.casa)}: ${esc(a.detalhe)}</small></div>`).join('')}
   </div>
-  <ul class="imprensa">${IMPRENSA.map((m) => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener"><small>${esc(m.veiculo)} · ${esc(m.data)}</small><b>${esc(m.titulo)}</b>${icone('externo', 'seta')}</a></li>`).join('')}</ul>`;
+  <ul class="imprensa">${IMPRENSA.map((m) => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener"><small>${esc(m.veiculo.replace(/ · /g, ', '))}, ${esc(m.data)}</small><b>${esc(m.titulo)}</b>${icone('externo', 'seta')}</a></li>`).join('')}</ul>`;
 }
 

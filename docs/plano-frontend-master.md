@@ -198,3 +198,10 @@ As mudanças são de HTML, CSS e texto. Depois de cada etapa, a verificação mo
 5. Páginas institucionais sem a grade de 8 cards, cada uma com o seu próximo passo.
 6. Remoção ou marcação das frases sem fonte.
 7. Verificação em 390, 768, 1024 e 1440 com screenshots, e conferência do payload da Saipos.
+
+
+## Status da execução (19/12/2026)
+
+Aplicado: tokens (sem dourado, bege e marrom; corpo 16 px; peso máximo 600; piso de 13 px; tabular-nums), home de uma ação (hero único com Pedir pizza), forno aceso nos 5 lugares (home, header do delivery, cada casa, página da casa, checkout), página da casa com um botão principal, a grade "Tudo da Sesconetto's" trocada pelo próximo passo de cada página, caixa alta, setas, " · " de vitrine, títulos em pergunta e promessas sem fonte retirados. Nomes do cardápio com travessão aparecem com vírgula, só na exibição.
+
+Conferido: payload do criar_pedido idêntico ao de antes (retirada, Pix, Grande Napolitana); 20 páginas sem erro de console, sem HTTP 4xx/5xx e sem rolagem lateral em 1366 e iPhone 13; capturas em 390, 768, 1024 e 1440 da home; texto renderizado sem travessão.

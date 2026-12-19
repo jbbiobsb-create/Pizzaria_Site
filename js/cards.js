@@ -30,7 +30,10 @@ const FOTO_PADRAO = { pizza: 'pizza', bebida: 'bebida', combo: 'combo', molho: '
 export const normalizar = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 // nome sem o parêntese ("Nápoles (Napolitana)" → "Nápoles")
-export const nomeCurto = (n) => String(n || '').split(' (')[0];
+// nome para exibir: o cardápio do painel usa travessão entre marca e uva ("Boscato Cave — Merlot"); no site vira vírgula.
+// Só exibição: o pedido leva slug e quantidade (cart.paraPedido), o nome não vai para a Saipos.
+export const nomeExibir = (n) => String(n || '').replace(/\s*[—–]\s*/g, ', ');
+export const nomeCurto = (n) => nomeExibir(String(n || '').split(' (')[0]);
 // descrição começando pelo que diferencia: a frase da massa/molho, igual em todos, fica só no configurador
 const PREFIXOS = [/^massa artesanal aberta à mão,\s*/i, /^massa napolitana de longa fermentação,\s*/i, /^calzone recheado com:\s*/i, /^molho de tomate caseiro,\s*/i, /^pomodoro pelat+i italiano,\s*/i];
 export function descricaoCurta(d) {
@@ -86,7 +89,7 @@ export function cardProduto(p, i = 99) {
     ${foto}
     <div class="corpo">
       <div class="tags">${(p.tags || []).map(tagHTML).join('')}${p.disponivel ? '' : tagHTML('esgotado')}</div>
-      <h3><a class="card-link" href="${href}">${esc(p.nome)}</a></h3>
+      <h3><a class="card-link" href="${href}">${esc(nomeExibir(p.nome))}</a></h3>
       <p>${esc(p.descricao || '')}</p>
       <div class="rodape">
         <span class="apartir"><b>${brl(p.preco)}</b></span>
@@ -103,7 +106,7 @@ export function cardMonte(tamanhos) {
   <div class="card card-destaque card-monte">
     <h3>Meio a meio: dois sabores, uma pizza</h3>
     <p>Grande, 8 fatias, cobramos o sabor de maior valor.</p>
-    <a class="btn btn-light" href="produto.html?meio=1">Montar a minha${isFinite(base) ? ` · a partir de ${brl(base)}` : ''}</a>
+    <a class="btn btn-light" href="produto.html?meio=1">Montar a minha${isFinite(base) ? `, a partir de ${brl(base)}` : ''}</a>
   </div>`;
 }
 
@@ -183,7 +186,7 @@ export function ativarAddRapido() {
       add.classList.add('ok'); add.innerHTML = icone('check'); add.setAttribute('aria-label', `${p.nome} adicionado`);
       if (wrap) { wrap.dataset.ok = '1'; setTimeout(() => { delete wrap.dataset.ok; atualizarSteppers(wrap.parentElement || document); }, 500); }
       cart.adicionar({ tipo: 'produto', slug: p.slug, escolhas: [], nome: p.nome, imagem: p.imagem_url, preco: Number(p.preco), quantidade: 1 });
-      toast(`${p.nome} na sacola`, 'ok', 3200, acaoSacola());
+      toast(`${nomeExibir(p.nome)} na sacola`, 'ok', 3200, acaoSacola());
       track('add_item', { origem: add.closest('[data-completa]') ? 'faixa' : 'card', tipo: 'produto', slug: p.slug });
       try { navigator.vibrate?.(10); } catch {}
       return;

@@ -44,7 +44,7 @@ if (!qs('[data-secoes] .skeleton-card')) qs('[data-secoes]').innerHTML = `<div c
     qs('[data-chips]').innerHTML = secoes.map((s) => `<a class="chip ${visiveis.includes(s) ? '' : 'chip-externo'}" href="${visiveis.includes(s) ? '' : 'cardapio.html'}#${esc(s.slug)}" data-chip="${esc(s.slug)}">${ICONES[s.icone] ? icone(ICONES[s.icone]) : ''}${esc(s.nome)}</a>`).join('');
     qs('[data-secoes]').innerHTML = visiveis.map((s) => `
       <section class="secao" id="${esc(s.slug)}" style="padding: 22px 0 10px" data-secao="${esc(s.slug)}">
-        <div class="secao-titulo"><h2>${esc(s.nome)}</h2>${s.slug === 'pizzas' || s.slug === 'pizzas-doces' ? '<span class="muted small">Bambina 4 fatias · Grande 8 fatias</span>' : s.slug === 'calzones' ? '<span class="muted small">Individual ou Família</span>' : `<span class="muted small">${s.n} ${s.n === 1 ? 'item' : 'itens'}</span>`}</div>
+        <div class="secao-titulo"><h2>${esc(s.nome)}</h2>${s.slug === 'pizzas' || s.slug === 'pizzas-doces' ? '<span class="muted small">Bambina de 4 fatias, Grande de 8</span>' : s.slug === 'calzones' ? '<span class="muted small">Individual ou Família</span>' : `<span class="muted small">${s.n} ${s.n === 1 ? 'item' : 'itens'}</span>`}</div>
         <div class="grade ${s.n > LIMITE_COLAPSO ? 'colapsada' : ''}">${s.html}</div>
         ${s.n > LIMITE_COLAPSO ? `<button type="button" class="btn btn-outline ver-todos" data-ver-todos>Ver todos (${s.n})</button>` : ''}
       </section>`).join('') + (d.config.aviso_preparo ? `<p class="aviso aviso-ic" style="margin-top:20px">${icone('ampulheta')}<span>${esc(d.config.aviso_preparo)}</span></p>` : '');

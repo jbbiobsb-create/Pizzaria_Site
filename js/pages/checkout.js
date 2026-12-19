@@ -3,7 +3,7 @@
 import { montarLayout, montarFooter, config, lojaPorSlug, enderecoLoja, hidratarIcones, entregaHTML, montarEntrega, sugestoesCompleta, proximaAbertura } from '../ui.js';
 import { validarCupom, criarPedido, fidelidadeResumo, fidelidadeSaldo } from '../api.js';
 import * as cart from '../cart.js';
-import { ativarAddRapido, atualizarSteppers, nomeCurto, fotoHTML } from '../cards.js';
+import { ativarAddRapido, atualizarSteppers, nomeCurto, nomeExibir, fotoHTML } from '../cards.js';
 import { qs, qsa, esc, brl, toast, lerLS, gravarLS, mascaraTelefone, soDigitos, debounce, PAGAMENTOS, rotuloPagamento, dataHoraBR, DIAS, faixaMin, track, rolarAte } from '../util.js';
 import { LS } from '../config.js';
 import { icone } from '../icons.js';
@@ -66,7 +66,7 @@ function renderItens() {
     <div class="item-carrinho">
       ${i.imagem ? fotoHTML(i.imagem, { w: 56, cls: '' }) : `<div class="ph">${icone(i.tipo === 'pizza' ? 'pizza' : 'bebida')}</div>`}
       <div>
-        <b>${esc(i.nome)}</b>
+        <b>${esc(nomeExibir(i.nome))}</b>
         ${i.descricao ? `<small>${esc(i.descricao)}</small>` : ''}
         ${i.observacao ? `<small>Obs.: ${esc(i.observacao)}</small>` : ''}
         <div class="qtd qtd-sm"><button type="button" data-q="${esc(i.uid)}" data-d="-1" aria-label="Diminuir quantidade">${icone('menos')}</button><span aria-live="polite">${esc(i.quantidade)}</span><button type="button" data-q="${esc(i.uid)}" data-d="1" aria-label="Aumentar quantidade">${icone('mais')}</button></div>

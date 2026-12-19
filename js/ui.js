@@ -29,7 +29,7 @@ export function lojaPorSlug(c, slug) {
 }
 export function enderecoLoja(l) {
   const e = l?.endereco || {};
-  return [e.rua, e.numero].filter(Boolean).join(', ') + (e.complemento ? ' - ' + e.complemento : '') + (e.bairro ? ` · ${e.bairro}` : '');
+  return [e.rua, e.numero].filter(Boolean).join(', ') + (e.complemento ? ' - ' + e.complemento : '') + (e.bairro ? `, ${e.bairro}` : '');
 }
 
 // ------------------------------------------------------------------
@@ -72,7 +72,7 @@ export function montarLayout({ pagina = '', subheader = true, sacola = true, mod
       ${subheader ? `<button type="button" class="pill-end" data-abrir-entrega>${icone('pin')}<span data-endereco-txt>Informar endereço</span>${icone('chevron-baixo', 'chevron')}</button>` : ''}
       <div class="header-right">
         ${site ? `<a href="reservas.html" class="btn btn-sm btn-outline btn-reservar">${icone('mesa')}<span>Reservar</span></a>
-        <a href="delivery.html" class="btn btn-sm btn-delivery">${icone('moto')}<span>Pedir delivery</span></a>
+        <a href="delivery.html" class="btn btn-sm btn-delivery">${icone('moto')}<span>Pedir pizza</span></a>
         <a href="checkout.html" class="btn-carrinho" aria-label="Sua sacola" data-sacola-site hidden>${icone('sacola')}<span class="badge" data-badge></span></a>
         <button type="button" class="btn-menu-site" data-abrir-menu aria-haspopup="dialog"><span>Menu</span>${icone('menu')}</button>`
         : `<a href="cardapio.html" class="btn btn-sm btn-pedir vazio" data-btn-pedir>Pedir agora</a>
@@ -116,7 +116,7 @@ export function montarLayout({ pagina = '', subheader = true, sacola = true, mod
   qsa('[data-abrir-entrega]').forEach((b) => b.addEventListener('click', () => abrirModalEntrega()));
   qsa('[data-seg] button').forEach((b) => b.addEventListener('click', () => abrirModalEntrega(b.dataset.tipo)));
   atualizarSubheader();
-  config().then(atualizarSubheader).catch(() => {});
+  config().then((c) => { atualizarSubheader(); pintarForno(c); }).catch(() => {});
   observarFixos();
   iniciarPWA(); // service worker, banner "Instalar app" e push (js/pwa.js)
 }
@@ -142,7 +142,7 @@ function observarFixos() {
 
 export function montarFooter() {
   config().then((c) => {
-    const lojas = (c.lojas || []).map((l) => `<p><b>${esc(l.nome)}</b> · ${esc(enderecoLoja(l))}</p>`).join('');
+    const lojas = (c.lojas || []).map((l) => `<p><b>${esc(l.nome)}</b>: ${esc(enderecoLoja(l))}</p>`).join('');
     const nomes = (c.lojas || []).map((l) => l.nome);
     const inst = c.institucional || {};
     const https = (u) => (/^https:\/\/[^\s"'<>]+$/i.test(String(u || '').trim()) ? String(u).trim() : '');
@@ -168,7 +168,7 @@ export function montarFooter() {
         </div>
         <div>
           <h2 class="footer-titulo">Delivery</h2>
-          <a href="delivery.html">Pedir delivery</a>
+          <a href="cardapio.html">Pedir pizza</a>
           <a href="cardapio.html">Cardápio</a>
           <a href="cardapio.html#combos">Combos</a>
           <a href="pedido.html">Acompanhar pedido</a>
@@ -278,6 +278,28 @@ export function proximaAbertura(c) {
   return h ? h[0] : (c?.horario?.seg?.[0] || '18:00');
 }
 
+// Assinatura "forno aceso" (docs/plano-frontend-master.md): o estado real da casa, pelo config.aberta e pelo horário.
+// Aberto: "Forno aceso até 23:30". Fechado: "Forno acende às 18:00" (ou "amanhã às", se o horário de hoje já passou).
+export function fornoTexto(c) {
+  if (!c) return '';
+  const hoje = horarioHoje(c);
+  if (c.aberta) return hoje ? `Forno aceso até ${hoje[1]}` : 'Forno aceso';
+  const abre = proximaAbertura(c);
+  // já passou do horário de hoje (antes da meia-noite): a próxima abertura é amanhã
+  const depois = hoje && minutosParaFechar(c) < 0 && new Date().getHours() >= Number(hoje[0].slice(0, 2));
+  return `Forno acende ${depois ? 'amanhã ' : ''}às ${abre}`;
+}
+// preenche todo [data-forno] da página (texto + classe .aceso para o ponto de brasa)
+export function pintarForno(c) {
+  const t = fornoTexto(c); if (!t) return;
+  qsa('[data-forno]').forEach((el) => { el.textContent = t; el.classList.toggle('aceso', !!c.aberta); el.dataset.fornoPronto = '1'; });
+}
+// "Vicente Pires, Asa Sul e SIG"
+export function listaNatural(nomes) {
+  const n = (nomes || []).filter(Boolean);
+  return n.length < 2 ? (n[0] || '') : `${n.slice(0, -1).join(', ')} e ${n[n.length - 1]}`;
+}
+
 export function atualizarSubheader() {
   const e = cart.entrega();
   qsa('[data-seg] button').forEach((b) => { const on = !!e && b.dataset.tipo === e.tipo; b.classList.toggle('ativo', on); b.setAttribute('aria-pressed', String(on)); });
@@ -291,19 +313,19 @@ export function atualizarSubheader() {
   const st = qs('[data-status-loja]');
   const C = CFG || CFG_PRE;
   if (st && C) {
-    const abre = proximaAbertura(C);
     const hoje = horarioHoje(C);
+    pintarForno(C);
     st.classList.toggle('aberta', !!C.aberta);
     st.classList.toggle('fechada', !C.aberta);
-    st.querySelector('span').textContent = C.aberta ? (hoje ? `Aberto · fecha ${hoje[1]}` : 'Aberto') : 'Fechado';
-    st.title = C.aberta ? (hoje ? `Aberto agora · fecha às ${hoje[1]}` : 'Aberto agora') : 'Fechado · abre às ' + abre;
+    st.querySelector('span').textContent = fornoTexto(C);
+    st.title = C.aberta ? 'Aberto agora' : 'Fechado agora';
     const faixa = qs('[data-faixa-fechada]');
     if (faixa) {
       const min = C.aberta ? minutosParaFechar(C) : null;
       // uma linha só (a faixa é fixa, 40px): o detalhe está no hero e no ticket da home
-      if (!C.aberta) faixa.innerHTML = `<div class="faixa-fechada"><div class="container">${icone('relogio')}<span>Fechado agora · abre às ${esc(abre)}</span><a href="cardapio.html">Agendar para hoje</a></div></div>`;
+      if (!C.aberta) faixa.innerHTML = `<div class="faixa-fechada"><div class="container">${icone('relogio')}<span>${esc(fornoTexto(C))}</span><a href="cardapio.html">Agendar pedido</a></div></div>`;
       // urgência só quando é real: menos de 60 min para fechar
-      else if (min != null && min > 0 && min < 60 && hoje) faixa.innerHTML = `<div class="faixa-fechada faixa-fechando"><div class="container">${icone('relogio')}<span>Fechamos às ${esc(hoje[1])} · pedidos até ${esc(horaMenos(hoje[1], 30))}</span><a href="cardapio.html">Pedir agora</a></div></div>`;
+      else if (min != null && min > 0 && min < 60 && hoje) faixa.innerHTML = `<div class="faixa-fechada faixa-fechando"><div class="container">${icone('relogio')}<span>Forno aceso até ${esc(hoje[1])}. Pedidos até ${esc(horaMenos(hoje[1], 30))}</span><a href="cardapio.html">Pedir agora</a></div></div>`;
       else faixa.innerHTML = '';
       // o CSS reserva a altura da faixa (--faixa-h) por esta classe; js/pre.js já a marca antes do 1º paint quando há cache
       document.documentElement.classList.toggle('tem-faixa', !!faixa.firstChild);

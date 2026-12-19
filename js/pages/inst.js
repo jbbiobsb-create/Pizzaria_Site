@@ -83,7 +83,7 @@ function eventos() {
     ${opcoesLojas(C)}
     <div class="campo"><label for="f-msg">Conte um pouco <span class="muted">opcional</span></label><textarea id="f-msg" name="mensagem" class="obs" maxlength="1500" placeholder="Ex.: queremos rodízio de pizzas e um bolo no final"></textarea></div>
     ${rodapeFormHTML('Pedir orçamento')}`;
-  ligarFormulario(form, 'evento', { aoEnviar: (r) => sucesso(form, r, 'Recebemos seu pedido de orçamento. A equipe chama você no WhatsApp em até 1 dia útil.') });
+  ligarFormulario(form, 'evento', { aoEnviar: (r) => sucesso(form, r, 'Recebemos seu pedido de orçamento. A equipe chama você no WhatsApp.') });
 }
 
 // ------------------------------------------------------------------ empresas
@@ -106,7 +106,7 @@ function empresas() {
     ${rodapeFormHTML('Enviar para o atendimento corporativo')}`;
   ligarFormulario(form, 'empresa', {
     validar: (f) => (!f.elements.d_empresa.value.trim() ? 'Informe o nome da empresa.' : !f.elements.email.value.trim() ? 'Informe um e-mail para enviarmos a proposta.' : ''),
-    aoEnviar: (r) => sucesso(form, r, 'Recebemos o contato da sua empresa. Enviamos a proposta por e-mail ou WhatsApp em até 1 dia útil.'),
+    aoEnviar: (r) => sucesso(form, r, 'Recebemos o contato da sua empresa. A proposta chega por e-mail ou WhatsApp.'),
   });
 }
 
@@ -137,7 +137,7 @@ function giftcard() {
     const v = sel === 'outro' ? Math.round(Number(inpOutro.value || 0)) : Number(sel);
     hidden.value = v ? String(v) : '';
     const q = Math.max(1, Math.min(200, Number(form.elements.d_quantidade.value || 1)));
-    qs('[data-gift-valor]').textContent = v ? brl(v) : 'R$ —';
+    qs('[data-gift-valor]').textContent = v ? brl(v) : 'R$ 0,00';
     qs('[data-gift-para]').textContent = form.elements.d_destinatario.value.trim() ? 'Para ' + form.elements.d_destinatario.value.trim() : 'Para você';
     qs('[data-total-gift]', form).innerHTML = v ? `Total: <b>${brl(v * q)}</b>${q > 1 ? ` (${q} × ${brl(v)})` : ''} · pago por Pix depois da confirmação` : '';
   };
