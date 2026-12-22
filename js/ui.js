@@ -68,16 +68,14 @@ export function montarLayout({ pagina = '', subheader = true, sacola = true, mod
   <header class="header${site ? ' header-site' : ''}">
     <div class="container">
       <a href="index.html" class="logo"><picture><source type="image/webp" srcset="img/logo-96.webp"><img src="img/logo.jpg" alt="${esc(nome)}" width="40" height="40" decoding="async"></picture><span>${esc(nome)}</span></a>
-      ${site ? '' : '<a href="delivery.html" class="modo-tag">Delivery</a>'}
       <nav class="nav" aria-label="${site ? 'Site' : 'Delivery'}">${nav.map(link).join('')}</nav>
-      ${subheader ? `<button type="button" class="pill-end" data-abrir-entrega>${icone('pin')}<span data-endereco-txt>Informar endereço</span>${icone('chevron-baixo', 'chevron')}</button>` : ''}
+      ${subheader ? `<button type="button" class="pill-end pill-topo" data-abrir-entrega>${icone('pin')}<span data-endereco-txt>Informar endereço</span>${icone('chevron-baixo', 'chevron')}</button>` : ''}
       <div class="header-right">
         ${site ? `<a href="reservas.html" class="btn btn-sm btn-outline btn-reservar">${icone('mesa')}<span>Reservar</span></a>
         <a href="delivery.html" class="btn btn-sm btn-delivery">${icone('moto')}<span>Pedir pizza</span></a>
         <a href="checkout.html" class="btn-carrinho" aria-label="Sua sacola" data-sacola-site hidden>${icone('sacola')}<span class="badge" data-badge></span></a>
         <button type="button" class="btn-menu-site" data-abrir-menu aria-haspopup="dialog"><span>Menu</span>${icone('menu')}</button>`
-        : `<a href="cardapio.html" class="btn btn-sm btn-pedir vazio" data-btn-pedir>Pedir agora</a>
-        <a href="checkout.html" class="btn-carrinho" aria-label="Sua sacola">${icone('sacola')}<span class="txt">Sacola</span><span class="badge" data-badge></span></a>
+        : `<a href="checkout.html" class="btn-carrinho" aria-label="Sua sacola">${icone('sacola')}<span class="txt">Sacola</span><span class="badge" data-badge></span></a>
         <button type="button" class="btn-menu-site" data-abrir-menu aria-haspopup="dialog"><span>Menu</span>${icone('menu')}</button>`}
       </div>
     </div>
@@ -87,6 +85,7 @@ export function montarLayout({ pagina = '', subheader = true, sacola = true, mod
         <button type="button" data-tipo="entrega" aria-pressed="false">Entrega</button>
         <button type="button" data-tipo="retirada" aria-pressed="false"><span class="longo">Retirar na loja</span><span class="curto">Retirada</span></button>
       </div>
+      <button type="button" class="pill-end pill-sub" data-abrir-entrega>${icone('pin')}<span data-endereco-txt>Informar endereço</span>${icone('chevron-baixo', 'chevron')}</button>
       <div class="status-loja" data-status-loja role="status"><i aria-hidden="true"></i><span>…</span></div>
   </div></div><div data-faixa-fechada></div>` : ''}`;
   // tabbar do celular: os mesmos 5 itens do header; o menu sanduíche fica no header
@@ -329,13 +328,12 @@ export function aplicarImagens(c, raiz = document) {
 export function atualizarSubheader() {
   const e = cart.entrega();
   qsa('[data-seg] button').forEach((b) => { const on = !!e && b.dataset.tipo === e.tipo; b.classList.toggle('ativo', on); b.setAttribute('aria-pressed', String(on)); });
-  const txt = qs('[data-endereco-txt]');
-  if (txt) {
+  qsa('[data-endereco-txt]').forEach((txt) => {
     // o pill é um status (não uma pergunta): endereço + taxa, ou loja de retirada
     if (!e) txt.textContent = 'Informar endereço';
     else if (e.tipo === 'retirada') txt.textContent = `Buscar em ${e.loja_nome || lojaPorSlug(CFG, e.loja)?.nome || 'loja'} · sem taxa`;
     else txt.textContent = `${e.endereco.rua}, ${e.endereco.numero}${e.taxa != null ? ` · ${brl(e.taxa)}` : ''}`;
-  }
+  });
   const st = qs('[data-status-loja]');
   const C = CFG || CFG_PRE;
   if (st && C) {

@@ -1825,3 +1825,13 @@ html.anima .revelar.atraso-1 { transition-delay: .08s; } html.anima .revelar.atr
 .cadastro-cliente h2 { font-size: 31px; }
 .form-cadastro { display: grid; gap: 4px; }
 .erro-form { color: var(--erro, #b3261e); font-weight: 600; }
+
+/* Delivery com o mesmo menu do site: o endereço sai do header (no computador) e vai para a barra de entrega.
+   No celular o pill continua no header, que lá não tem nav. Com a faixa de horário aberta, o status não se repete. */
+.pill-sub { display: none; }
+@media (min-width: 761px) {
+  .header .pill-topo { display: none; }
+  .subheader .pill-sub { display: inline-flex; flex: 0 1 320px; margin-left: 8px; height: 36px; min-height: 36px; }
+}
+.tem-faixa .subheader .status-loja { display: none; }
+@media (min-width: 761px) { .header .pill-topo + .header-right { margin-left: auto; } .subheader .pill-sub + .status-loja { margin-left: auto; } }
