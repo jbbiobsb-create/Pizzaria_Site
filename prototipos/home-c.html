@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>C · Escolha · protótipo home Sesconetto's</title><link rel="stylesheet" href="base.css"><style>
+.hd{position:sticky;top:0;z-index:20;background:var(--forno);color:#fff}
+.hd-in{display:flex;align-items:center;gap:20px;min-height:64px}
+.hd-logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:20px}
+.hd-logo img{width:36px;height:36px;border-radius:50%}
+.hd-nav{display:none;gap:22px;margin-left:auto;font-size:15px;color:var(--forno-texto-2)}
+.hd-nav a[aria-current]{color:#fff}
+.hd-nav a:hover{color:#fff}
+.hd-cta{margin-left:auto;min-height:40px;padding:0 16px;font-size:15px}
+@media(min-width:900px){.hd-nav{display:flex}.hd-cta{margin-left:8px}}
+.hd.claro{background:var(--papel);color:var(--tinta);border-bottom:1px solid var(--linha)}
+.hd.claro .hd-nav{color:var(--tinta-2)} .hd.claro .hd-nav a[aria-current]{color:var(--tinta)}
+.hd.trans{position:absolute;left:0;right:0;background:transparent}
+.ft{background:var(--forno);color:var(--forno-texto-2);padding:40px 0 96px;font-size:14px}
+.ft b{color:#fff;font-weight:600}
+.ft-g{display:grid;gap:20px}@media(min-width:768px){.ft-g{grid-template-columns:2fr 1fr 1fr 1fr}}
+
+.hero{position:relative;height:min(52svh,460px);color:#fff;background:var(--forno)}
+.hero img{width:100%;height:100%;object-fit:cover;opacity:.75}
+.hero .wrap{position:absolute;inset:auto 0 100px;margin-inline:auto}
+.hero h1{font-size:clamp(34px,5.5vw,60px);max-width:16ch}
+.int{margin-top:-40px;position:relative;z-index:2}
+.int-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:900px){.int-g{grid-template-columns:2fr 1fr 1fr}}
+.it{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:180px;padding:18px;border-radius:12px;overflow:hidden;color:#fff;background:var(--forno-2)}
+.it img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;transition:transform .4s cubic-bezier(.23,1,.32,1)}
+.it:hover img{transform:scale(1.04)}
+.it>*:not(img){position:relative}
+.it b{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.1}
+.it span{font-size:14px;color:#eee}
+.it.del{grid-column:1/-1;min-height:220px;background:var(--tomate)}
+@media(min-width:900px){.it.del{grid-column:auto;grid-row:span 2;min-height:380px}}
+.it.del b{font-size:36px}
+.sec{padding:56px 0}
+.sec h2{font-size:clamp(28px,4vw,40px);margin-bottom:20px}
+.trilho{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.pz{flex:0 0 240px;scroll-snap-align:start}
+.pz img{aspect-ratio:1;object-fit:cover;width:100%;border-radius:8px}
+.pz h3{font-size:20px;margin-top:10px}
+.pz p{font-size:14px;color:var(--tinta-2)}
+.ljs{display:grid;gap:0}
+.lj{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--linha);align-items:center}
+.lj b{font-family:var(--serif);font-weight:400;font-size:22px}
+</style></head><body><header class="hd "><div class="wrap hd-in"><a class="hd-logo" href="#"><img src="/img/logo-96.webp" alt="" width="40" height="40"><span>Sesconetto's</span></a><nav class="hd-nav"><a href="#" aria-current=page>Home</a><a href="/delivery">Delivery</a><a href="/eventos">Eventos</a><a href="/promocoes">Promoções</a><a href="/lojas">Lojas</a></nav><a class="btn hd-cta" href="/delivery">Pedir pizza</a></div></header>
+<section class="hero"><img src="/img/hero-pizza-1600.webp" alt="" width="1600" height="1067" fetchpriority="high"><div class="wrap"><h1>Forno a lenha aceso em três casas de Brasília</h1></div></section>
+<section class="int"><div class="wrap int-g">
+<a class="it del" href="/delivery"><img src="/img/cardapio/napolitana-600.webp" alt=""><b>Pedir pizza</b><span>Delivery próprio, todos os dias das 18h</span></a>
+<a class="it" href="/reservas"><img src="/img/pizza-calabresa.jpg" alt=""><b>Reservar mesa</b><span>Vicente Pires, Asa Sul, SIG</span></a>
+<a class="it" href="/eventos#casamentos"><img src="/img/pizza-forno.jpg" alt=""><b>Casamentos e eventos</b><span>A partir de R$ 120 por pessoa</span></a>
+<a class="it" href="/promocoes"><img src="/img/cardapio/veneza-600.webp" alt=""><b>Promoções</b><span>Terça da Napolitana (exemplo)</span></a>
+<a class="it" href="/lojas"><img src="/img/chef.jpg" alt=""><b>Nossas lojas</b><span>Endereços e horários</span></a>
+</div></section>
+<section class="sec"><div class="wrap"><h2>As mais pedidas</h2><div class="trilho"><a class="pz" href="/produto?sabor=napolitana"><img src="/img/cardapio/napolitana-600.webp" alt="" loading="lazy" width="600" height="600"><h3>Nápoles</h3><p>R$ 97,99 a grande</p></a><a class="pz" href="/produto?sabor=veneza"><img src="/img/cardapio/veneza-600.webp" alt="" loading="lazy" width="600" height="600"><h3>Veneza</h3><p>R$ 97,99 a grande</p></a><a class="pz" href="/produto?sabor=marinara"><img src="/img/cardapio/marinara-600.webp" alt="" loading="lazy" width="600" height="600"><h3>Marinara</h3><p>R$ 87,99 a grande</p></a><a class="pz" href="/produto?sabor=san-polo-di-piave"><img src="/img/cardapio/san-polo-di-piave-600.webp" alt="" loading="lazy" width="600" height="600"><h3>San Polo di Piave</h3><p>R$ 101,99 a grande</p></a><a class="pz" href="/produto?sabor=parma"><img src="/img/cardapio/parma-600.webp" alt="" loading="lazy" width="600" height="600"><h3>Parma</h3><p>R$ 111,99 a grande</p></a><a class="pz" href="/produto?sabor=siena"><img src="/img/cardapio/siena-600.webp" alt="" loading="lazy" width="600" height="600"><h3>Siena</h3><p>R$ 111,99 a grande</p></a></div></div></section>
+<section class="sec" style="padding-top:0"><div class="wrap"><h2>Perto de você</h2><div class="ljs"><div class="lj"><div><b>Vicente Pires</b><br><span class="muted">Chácara 152, Conjunto 1, 12, Loja 1 · 18h às 23h30</span></div><a class="lnk" href="/reservas">Reservar</a></div><div class="lj"><div><b>Asa Sul</b><br><span class="muted">CLS 105 Bloco B · 18h às 23h30</span></div><a class="lnk" href="/reservas">Reservar</a></div><div class="lj"><div><b>SIG</b><br><span class="muted">SIG Quadra 8, Lotes 2265/2275 · 18h às 23h30</span></div><a class="lnk" href="/reservas">Reservar</a></div></div></div></section><footer class="ft"><div class="wrap ft-g"><div><b>Sesconetto's Pizzeria</b><p>Pizza napolitana de forno a lenha. Todos os dias, das 18h às 23h30.</p></div><div><b>Vicente Pires</b><p>Chácara 152, Conjunto 1, 12</p></div><div><b>Asa Sul</b><p>CLS 105 Bloco B</p></div><div><b>SIG</b><p>SIG Quadra 8, Lotes 2265/2275</p></div></div></footer><nav class="proto-bar" aria-label="Versões"><a href="index.html">Pesquisa</a><a href="home-a.html">A Casa</a><a href="home-b.html">B Ofício</a><a href="home-c.html" aria-current=page>C Escolha</a><a href="home-d.html">D Lousa</a><a href="home-e.html">E Mesa</a><a href="home-f.html">F Celebre</a></nav></body></html>

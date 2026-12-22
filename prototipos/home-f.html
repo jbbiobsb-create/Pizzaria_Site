@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>F · Celebre · protótipo home Sesconetto's</title><link rel="stylesheet" href="base.css"><style>
+.hd{position:sticky;top:0;z-index:20;background:var(--forno);color:#fff}
+.hd-in{display:flex;align-items:center;gap:20px;min-height:64px}
+.hd-logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:20px}
+.hd-logo img{width:36px;height:36px;border-radius:50%}
+.hd-nav{display:none;gap:22px;margin-left:auto;font-size:15px;color:var(--forno-texto-2)}
+.hd-nav a[aria-current]{color:#fff}
+.hd-nav a:hover{color:#fff}
+.hd-cta{margin-left:auto;min-height:40px;padding:0 16px;font-size:15px}
+@media(min-width:900px){.hd-nav{display:flex}.hd-cta{margin-left:8px}}
+.hd.claro{background:var(--papel);color:var(--tinta);border-bottom:1px solid var(--linha)}
+.hd.claro .hd-nav{color:var(--tinta-2)} .hd.claro .hd-nav a[aria-current]{color:var(--tinta)}
+.hd.trans{position:absolute;left:0;right:0;background:transparent}
+.ft{background:var(--forno);color:var(--forno-texto-2);padding:40px 0 96px;font-size:14px}
+.ft b{color:#fff;font-weight:600}
+.ft-g{display:grid;gap:20px}@media(min-width:768px){.ft-g{grid-template-columns:2fr 1fr 1fr 1fr}}
+
+.hero{position:relative;height:min(60svh,560px);color:#fff;background:#000}
+.hero img{width:100%;height:100%;object-fit:cover;opacity:.7}
+.hero .wrap{position:absolute;left:0;right:0;bottom:36px}
+.hero h1{font-size:clamp(36px,6vw,68px);max-width:15ch}
+.barra{background:var(--tomate);color:#fff}
+.barra .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:14px 0}
+.barra .btn{background:#fff;color:var(--tomate);min-height:42px}
+.barra .bts{display:flex;gap:10px}
+.cel{padding:64px 0}
+.cel h2{font-size:clamp(32px,4.5vw,52px);max-width:18ch}
+.ofs{display:grid;gap:0;margin-top:28px}
+.of{display:grid;gap:16px;padding:28px 0;border-top:1px solid var(--linha);align-items:center}
+@media(min-width:900px){.of{grid-template-columns:280px 1fr auto;gap:40px}}
+.of img{aspect-ratio:3/2;width:100%;object-fit:cover;border-radius:4px}
+.of h3{font-size:28px}
+.of .pr{font-weight:600}
+.of.top{background:var(--forno);color:#fff;padding:28px;border-radius:12px;border:0}
+.of.top .muted{color:var(--forno-texto-2)}
+.pzs{background:var(--papel-2);padding:48px 0}
+.pzs .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+@media(min-width:900px){.pzs .g{grid-template-columns:repeat(6,1fr)}}
+.pzs img{aspect-ratio:1;object-fit:cover;width:100%}
+</style></head><body><header class="hd "><div class="wrap hd-in"><a class="hd-logo" href="#"><img src="/img/logo-96.webp" alt="" width="40" height="40"><span>Sesconetto's</span></a><nav class="hd-nav"><a href="#" aria-current=page>Home</a><a href="/delivery">Delivery</a><a href="/eventos">Eventos</a><a href="/promocoes">Promoções</a><a href="/lojas">Lojas</a></nav><a class="btn hd-cta" href="/delivery">Pedir pizza</a></div></header>
+<section class="hero"><img src="/img/pizza-forno.jpg" alt="Pizza saindo do forno a lenha" width="452" height="678" fetchpriority="high" style="object-position:center 55%"><div class="wrap"><h1>Celebre ao redor do forno a lenha</h1></div></section>
+<div class="barra"><div class="wrap"><span>Hoje: todas as casas abertas das 18h às 23h30</span><div class="bts"><a class="btn" href="/delivery">Pedir pizza</a><a class="btn" href="/reservas">Reservar</a></div></div></div>
+<section class="cel"><div class="wrap"><h2>Casamento, aniversário ou a turma toda</h2><div class="ofs">
+<div class="of top"><img src="/img/pizza-forno.jpg" alt="" loading="lazy"><div><h3>Casar na Sesconetto's</h3><p class="muted">Mini wedding, recepção depois do civil, noivado. Casa reservada, rodadas de pizza e tiramisù.</p><p class="pr">Até 40 convidados em Vicente Pires</p></div><a class="btn" href="/eventos#casamentos">Quero casar aqui</a></div>
+<div class="of"><img src="/img/pizza-calabresa.jpg" alt="" loading="lazy"><div><h3>Aniversários e grupos</h3><p class="muted">Drink de boas-vindas, crostini, pizzas ao centro e tiramisù. Entrada às 18h30 ou às 21h30.</p><p class="pr">R$ 120 por pessoa, de 15 a 40 pessoas</p></div><a class="btn linha" href="/eventos">Pedir orçamento</a></div>
+<div class="of"><img src="/img/hero-pizza-800.webp" alt="" loading="lazy"><div><h3>Empresas</h3><p class="muted">Confraternização da equipe, jantar com clientes e vale-pizza.</p></div><a class="btn linha" href="/empresas">Falar com a gente</a></div>
+</div></div></section>
+<section class="pzs"><div class="wrap"><h2 style="font-size:32px">Do forno de hoje</h2><div class="g"><img src="/img/cardapio/napolitana-600.webp" alt="Nápoles" loading="lazy" width="600" height="600"><img src="/img/cardapio/veneza-600.webp" alt="Veneza" loading="lazy" width="600" height="600"><img src="/img/cardapio/marinara-600.webp" alt="Marinara" loading="lazy" width="600" height="600"><img src="/img/cardapio/san-polo-di-piave-600.webp" alt="San Polo di Piave" loading="lazy" width="600" height="600"><img src="/img/cardapio/parma-600.webp" alt="Parma" loading="lazy" width="600" height="600"><img src="/img/cardapio/siena-600.webp" alt="Siena" loading="lazy" width="600" height="600"></div><p style="margin-top:16px"><a class="lnk" href="/cardapio">Ver o cardápio</a></p></div></section><footer class="ft"><div class="wrap ft-g"><div><b>Sesconetto's Pizzeria</b><p>Pizza napolitana de forno a lenha. Todos os dias, das 18h às 23h30.</p></div><div><b>Vicente Pires</b><p>Chácara 152, Conjunto 1, 12</p></div><div><b>Asa Sul</b><p>CLS 105 Bloco B</p></div><div><b>SIG</b><p>SIG Quadra 8, Lotes 2265/2275</p></div></div></footer><nav class="proto-bar" aria-label="Versões"><a href="index.html">Pesquisa</a><a href="home-a.html">A Casa</a><a href="home-b.html">B Ofício</a><a href="home-c.html">C Escolha</a><a href="home-d.html">D Lousa</a><a href="home-e.html">E Mesa</a><a href="home-f.html" aria-current=page>F Celebre</a></nav></body></html>

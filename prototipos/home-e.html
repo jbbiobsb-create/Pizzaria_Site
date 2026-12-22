@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>E · Mesa · protótipo home Sesconetto's</title><link rel="stylesheet" href="base.css"><style>
+.hd{position:sticky;top:0;z-index:20;background:var(--forno);color:#fff}
+.hd-in{display:flex;align-items:center;gap:20px;min-height:64px}
+.hd-logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:20px}
+.hd-logo img{width:36px;height:36px;border-radius:50%}
+.hd-nav{display:none;gap:22px;margin-left:auto;font-size:15px;color:var(--forno-texto-2)}
+.hd-nav a[aria-current]{color:#fff}
+.hd-nav a:hover{color:#fff}
+.hd-cta{margin-left:auto;min-height:40px;padding:0 16px;font-size:15px}
+@media(min-width:900px){.hd-nav{display:flex}.hd-cta{margin-left:8px}}
+.hd.claro{background:var(--papel);color:var(--tinta);border-bottom:1px solid var(--linha)}
+.hd.claro .hd-nav{color:var(--tinta-2)} .hd.claro .hd-nav a[aria-current]{color:var(--tinta)}
+.hd.trans{position:absolute;left:0;right:0;background:transparent}
+.ft{background:var(--forno);color:var(--forno-texto-2);padding:40px 0 96px;font-size:14px}
+.ft b{color:#fff;font-weight:600}
+.ft-g{display:grid;gap:20px}@media(min-width:768px){.ft-g{grid-template-columns:2fr 1fr 1fr 1fr}}
+
+body{background:var(--forno);color:#fff}
+.hero{display:grid;min-height:calc(100svh - 64px)}
+@media(min-width:900px){.hero{grid-template-columns:1fr 1fr}}
+.hero .txt{padding:48px 24px;display:flex;flex-direction:column;justify-content:center;gap:20px;max-width:560px;margin-inline:auto}
+.hero h1{font-size:clamp(40px,6vw,72px)}
+.hero p{color:var(--forno-texto-2);font-size:18px;max-width:36ch}
+.hero img{width:100%;height:100%;object-fit:cover;min-height:320px;max-height:100svh}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--forno-2);padding:16px;border-radius:12px}
+form label{display:grid;gap:4px;font-size:13px;color:var(--forno-texto-2)}
+form select,form input{min-height:46px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;padding:0 10px;font:inherit}
+form .btn{grid-column:1/-1}
+.mini{display:flex;gap:20px;font-size:15px;flex-wrap:wrap}
+.agenda{background:var(--papel);color:var(--tinta);padding:48px 0}
+.agenda h2{font-size:32px;margin-bottom:12px}
+.agenda li{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--linha)}
+.agenda li b{min-width:88px;font-variant-numeric:tabular-nums}
+</style></head><body><header class="hd "><div class="wrap hd-in"><a class="hd-logo" href="#"><img src="/img/logo-96.webp" alt="" width="40" height="40"><span>Sesconetto's</span></a><nav class="hd-nav"><a href="#" aria-current=page>Home</a><a href="/delivery">Delivery</a><a href="/eventos">Eventos</a><a href="/promocoes">Promoções</a><a href="/lojas">Lojas</a></nav><a class="btn hd-cta" href="/delivery">Pedir pizza</a></div></header>
+<section class="hero"><div class="txt"><h1>Sesconetto's</h1><p>Pizza napolitana de forno a lenha. Vicente Pires, Asa Sul e SIG.</p>
+<form><label>Casa<select><option>Vicente Pires</option><option>Asa Sul</option><option>SIG</option></select></label><label>Pessoas<select><option>2</option><option>4</option><option>6</option><option>8 ou mais</option></select></label><label>Data<input type="date"></label><label>Horário<select><option>19h</option><option>20h</option><option>21h</option></select></label><button class="btn" type="button">Reservar mesa</button></form>
+<div class="mini"><a class="lnk" href="/delivery">Pedir delivery</a><a class="lnk" href="/eventos#casamentos">Casamentos e eventos</a><a class="lnk" href="/promocoes">Promoções</a></div></div>
+<img src="/img/chef-800.webp" alt="João Sesconetto com uma pizza" width="800" height="1000" fetchpriority="high"></section>
+<section class="agenda"><div class="wrap"><h2>Na agenda</h2><ul><li><b>Toda terça</b><span>Napolitana grande com 20% (exemplo)</span></li><li><b>Sábados</b><span>Entrada às 18h30 ou às 21h30 para grupos</span></li><li><b>Sob consulta</b><span>Mini wedding e recepção de casamento, até 40 convidados</span></li></ul></div></section><footer class="ft"><div class="wrap ft-g"><div><b>Sesconetto's Pizzeria</b><p>Pizza napolitana de forno a lenha. Todos os dias, das 18h às 23h30.</p></div><div><b>Vicente Pires</b><p>Chácara 152, Conjunto 1, 12</p></div><div><b>Asa Sul</b><p>CLS 105 Bloco B</p></div><div><b>SIG</b><p>SIG Quadra 8, Lotes 2265/2275</p></div></div></footer><nav class="proto-bar" aria-label="Versões"><a href="index.html">Pesquisa</a><a href="home-a.html">A Casa</a><a href="home-b.html">B Ofício</a><a href="home-c.html">C Escolha</a><a href="home-d.html">D Lousa</a><a href="home-e.html" aria-current=page>E Mesa</a><a href="home-f.html">F Celebre</a></nav></body></html>
