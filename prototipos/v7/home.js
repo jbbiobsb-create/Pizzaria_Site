@@ -76,11 +76,11 @@
   window.addEventListener('pageshow', function () { if (gaveta.classList.contains('aberta')) fecharG(false); });
 
   // cardápio: tocar troca a foto
-  var fotos = document.querySelectorAll('.carta-foto img');
+  var fotos = document.querySelectorAll('.carta-foto img[data-foto]');
   document.querySelectorAll('.lista button').forEach(function (b) {
     function ativar() {
       document.querySelectorAll('.lista button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-      fotos.forEach(function (f) { f.classList.toggle('ativa', f.getAttribute('data-foto') === b.getAttribute('data-p')); });
+      if (fotos.length) fotos.forEach(function (f) { f.classList.toggle('ativa', f.getAttribute('data-foto') === b.getAttribute('data-p')); });
     }
     b.addEventListener('click', ativar);
     b.addEventListener('mouseenter', function () { if (window.matchMedia('(hover: hover)').matches) ativar(); });

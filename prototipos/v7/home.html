@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/img/logo-96.webp">
-<link rel="preload" as="image" href="/prototipos/v7/img/s1.webp">
+<link rel="preload" as="image" href="/prototipos/v7/img/h1.webp">
 <link rel="preload" as="font" type="font/woff2" href="/prototipos/v7/fonts/montserrat.woff2" crossorigin>
 <style>
 @font-face{font-family:"Montserrat";src:url(/prototipos/v7/fonts/montserrat.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -72,8 +72,9 @@ body.travado{overflow:hidden}
 .slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.02)}
 .slide.ativo img{animation:zoom 9s ease-out forwards}
 @keyframes zoom{from{transform:scale(1.02)}to{transform:scale(1.1)}}
-.slide:nth-child(1) img{object-position:50% 55%}
-.slide:nth-child(2) img{object-position:50% 40%}
+.slide:nth-child(1) img{object-position:50% 60%}
+.slide:nth-child(2) img{object-position:50% 50%}
+.slide:nth-child(3) img{object-position:50% 40%}
 .abertura::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 50%,rgba(0,0,0,.78) 100%);pointer-events:none}
 .abertura-txt{position:absolute;z-index:2;left:var(--pad);right:var(--pad);bottom:clamp(28px,6vh,64px);display:flex;align-items:flex-end;justify-content:space-between;gap:28px;flex-wrap:wrap}
 .abertura h1{margin:0 0 22px;font-size:clamp(13px,1.1vw,15px);font-weight:700;letter-spacing:.34em;text-transform:uppercase;line-height:2}
@@ -92,7 +93,12 @@ body.travado{overflow:hidden}
 /* seções */
 .secao{padding:clamp(88px,13vw,170px) var(--pad)}
 .titulo{font-size:13px;font-weight:700;letter-spacing:.34em;text-transform:uppercase;margin:0 0 36px}
-.casa-txt{max-width:720px;margin:0 auto;text-align:center}
+.casa-grade{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:48px;align-items:center}
+@media (min-width:900px){.casa-grade{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(56px,7vw,110px)}}
+.casa-foto{margin:0}
+.casa-foto img{width:100%;aspect-ratio:5/4;object-fit:cover;object-position:50% 30%}
+.casa-foto figcaption{margin-top:14px;color:#8a8680;font-size:12px;letter-spacing:.14em}
+.casa-txt{max-width:520px}
 .casa-txt p{margin:0;font-size:clamp(19px,2.1vw,26px);line-height:1.65;font-weight:400;letter-spacing:.01em}
 .casa-txt .fio{width:1px;height:64px;background:var(--linha);margin:44px auto 0}
 .assinatura{margin-top:28px !important;font-size:13px !important;font-weight:700 !important;letter-spacing:.34em !important;text-transform:uppercase;color:var(--cinza)}
@@ -106,13 +112,12 @@ body.travado{overflow:hidden}
 .carta-foto img.ativa{opacity:1}
 .lista{list-style:none;margin:0;padding:0;border-top:1px solid var(--linha)}
 .lista li{border-bottom:1px solid var(--linha)}
-.lista button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;width:100%;padding:24px 0;cursor:pointer}
-.lista button:focus-visible{outline:2px solid #fff;outline-offset:6px}
+.lista .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;width:100%;padding:24px 0;cursor:pointer}
 .lista .nome{font-size:15px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;transition:color .3s ease}
 .lista .preco{font-size:15px;font-weight:600;letter-spacing:.06em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lista .ing{grid-column:1/-1;color:var(--cinza);font-size:14px;line-height:1.6;letter-spacing:.02em}
 .lista .tam{grid-column:1/-1;color:#8a8680;font-size:12px;letter-spacing:.12em}
-.lista button[aria-pressed="true"] .nome,.lista button:hover .nome{color:var(--tomate)}
+.lista .item:hover .nome{color:var(--tomate)}
 .carta-pe{display:flex;gap:28px;flex-wrap:wrap;margin-top:40px}
 .link{font-size:13px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid currentColor;padding:8px 0 6px}
 .link:hover{color:var(--tomate)}
@@ -144,7 +149,7 @@ body.travado{overflow:hidden}
 .eventos{display:grid;grid-template-columns:minmax(0,1fr);background:#0b0b0b}
 @media (min-width:900px){.eventos{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:86vh}}
 .eventos-foto{position:relative;min-height:440px;overflow:hidden}
-.eventos-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.eventos-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 .eventos-txt{padding:clamp(64px,9vw,130px) var(--pad);display:flex;flex-direction:column;justify-content:center}
 .eventos-txt h2{margin:0 0 30px;font-size:clamp(26px,3.2vw,42px);font-weight:700;letter-spacing:.16em;text-transform:uppercase;line-height:1.3}
 .eventos-txt > p{margin:0 0 30px;color:var(--cinza);max-width:34em}
@@ -198,7 +203,9 @@ body.travado{overflow:hidden}
   body{padding-bottom:0}
   .rodape{padding-bottom:120px}
   .mapa{aspect-ratio:4/5}
-  .slide:nth-child(1) img{object-position:38% 72%}
+  .slide:nth-child(1) img{object-position:58% 70%}
+  .slide:nth-child(2) img{object-position:52% 50%}
+  .slide:nth-child(3) img{object-position:35% 40%}
 }
 </style>
 </head>
@@ -235,12 +242,14 @@ body.travado{overflow:hidden}
 <main id="conteudo">
   <section class="abertura" aria-label="Abertura">
     <div class="slides">
-      <figure class="slide ativo" style="margin:0"><img src="/prototipos/v7/img/s1.webp" alt="Pizza napoletana sobre toalha xadrez" width="1800" height="1105" fetchpriority="high"></figure>
-      <figure class="slide" style="margin:0"><img src="/prototipos/v7/img/s3.webp" alt="Fatia de pizza sendo puxada, com queijo esticando" width="452" height="678" loading="lazy"></figure>
+      <figure class="slide ativo" style="margin:0"><img src="/prototipos/v7/img/h1.webp" alt="Pizza napoletana na frente do forno a lenha aceso" width="2400" height="1602" fetchpriority="high"></figure>
+      <figure class="slide" style="margin:0"><img src="/prototipos/v7/img/h2.webp" alt="Pizza margherita com borda tostada e manjericão" width="2400" height="1602" loading="lazy"></figure>
+      <figure class="slide" style="margin:0"><img src="/prototipos/v7/img/h3.webp" alt="Fatias de pizza sendo puxadas, com queijo esticando" width="2400" height="1600" loading="lazy"></figure>
     </div>
     <div class="pontos" role="group" aria-label="Fotos">
       <button type="button" aria-label="Foto 1" aria-current="true"></button>
       <button type="button" aria-label="Foto 2"></button>
+      <button type="button" aria-label="Foto 3"></button>
     </div>
     <div class="abertura-txt">
       <div>
@@ -254,34 +263,31 @@ body.travado{overflow:hidden}
     </div>
   </section>
 
-  <section class="secao" aria-labelledby="t-casa">
-    <div class="casa-txt" data-rv>
-      <h2 class="titulo" id="t-casa">A casa</h2>
-      <p>Massa aberta à mão, molho de tomates San Marzano e forno a lenha. A primeira casa abriu em Vicente Pires, em 2022. Hoje são três, todas da família Sesconetto.</p>
-      <p class="assinatura">Família servindo amigos</p>
-      <div class="fio" aria-hidden="true"></div>
+  <section class="secao casa-sec" aria-labelledby="t-casa">
+    <div class="casa-grade">
+      <figure class="casa-foto" data-rv><img src="/img/chef.jpg" alt="O chef João Sesconetto segurando uma pizza" width="1058" height="887" loading="lazy"><figcaption>João Sesconetto, chef e fundador</figcaption></figure>
+      <div class="casa-txt" data-rv>
+        <h2 class="titulo" id="t-casa">A casa</h2>
+        <p>Massa aberta à mão, molho de tomates San Marzano e forno a lenha. A primeira casa abriu em Vicente Pires, em 2022. Hoje são três, todas da família Sesconetto.</p>
+        <p class="assinatura">Família servindo amigos</p>
+      </div>
     </div>
   </section>
 
   <section class="secao" id="cardapio" aria-labelledby="t-cardapio" style="padding-top:0">
     <div class="carta">
       <div class="carta-foto" data-rv>
-        <img class="ativa" data-foto="napolitana" src="/img/cardapio/napolitana-600.webp" alt="Pizza Nápoles" width="600" height="600" loading="lazy">
-        <img data-foto="florenca" src="/img/cardapio/florenca-600.webp" alt="Pizza Florença" width="600" height="600" loading="lazy">
-        <img data-foto="ferrara" src="/img/cardapio/ferrara-600.webp" alt="Pizza Ferrara" width="600" height="600" loading="lazy">
-        <img data-foto="parma" src="/img/cardapio/parma-600.webp" alt="Pizza Parma" width="600" height="600" loading="lazy">
-        <img data-foto="marinara" src="/img/cardapio/marinara-600.webp" alt="Pizza Marinara" width="600" height="600" loading="lazy">
-        <img data-foto="siena" src="/img/cardapio/siena-600.webp" alt="Pizza Siena" width="600" height="600" loading="lazy">
+        <img class="ativa" src="/prototipos/v7/img/carta.webp" alt="Pizza napoletana servida em prato branco" width="1400" height="1080" loading="lazy">
       </div>
       <div data-rv>
         <h2 class="titulo" id="t-cardapio">Cardápio</h2>
         <ul class="lista">
-          <li><button type="button" data-p="napolitana" aria-pressed="true"><span class="nome">Nápoles</span><span class="preco">R$ 97,99</span><span class="ing">Molho de tomate caseiro, mozzarella, manjericão basílico e parmesão.</span><span class="tam">Bambina R$ 77,99</span></button></li>
-          <li><button type="button" data-p="florenca" aria-pressed="false"><span class="nome">Florença</span><span class="preco">R$ 101,99</span><span class="ing">Molho de tomate caseiro, tomate cereja, mozzarella de búfala e pesto de manjericão.</span><span class="tam">Bambina R$ 81,99</span></button></li>
-          <li><button type="button" data-p="ferrara" aria-pressed="false"><span class="nome">Ferrara</span><span class="preco">R$ 111,99</span><span class="ing">Parmesão, uma burrata de 200 g, tomate cereja, pesto de manjericão e manjericão.</span><span class="tam">Bambina R$ 91,99</span></button></li>
-          <li><button type="button" data-p="parma" aria-pressed="false"><span class="nome">Parma</span><span class="preco">R$ 111,99</span><span class="ing">Pomodoro pelatti, palmito, tomate seco, búfala, rúcula, presunto de Parma e grana padano.</span><span class="tam">Bambina R$ 91,99</span></button></li>
-          <li><button type="button" data-p="marinara" aria-pressed="false"><span class="nome">Marinara</span><span class="preco">R$ 87,99</span><span class="ing">Pomodoro pelatti italiano, lâminas de alho e orégano.</span><span class="tam">Bambina R$ 77,99</span></button></li>
-          <li><button type="button" data-p="siena" aria-pressed="false"><span class="nome">Siena</span><span class="preco">R$ 111,99</span><span class="ing">Pistache com frutas vermelhas: cream cheese, amora e framboesa, creme de pistache e pistaches.</span><span class="tam">Bambina R$ 91,99</span></button></li>
+          <li><div class="item"><span class="nome">Nápoles</span><span class="preco">R$ 97,99</span><span class="ing">Molho de tomate caseiro, mozzarella, manjericão basílico e parmesão.</span><span class="tam">Bambina R$ 77,99</span></div></li>
+          <li><div class="item"><span class="nome">Florença</span><span class="preco">R$ 101,99</span><span class="ing">Molho de tomate caseiro, tomate cereja, mozzarella de búfala e pesto de manjericão.</span><span class="tam">Bambina R$ 81,99</span></div></li>
+          <li><div class="item"><span class="nome">Ferrara</span><span class="preco">R$ 111,99</span><span class="ing">Parmesão, uma burrata de 200 g, tomate cereja, pesto de manjericão e manjericão.</span><span class="tam">Bambina R$ 91,99</span></div></li>
+          <li><div class="item"><span class="nome">Parma</span><span class="preco">R$ 111,99</span><span class="ing">Pomodoro pelatti, palmito, tomate seco, búfala, rúcula, presunto de Parma e grana padano.</span><span class="tam">Bambina R$ 91,99</span></div></li>
+          <li><div class="item"><span class="nome">Marinara</span><span class="preco">R$ 87,99</span><span class="ing">Pomodoro pelatti italiano, lâminas de alho e orégano.</span><span class="tam">Bambina R$ 77,99</span></div></li>
+          <li><div class="item"><span class="nome">Siena</span><span class="preco">R$ 111,99</span><span class="ing">Pistache com frutas vermelhas: cream cheese, amora e framboesa, creme de pistache e pistaches.</span><span class="tam">Bambina R$ 91,99</span></div></li>
         </ul>
         <div class="carta-pe">
           <a class="link" href="/cardapio">Cardápio completo</a>
@@ -292,7 +298,7 @@ body.travado{overflow:hidden}
   </section>
 
   <div class="faixa" aria-hidden="false">
-    <img src="/prototipos/v7/img/s4.webp" alt="Pizza servida na mesa" width="619" height="495" loading="lazy" data-parallax>
+    <img src="/prototipos/v7/img/faixa.webp" alt="Pizza margherita sobre tábua, com manjericão" width="2400" height="1800" loading="lazy" data-parallax>
     <p>Aberta à mão.<br>Assada no forno a lenha.<br>Feita na hora.</p>
   </div>
 
@@ -310,7 +316,6 @@ body.travado{overflow:hidden}
             <button type="button" data-mapa="0" aria-pressed="true">Ver no mapa</button>
             <a href="https://g.co/kgs/EPrA1ew">Como chegar</a>
           </div>
-          <div class="foto-vaga">[FOTO] Fachada da unidade SIG</div>
         </article>
         <article class="casa" data-rv>
           <h3>105 Sul</h3>
@@ -322,7 +327,6 @@ body.travado{overflow:hidden}
             <button type="button" data-mapa="1" aria-pressed="false">Ver no mapa</button>
             <a href="https://maps.app.goo.gl/PcRrPHm9K6wYgx8Z6">Como chegar</a>
           </div>
-          <div class="foto-vaga">[FOTO] Fachada da unidade 105 Sul</div>
         </article>
         <article class="casa" data-rv>
           <h3>Vicente Pires</h3>
@@ -334,7 +338,6 @@ body.travado{overflow:hidden}
             <button type="button" data-mapa="2" aria-pressed="false">Ver no mapa</button>
             <a href="https://g.co/kgs/gmQiNoH">Como chegar</a>
           </div>
-          <div class="foto-vaga">[FOTO] Fachada da unidade Vicente Pires</div>
         </article>
       </div>
       <div class="mapa" data-rv>
@@ -346,7 +349,7 @@ body.travado{overflow:hidden}
   </section>
 
   <section class="eventos" id="eventos" aria-labelledby="t-eventos">
-    <div class="eventos-foto"><img src="/img/chef-800.webp" alt="O chef João Sesconetto com uma pizza" width="800" height="671" loading="lazy"></div>
+    <div class="eventos-foto"><img src="/prototipos/v7/img/eventos.webp" alt="Mesa posta para um jantar em grupo, à luz de velas" width="1800" height="1200" loading="lazy"></div>
     <div class="eventos-txt" data-rv>
       <h2 id="t-eventos">Grupos<br>e eventos</h2>
       <p>Aniversário, confraternização, mini wedding ou recepção depois do civil. A gente prepara a mesa para a sua turma.</p>
@@ -403,7 +406,7 @@ body.travado{overflow:hidden}
       </ul>
     </div>
   </div>
-  <div class="fim"><span>Sesconetto's Pizzeria, desde 2022</span><span>Família servindo amigos</span></div>
+  <div class="fim"><span>Sesconetto's Pizzeria, desde 2022</span><span>Protótipo: fotos de pizza e da mesa são ilustrativas (Unsplash), a trocar pelas fotos da casa</span><span>Família servindo amigos</span></div>
 </footer>
 
 <div class="barra" id="barra">
