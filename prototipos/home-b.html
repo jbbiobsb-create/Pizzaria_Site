@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>B · Ofício · protótipo home Sesconetto's</title><link rel="stylesheet" href="/prototipos/base.css"><style>
+.hd{position:sticky;top:0;z-index:20;background:var(--forno);color:#fff}
+.hd-in{display:flex;align-items:center;gap:20px;min-height:64px}
+.hd-logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:20px}
+.hd-logo img{width:36px;height:36px;border-radius:50%}
+.hd-nav{display:none;gap:22px;margin-left:auto;font-size:15px;color:var(--forno-texto-2)}
+.hd-nav a[aria-current]{color:#fff}
+.hd-nav a:hover{color:#fff}
+.hd-cta{margin-left:auto;min-height:40px;padding:0 16px;font-size:15px}
+@media(min-width:900px){.hd-nav{display:flex}.hd-cta{margin-left:8px}}
+.hd.claro{background:var(--papel);color:var(--tinta);border-bottom:1px solid var(--linha)}
+.hd.claro .hd-nav{color:var(--tinta-2)} .hd.claro .hd-nav a[aria-current]{color:var(--tinta)}
+.hd.trans{position:absolute;left:0;right:0;background:transparent}
+.ft{background:var(--forno);color:var(--forno-texto-2);padding:40px 0 96px;font-size:14px}
+.ft b{color:#fff;font-weight:600}
+.ft-g{display:grid;gap:20px}@media(min-width:768px){.ft-g{grid-template-columns:2fr 1fr 1fr 1fr}}
+
+.hero{padding:56px 0 40px}
+.hero h1{font-size:clamp(40px,7vw,84px);max-width:14ch}
+.hero p{font-size:18px;max-width:46ch;margin:18px 0 26px;color:var(--tinta-2)}
+.hero .bts{display:flex;flex-wrap:wrap;gap:12px}
+.faixa-foto{height:min(56svh,520px)}
+.faixa-foto img{width:100%;height:100%;object-fit:cover}
+.passo{display:grid;gap:24px;padding:56px 0;border-bottom:1px solid var(--linha);align-items:center}
+@media(min-width:900px){.passo{grid-template-columns:1fr 1fr;gap:72px}.passo.inv .txt{order:2}}
+.passo h2{font-size:clamp(30px,4vw,44px);margin-bottom:12px}
+.passo img{aspect-ratio:3/2;object-fit:cover;width:100%;border-radius:4px}
+.cardapio{padding:56px 0}
+.cardapio h2{font-size:clamp(30px,4vw,44px)}
+.lista{display:grid;gap:0 56px;margin-top:24px}
+@media(min-width:900px){.lista{grid-template-columns:1fr 1fr}}
+.item{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:18px 0;border-bottom:1px dotted var(--linha-2)}
+.item h3{font-size:22px}
+.item .pr{font-variant-numeric:tabular-nums;font-weight:600}
+.item p{grid-column:1/-1;font-size:15px;color:var(--tinta-2)}
+.lojas{background:var(--forno);color:#fff;padding:48px 0}
+.lojas ul{display:grid;gap:20px;margin-top:20px}
+@media(min-width:900px){.lojas ul{grid-template-columns:repeat(3,1fr)}}
+.lojas li{border-top:1px solid var(--forno-texto-2);padding-top:14px}
+.lojas li b{font-family:var(--serif);font-size:24px;font-weight:400;display:block}
+.lojas li span{color:var(--forno-texto-2);font-size:15px}
+</style></head><body><header class="hd claro"><div class="wrap hd-in"><a class="hd-logo" href="#"><img src="/img/logo-96.webp" alt="" width="40" height="40"><span>Sesconetto's</span></a><nav class="hd-nav"><a href="#" aria-current=page>Home</a><a href="/delivery">Delivery</a><a href="/eventos">Eventos</a><a href="/promocoes">Promoções</a><a href="/lojas">Lojas</a></nav><a class="btn hd-cta" href="/delivery">Pedir pizza</a></div></header>
+<section class="hero"><div class="wrap"><h1>Pizza napolitana de forno a lenha, em Brasília.</h1><p>Massa de longa fermentação, aberta à mão. Três casas e delivery próprio.</p><div class="bts"><a class="btn" href="/delivery">Pedir pizza</a><a class="btn linha" href="/reservas">Reservar mesa</a></div></div></section>
+<div class="faixa-foto"><img src="/img/hero-pizza-1600.webp" alt="Pizza napolitana na mesa" width="1600" height="1067" fetchpriority="high"></div>
+<div class="wrap">
+<section class="passo"><div class="txt"><h2>A massa descansa até 48 horas</h2><p class="muted">Fermentação longa deixa a borda leve, aerada e fácil de digerir. Por isso ela cresce assim no forno.</p></div><img src="/img/cardapio/napolitana-600.webp" alt="" loading="lazy" width="600" height="400"></section>
+<section class="passo inv"><div class="txt"><h2>Aberta à mão, assada na lenha</h2><p class="muted">Cada disco é aberto na bancada e vai direto para o forno a lenha. As manchas escuras da borda são o forno trabalhando.</p></div><img src="/img/pizza-forno.jpg" alt="" loading="lazy" width="452" height="300" style="object-position:center 60%"></section>
+</div>
+<section class="cardapio"><div class="wrap"><h2>As da casa</h2><p class="muted">Grande / Bambina</p><div class="lista"><div class="item"><h3>Nápoles <span class=muted style=font-size:15px;font-family:var(--sans)>Napolitana</span></h3><span class="pr">R$ 97,99 / 77,99</span><p>Molho de tomate caseiro, mozzarella, manjericão e parmesão.</p></div><div class="item"><h3>Veneza <span class=muted style=font-size:15px;font-family:var(--sans)>Marguerita</span></h3><span class="pr">R$ 97,99 / 77,99</span><p>Tomate em fatias, mozzarella, parmesão e manjericão.</p></div><div class="item"><h3>Marinara</h3><span class="pr">R$ 87,99 / 77,99</span><p>Pomodoro pelatti italiano, lâminas de alho e orégano.</p></div><div class="item"><h3>San Polo di Piave <span class=muted style=font-size:15px;font-family:var(--sans)>Salame e búfala</span></h3><span class="pr">R$ 101,99 / 81,99</span><p>Mozzarella de búfala, salame italiano em tiras, parmesão.</p></div><div class="item"><h3>Parma <span class=muted style=font-size:15px;font-family:var(--sans)>Presunto de Parma</span></h3><span class="pr">R$ 111,99 / 91,99</span><p>Pelatti, búfala, rúcula, tomate seco, Parma e grana padano.</p></div><div class="item"><h3>Siena <span class=muted style=font-size:15px;font-family:var(--sans)>Pistache e frutas vermelhas</span></h3><span class="pr">R$ 111,99 / 91,99</span><p>Cream cheese, amora, framboesa e uma camada generosa de pistache.</p></div></div><p style="margin-top:24px"><a class="lnk" href="/cardapio">Ver o cardápio inteiro</a></p></div></section>
+<section class="lojas"><div class="wrap"><h2 style="font-size:36px">Onde estamos</h2><ul><li><b>Vicente Pires</b><span>Chácara 152, Conjunto 1, 12, Loja 1</span><br><a class="lnk" href="/reservas">Reservar</a></li><li><b>Asa Sul</b><span>CLS 105 Bloco B</span><br><a class="lnk" href="/reservas">Reservar</a></li><li><b>SIG</b><span>SIG Quadra 8, Lotes 2265/2275</span><br><a class="lnk" href="/reservas">Reservar</a></li></ul></div></section><footer class="ft"><div class="wrap ft-g"><div><b>Sesconetto's Pizzeria</b><p>Pizza napolitana de forno a lenha. Todos os dias, das 18h às 23h30.</p></div><div><b>Vicente Pires</b><p>Chácara 152, Conjunto 1, 12</p></div><div><b>Asa Sul</b><p>CLS 105 Bloco B</p></div><div><b>SIG</b><p>SIG Quadra 8, Lotes 2265/2275</p></div></div></footer><nav class="proto-bar" aria-label="Versões"><a href="/prototipos">Pesquisa</a><a href="/prototipos/home-a">A Casa</a><a href="/prototipos/home-b" aria-current=page>B Ofício</a><a href="/prototipos/home-c">C Escolha</a><a href="/prototipos/home-d">D Lousa</a><a href="/prototipos/home-e">E Mesa</a><a href="/prototipos/home-f">F Celebre</a></nav></body></html>

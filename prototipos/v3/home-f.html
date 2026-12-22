@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>F · Comanda · home Sesconetto's</title><link rel="stylesheet" href="/prototipos/v2/base.css"><style>
+body{background:#2B2A27;color:#fff}
+.bancada{min-height:100svh;display:grid;align-items:center;padding:90px 0 60px;background:radial-gradient(ellipse at 30% 20%,#3b3934,#22211f 70%)}
+.bancada .wrap{display:grid;gap:40px;align-items:center}
+@media(min-width:960px){.bancada .wrap{grid-template-columns:1fr 440px;gap:72px}}
+.marca{position:absolute;top:26px;left:0;right:0}.marca .wrap{display:flex;gap:22px;align-items:center;font-size:15px;color:#cfc8bd}
+.marca b{font-family:var(--cond);font-size:24px;letter-spacing:.12em;color:#fff;margin-right:auto}@media(max-width:700px){.marca .wrap a{display:none}.bloco{transform:none}}
+.txt .script{font-size:50px;color:var(--brasa);line-height:.8;display:block}
+.txt h1{font-family:var(--cond);font-weight:700;font-size:clamp(52px,6.4vw,96px);line-height:.86}
+.txt p{color:#cfc8bd;font-size:19px;max-width:36ch;margin-top:18px}
+.txt .alt{display:flex;gap:18px;flex-wrap:wrap;margin-top:26px;font-size:15px;color:#cfc8bd}
+.bloco{position:relative;background:#FFFDF7;color:#222;border-radius:4px;padding:26px 26px 30px;box-shadow:0 40px 60px -30px rgba(0,0,0,.8);transform:rotate(1.5deg);background-image:linear-gradient(transparent 31px,#dfe7f0 32px);background-size:100% 32px;background-position:0 70px}
+.bloco::before{content:"";position:absolute;left:0;right:0;top:-12px;height:14px;background:radial-gradient(circle at 8px 14px,transparent 6px,#FFFDF7 6.5px) 0 0/16px 14px}
+.bloco h2{font-family:var(--cond);font-weight:700;font-size:30px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #222;padding-bottom:6px;margin-bottom:14px}
+.bloco h2 small{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--tomate)}
+.passo{margin-bottom:16px}
+.passo b{display:block;font-size:13px;color:#777;font-weight:600;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative}
+.opts input{position:absolute;opacity:0}
+.opts span{display:inline-flex;min-height:40px;align-items:center;padding:0 14px;border:1.5px solid #222;border-radius:999px;font-weight:600;font-size:15px;cursor:pointer;background:#FFFDF7}
+.opts input:checked+span{background:#222;color:#fff}
+.opts input:focus-visible+span{outline:3px solid var(--tomate);outline-offset:2px}
+.mao{font-family:var(--script);font-size:28px;color:#1d3f8a;line-height:1.15;min-height:64px}
+.total{display:flex;justify-content:space-between;align-items:center;border-top:2px dashed #222;padding-top:14px;margin-top:6px}
+.total b{font-family:var(--cond);font-size:32px}
+.total .btn{min-height:46px}
+.carimbo{position:absolute;right:-6px;top:-22px;transform:rotate(12deg);border:3px solid var(--tomate);color:var(--tomate);font-family:var(--cond);font-weight:700;font-size:16px;padding:6px 10px;letter-spacing:.08em;background:#FFFDF7;filter:url(#tinta)}
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tinta"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg><div class="marca"><div class="wrap"><b>SESCONETTO'S</b><a href="/eventos">Eventos</a><a href="/promocoes">Promoções</a><a href="/lojas">Lojas</a></div></div>
+<section class="bancada"><div class="wrap"><div class="txt"><span class="script">o que vai ser hoje?</span><h1>ANOTA AÍ O SEU PEDIDO</h1><p>Escolha o tamanho e o sabor aqui mesmo. A gente fecha o pedido em seguida e a pizza sai da casa mais perto.</p><div class="alt"><a class="lnk" href="/reservas">Prefiro reservar mesa</a><a class="lnk" href="/eventos#casamentos">Casamentos e eventos</a></div></div>
+<form class="bloco" aria-label="Montar pedido"><span class="carimbo">FORNO ACESO</span><h2>COMANDA <small>Delivery próprio</small></h2>
+<div class="passo"><b>Tamanho</b><div class="opts"><label><input type="radio" name="t" checked><span>Grande</span></label><label><input type="radio" name="t"><span>Bambina</span></label></div></div>
+<div class="passo"><b>Sabor</b><div class="opts"><label><input type="radio" name="s" checked><span>Nápoles</span></label><label><input type="radio" name="s"><span>Marinara</span></label><label><input type="radio" name="s"><span>Veneza</span></label><label><input type="radio" name="s"><span>Parma</span></label><label><input type="radio" name="s"><span>Meio a meio</span></label></div></div>
+<p class="mao">1 Nápoles grande, bem assada</p>
+<div class="total"><b>R$ 97,99</b><a class="btn" href="/delivery">Continuar pedido</a></div></form></div></section><nav class="proto-bar" aria-label="Versões"><a href="/prototipos/v3/home-a">A Caixa</a><a href="/prototipos/v3/home-b">B Mesa</a><a href="/prototipos/v3/home-c">C Fatias</a><a href="/prototipos/v3/home-d">D Forno</a><a href="/prototipos/v3/home-e">E Cartaz</a><a href="/prototipos/v3/home-f" aria-current=page>F Comanda</a></nav></body></html>

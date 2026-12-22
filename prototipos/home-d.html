@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>D · Lousa · protótipo home Sesconetto's</title><link rel="stylesheet" href="/prototipos/base.css"><style>
+.hd{position:sticky;top:0;z-index:20;background:var(--forno);color:#fff}
+.hd-in{display:flex;align-items:center;gap:20px;min-height:64px}
+.hd-logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:20px}
+.hd-logo img{width:36px;height:36px;border-radius:50%}
+.hd-nav{display:none;gap:22px;margin-left:auto;font-size:15px;color:var(--forno-texto-2)}
+.hd-nav a[aria-current]{color:#fff}
+.hd-nav a:hover{color:#fff}
+.hd-cta{margin-left:auto;min-height:40px;padding:0 16px;font-size:15px}
+@media(min-width:900px){.hd-nav{display:flex}.hd-cta{margin-left:8px}}
+.hd.claro{background:var(--papel);color:var(--tinta);border-bottom:1px solid var(--linha)}
+.hd.claro .hd-nav{color:var(--tinta-2)} .hd.claro .hd-nav a[aria-current]{color:var(--tinta)}
+.hd.trans{position:absolute;left:0;right:0;background:transparent}
+.ft{background:var(--forno);color:var(--forno-texto-2);padding:40px 0 96px;font-size:14px}
+.ft b{color:#fff;font-weight:600}
+.ft-g{display:grid;gap:20px}@media(min-width:768px){.ft-g{grid-template-columns:2fr 1fr 1fr 1fr}}
+
+.promo{display:grid;background:var(--tomate);color:#fff}
+@media(min-width:900px){.promo{grid-template-columns:1fr 1fr;min-height:380px}}
+.promo img{width:100%;height:100%;object-fit:cover;max-height:420px}
+.promo .txt{padding:32px 24px;display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:560px}
+.promo h1{font-size:clamp(34px,5vw,56px)}
+.promo .btn{background:#fff;color:var(--tomate);align-self:flex-start}
+.promo small{opacity:.8}
+.lousa{background:var(--forno);color:#fff;padding:64px 0}
+.lousa h2{font-size:clamp(34px,5vw,56px);text-align:center}
+.lousa .sub{text-align:center;color:var(--forno-texto-2);margin:8px 0 36px}
+.lousa ol{display:grid;gap:0 64px;max-width:980px;margin:0 auto}
+@media(min-width:900px){.lousa ol{grid-template-columns:1fr 1fr}}
+.lousa li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:16px 0;border-bottom:1px dashed rgba(255,255,255,.2)}
+.lousa h3{font-size:24px}
+.lousa .pr{color:var(--brasa);font-variant-numeric:tabular-nums;font-weight:600}
+.lousa li p{grid-column:1/-1;color:var(--forno-texto-2);font-size:15px}
+.lousa .cta{text-align:center;margin-top:32px}
+.perto{padding:56px 0}
+.perto h2{font-size:clamp(28px,4vw,40px)}
+.perto ul{margin-top:18px;columns:1}
+@media(min-width:900px){.perto .wrap{display:grid;grid-template-columns:1fr 2fr;gap:48px}}
+.perto li{padding:14px 0;border-bottom:1px solid var(--linha);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.perto li b{font-weight:600}
+.manif{background:var(--papel-2);padding:56px 0;text-align:center}
+.manif p{font-family:var(--serif);font-size:clamp(24px,3.4vw,38px);max-width:28ch;margin:0 auto;line-height:1.2}
+</style></head><body><header class="hd "><div class="wrap hd-in"><a class="hd-logo" href="#"><img src="/img/logo-96.webp" alt="" width="40" height="40"><span>Sesconetto's</span></a><nav class="hd-nav"><a href="#" aria-current=page>Home</a><a href="/delivery">Delivery</a><a href="/eventos">Eventos</a><a href="/promocoes">Promoções</a><a href="/lojas">Lojas</a></nav><a class="btn hd-cta" href="/delivery">Pedir pizza</a></div></header>
+<section class="promo"><img src="/img/cardapio/napolitana-600.webp" alt="Pizza Napolitana" width="600" height="600" fetchpriority="high"><div class="txt"><small>Banner do painel, troca sozinho</small><h1>Terça da Napolitana</h1><p>Grande com 20% no delivery. (Promoção de exemplo.)</p><a class="btn" href="/delivery">Pedir pizza</a></div></section>
+<section class="lousa"><div class="wrap"><h2>As queridinhas da casa</h2><p class="sub">Grande / Bambina</p><ol><li><h3>Nápoles</h3><span class="pr">97,99 / 77,99</span><p>Molho de tomate caseiro, mozzarella, manjericão e parmesão.</p></li><li><h3>Veneza</h3><span class="pr">97,99 / 77,99</span><p>Tomate em fatias, mozzarella, parmesão e manjericão.</p></li><li><h3>Marinara</h3><span class="pr">87,99 / 77,99</span><p>Pomodoro pelatti italiano, lâminas de alho e orégano.</p></li><li><h3>San Polo di Piave</h3><span class="pr">101,99 / 81,99</span><p>Mozzarella de búfala, salame italiano em tiras, parmesão.</p></li><li><h3>Parma</h3><span class="pr">111,99 / 91,99</span><p>Pelatti, búfala, rúcula, tomate seco, Parma e grana padano.</p></li><li><h3>Siena</h3><span class="pr">111,99 / 91,99</span><p>Cream cheese, amora, framboesa e uma camada generosa de pistache.</p></li></ol><p class="cta"><a class="btn" href="/cardapio">Ver o cardápio</a></p></div></section>
+<section class="perto"><div class="wrap"><div><h2>Uma Sesconetto's perto de você</h2><p class="muted" style="margin-top:8px">Todos os dias, das 18h às 23h30.</p></div><ul><li><span><b>Vicente Pires</b><br><span class="muted">Chácara 152, Conjunto 1, 12, Loja 1</span></span><span><a class="lnk" href="/reservas">Reservar</a> &nbsp; <a class="lnk" href="#">Mapa</a></span></li><li><span><b>Asa Sul</b><br><span class="muted">CLS 105 Bloco B</span></span><span><a class="lnk" href="/reservas">Reservar</a> &nbsp; <a class="lnk" href="#">Mapa</a></span></li><li><span><b>SIG</b><br><span class="muted">SIG Quadra 8, Lotes 2265/2275</span></span><span><a class="lnk" href="/reservas">Reservar</a> &nbsp; <a class="lnk" href="#">Mapa</a></span></li><li><span><b>Delivery</b><br><span class="muted">Entrega própria a partir da loja mais perto</span></span><a class="lnk" href="/delivery">Ver se entrega no seu CEP</a></li></ul></div></section>
+<section class="manif"><div class="wrap"><p>Massa aberta à mão, fermentação longa e forno a lenha. Do jeito que a família aprendeu.</p></div></section><footer class="ft"><div class="wrap ft-g"><div><b>Sesconetto's Pizzeria</b><p>Pizza napolitana de forno a lenha. Todos os dias, das 18h às 23h30.</p></div><div><b>Vicente Pires</b><p>Chácara 152, Conjunto 1, 12</p></div><div><b>Asa Sul</b><p>CLS 105 Bloco B</p></div><div><b>SIG</b><p>SIG Quadra 8, Lotes 2265/2275</p></div></div></footer><nav class="proto-bar" aria-label="Versões"><a href="/prototipos">Pesquisa</a><a href="/prototipos/home-a">A Casa</a><a href="/prototipos/home-b">B Ofício</a><a href="/prototipos/home-c">C Escolha</a><a href="/prototipos/home-d" aria-current=page>D Lousa</a><a href="/prototipos/home-e">E Mesa</a><a href="/prototipos/home-f">F Celebre</a></nav></body></html>

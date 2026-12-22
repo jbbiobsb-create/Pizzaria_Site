@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Vivência Sesconetto's · Curso de pizza napolitana em Brasília</title>
+  <meta name="description" content="Curso prático de pizza napoletana contemporânea com o chef da Sesconetto's: dois dias, da massa ao forno a lenha, na casa do SIG.">
+  <meta name="theme-color" content="#171717">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/img/icons/favicon-48.png">
+  <link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sesconetto's">
+  <link rel="preload" href="/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/api.js">
+  <link rel="modulepreload" href="js/supabase.js">
+  <link rel="modulepreload" href="js/util.js">
+  <link rel="modulepreload" href="js/icons.js">
+  <link rel="modulepreload" href="js/cart.js">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/pwa.js">
+  <link rel="modulepreload" href="js/institucional.js">
+  <link rel="modulepreload" href="js/conteudo.js">
+</head>
+<body class="modo-site" data-site="vivencia">
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <main id="conteudo" tabindex="-1">
+    <section class="inst-hero com-foto">
+      <img class="inst-foto" data-img-slot="topo-vivencia" src="img/chef.jpg" alt="" decoding="async" fetchpriority="high">
+      <div class="container">
+        <span class="inst-ic" data-icone="chef"></span>
+        <h1>Vivência Sesconetto's</h1>
+        <p>Dois dias de aula prática com o chef, da massa à mesa, na nossa casa do SIG.</p>
+        <p class="marca-acoes" style="margin-top:16px"><a class="btn btn-lg" href="#" data-viv-inscricao>Quero participar</a></p>
+      </div>
+    </section>
+    <section class="secao">
+      <div class="container inst-container">
+        <div class="dois-col">
+          <div>
+            <h2>Mão na massa, de verdade</h2>
+            <p>Você aprende a pizza napoletana contemporânea da casa do jeito que ela é feita todo dia: pesando, sovando, fermentando, abrindo o disco à mão e forneando no forno a lenha.</p>
+            <ul class="pontos" data-viv-pontos></ul>
+          </div>
+          <div class="viv-dias" data-viv-dias></div>
+        </div>
+      </div>
+    </section>
+    <section class="secao secao-clara">
+      <div class="container inst-container">
+        <h2>Dúvidas frequentes</h2>
+        <div class="faqs" data-viv-faq></div>
+        <p class="marca-acoes" style="margin-top:20px"><a class="btn btn-lg" href="#" data-viv-inscricao>Quero participar</a></p>
+      </div>
+    </section>
+    <section class="secao proximo-passo">
+      <div class="container inst-container">
+        <h2>Prove antes do curso</h2>
+        <p class="muted">A pizza do chef sai do mesmo forno. Peça pelo site, com entrega ou retirada.</p>
+        <a class="btn btn-lg" href="cardapio.html">Pedir pizza</a>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="js/pages/site.js"></script>
+</body>
+</html>

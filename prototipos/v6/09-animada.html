@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="pt-BR" data-8b-contract="6">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sesconetto's Pizzeria, pizza napoletana em Brasília: SIG, 105 Sul e Vicente Pires</title>
+<meta property="og:image" content="/img/hero-pizza-1200.webp">
+<meta name="description" content="Sesconetto&#39;s Pizzaria Napolitana: massa aberta à mão, fermentada por 24 horas, molho de tomate San Marzano e forno a lenha. Delivery próprio e três casas em Brasília/DF, todos os dias das 18h às 23h30.">
+<link rel="preload" href="/prototipos/v6/fonts/09-bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/img/logo-96.webp">
+<style data-local="fonts">
+@font-face { font-family: "Bricolage Grotesque"; src: url("/prototipos/v6/fonts/09-bricolage.woff2") format("woff2-variations"), url("/prototipos/v6/fonts/09-bricolage.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; }
+@font-face { font-family: "Besley"; src: url("/prototipos/v6/fonts/09-besley-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Besley"; src: url("/prototipos/v6/fonts/09-besley-800.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Besley"; src: url("/prototipos/v6/fonts/09-besley-800-italic.woff2") format("woff2"); font-weight: 700 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "Asta Sans"; src: url("/prototipos/v6/fonts/09-asta-sans.woff2") format("woff2-variations"), url("/prototipos/v6/fonts/09-asta-sans.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+</style>
+<style data-8b-part="layers">
+@layer tokens, base, atoms, layout, sections, scenes;
+</style>
+<style data-8b-part="tokens">
+@layer tokens {
+/*! @tokens
+{
+  "--color-1": "Role: the brand ground, an acid lime, for the first screen, the header, the menu's copy cells and the rules. Pairs: carries --color-2 text. Keep: the lightest colour after --color-5 and the most luminous; strong contrast with --color-2 and --color-4.",
+  "--color-2": "Role: text, rules and the black bands. Pairs: text on --color-1 and --color-5; carries --color-1 text in bands. Keep: the darkest colour, near-neutral.",
+  "--color-3": "Role: the filled buttons and round icon buttons. Pairs: carries --color-5 labels. Keep: the most saturated of the darks, readable white labels on it; clearly darker than --color-1. Avoid: body text on --color-1.",
+  "--color-4": "Role: deep ground of dark sections, the hard offset shadows and the opening's second ground. Pairs: carries --color-1 and --color-5 text. Keep: darker than --color-3 and of the same hue family; strong contrast with --color-1.",
+  "--color-5": "Role: page and card ground, labels on --color-3. Pairs: carries --color-2 text. Keep: the lightest colour, neutral.",
+  "--color-6": "Role: the one hot accent: the sticker centres and small marks. Keep: the only warm colour, saturated. Avoid: text smaller than 24px; large backgrounds.",
+  "--font-1": "Role: the display voice: headings, names and big statements. Keep: a heavy, narrow grotesque with tight, chunky letters; Latin. Load: opsz 96; wdth 75; wght 800.",
+  "--font-2": "Role: the second voice: the one italic accent of the first heading, the wordmark, prices, pickle names and quotes. Keep: a heavy serif with ball terminals and a true italic. Load: ital 0, 1; wght 700..800.",
+  "--font-3": "Role: body copy, labels, buttons and forms. Keep: a plain geometric sans, regular to bold. Load: wght 400..700.",
+  "--shadow-1": "Role: the hard offset shadow of buttons and icon buttons, a pressed sticker edge. Keep: no blur.",
+  "--shadow-2": "Role: the larger hard shadow of cards and quote stickers. Keep: no blur, offset further than --shadow-1.",
+  "--shadow-3": "Role: the hard offset shadow of a button on the dark ground, in lime. Keep: no blur, the offset of --shadow-1."
+}
+*/
+:root {
+  --color-1: #F1EBE1;
+  --color-2: #171717;
+  --color-3: #C8321F;
+  --color-4: #1F4A2E;
+  --color-5: #FBF9F6;
+  --color-6: #E9853A;
+  --font-1: "Bricolage Grotesque", "Bricolage Grotesque Fallback", "Arial Narrow", Arial, sans-serif;
+  --font-2: "Besley", "Besley Fallback", Georgia, serif;
+  --font-3: "Asta Sans", "Asta Sans Fallback", Arial, sans-serif;
+  --radius-1: 999px;
+  --shadow-1: 3px 4px 0 var(--color-4);
+  --shadow-2: 6px 8px 0 var(--color-4);
+  --shadow-3: 3px 4px 0 var(--color-1);
+  --space-1: clamp(20px, 5vw, 64px);
+}
+}
+</style>
+<style data-8b-part="base">
+@layer base {
+/* font fallbacks */
+@font-face { font-family: "Bricolage Grotesque Fallback"; src: local("Arial Black"), local("Arial-Black"), local("Arial Bold"); font-weight: 800 1000; size-adjust: 58.7%; ascent-override: 158.5%; descent-override: 46%; line-gap-override: 0%; }
+@font-face { font-family: "Besley Fallback"; src: local("Georgia Bold"), local("Georgia-Bold"); font-weight: 550 1000; size-adjust: 111.1%; ascent-override: 112.5%; descent-override: 38.7%; line-gap-override: 0%; }
+@font-face { font-family: "Asta Sans Fallback"; src: local("Arial"), local("ArialMT"), local("Helvetica"); font-weight: 100 549; size-adjust: 101.8%; ascent-override: 93.3%; descent-override: 23.6%; line-gap-override: 0%; }
+@font-face { font-family: "Asta Sans Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"); font-weight: 550 799; size-adjust: 96.2%; ascent-override: 98.8%; descent-override: 25%; line-gap-override: 0%; }
+/* end font fallbacks */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--color-5); color: var(--color-2); overflow-x: clip; font-family: var(--font-3); font-size: 17px; font-weight: 400; line-height: 1.55; letter-spacing: 0; text-transform: none; font-style: normal; -webkit-font-smoothing: antialiased; }
+img, svg { display: block; max-width: 100%; }
+figure { margin: 0; }
+a { color: inherit; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--color-2); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+}
+</style>
+<style data-8b-part="8b-style">
+@property --i { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --n { syntax: '<number>'; inherits: true; initial-value: 0; }
+@layer base { [data-8b-items] > * { --i: calc(sibling-index() - 1); --n: sibling-count(); } }
+</style>
+<style data-8b-part="system">
+@layer atoms {
+/*! @atom {"selector":".m-text","use":"Use: body copy and plain lists. Tags: p, li, span. Surfaces: every ground of the page; inherits its colour. Limits: paragraphs of up to about sixty words. Frequency: any. Pairing: under .m-text-2 and .m-text-4 headings."} */
+.m-text { font-family: var(--font-3); font-size: 17px; font-weight: 400; line-height: 1.55; letter-spacing: 0; text-transform: none; font-style: normal; }
+/*! @atom {"selector":".m-text-2","use":"Use: section headings, short and punchy. Tags: h1, h2. Rank: the largest text in a section after the first heading. Surfaces: any ground; inherits its colour. Limits: up to about eight words, sentence case. Frequency: one per section. Pairing: .m-text-3 lede below. Avoid: italics or a second family inside."} */
+.m-text-2 { font-family: var(--font-1); font-stretch: 75%; font-size: clamp(44px, 6.2vw, 92px); font-weight: 800; line-height: .94; letter-spacing: -.01em; text-transform: none; font-style: normal; }
+/*! @atom {"selector":".m-text-3","use":"Use: the lede under a section heading. Tags: p. Rank: larger than .m-text, below .m-text-2. Surfaces: any ground; inherits its colour. Limits: two to four lines. Frequency: one per section."} */
+.m-text-3 { font-family: var(--font-3); font-size: clamp(17px, 1.5vw, 20px); font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; font-style: normal; }
+/*! @atom {"selector":".m-text-4","use":"Use: names of items: burgers, moves, nights, questions. Tags: h3, p, summary text. Rank: below .m-text-2. Surfaces: any ground; inherits its colour. Limits: one to four words. Frequency: one per item."} */
+.m-text-4 { font-family: var(--font-1); font-stretch: 75%; font-size: clamp(26px, 2.6vw, 36px); font-weight: 800; line-height: 1; letter-spacing: 0; text-transform: none; font-style: normal; }
+/*! @atom {"selector":".m-text-5","use":"Use: small supporting copy: item descriptions, notes, form hints. Tags: p, span, dd. Rank: below .m-text. Surfaces: any ground; inherits its colour. Limits: up to about thirty words. Frequency: one per item."} */
+.m-text-5 { font-family: var(--font-3); font-size: 15px; font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; font-style: normal; }
+/*! @atom {"selector":".m-text-6","use":"Use: the serif voice upright: prices, pickle names, short marks. Tags: p, span, h3. Surfaces: any ground; inherits its colour. Limits: one to four words. Frequency: one per item. Avoid: running text."} */
+.m-text-6 { font-family: var(--font-2); font-size: clamp(24px, 2.2vw, 30px); font-weight: 700; line-height: 1.1; letter-spacing: 0; text-transform: none; font-style: normal; }
+/*! @atom {"selector":".m-text-7","use":"Use: quotes from guests. Tags: blockquote p, q. Surfaces: .m-surface and light grounds. Limits: up to about twenty words. Frequency: one per quote sticker. Avoid: headings."} */
+.m-text-7 { font-family: var(--font-2); font-size: clamp(22px, 2vw, 27px); font-weight: 700; line-height: 1.25; letter-spacing: 0; text-transform: none; font-style: italic; }
+/*! @atom {"selector":".m-text-8","use":"Use: small spaced capitals for labels in bands, captions, day marks and form labels. Tags: span, li, label, cite. Surfaces: any ground; inherits its colour. Limits: one to five words. Frequency: any. Avoid: a label above a heading."} */
+.m-text-8 { font-family: var(--font-3); font-size: 13px; font-weight: 700; line-height: 1.3; letter-spacing: .12em; text-transform: uppercase; font-style: normal; }
+/*! @atom {"selector":".m-text-9","use":"Use: the first screen's heading and the largest statements. Tags: h1, span inside a heading, p. Rank: the largest type of the page. Surfaces: the lime ground and dark grounds; inherits its colour. Limits: up to three short lines. Frequency: the first heading and the house rules."} */
+.m-text-9 { font-family: var(--font-1); font-stretch: 75%; font-size: clamp(52px, 7.8vw, 128px); font-weight: 800; line-height: .9; letter-spacing: -.012em; text-transform: none; font-style: normal; }
+/*! @atom {"selector":".m-text-10","use":"Use: the one italic serif accent of the first heading, set inside an .m-text-9 heading. Tags: em or span inside h1. Limits: one or two words. Frequency: once on the page. Avoid: any other heading."} */
+.m-text-10 { font-family: var(--font-2); font-size: clamp(52px, 7.8vw, 128px); font-weight: 800; line-height: .9; letter-spacing: -.02em; text-transform: none; font-style: italic; }
+/*! @atom {"selector":".m-btn","use":"Use: the main action of a section. Tags: a with href, or button with type. Surfaces: lime, white and dark grounds. Limits: up to three short words. Frequency: one per action group. Pairing: .m-btn-2 beside it for the second action.","markup":"<a class=\"m-btn\" href=\"{{href}}\"><span class=\"m-btn__label\">{{label}}</span><span class=\"m-btn__icon\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 12h13M13 6l6 6-6 6\"/></svg></span></a>"} */
+.m-btn { display: inline-flex; align-items: center; gap: 14px; min-height: 54px; padding: 6px 7px 6px 26px; border: 0; border-radius: var(--radius-1); background: var(--color-3); color: var(--color-5); box-shadow: var(--shadow-1); font-family: var(--font-3); font-size: 16px; font-weight: 700; line-height: 1.1; letter-spacing: 0; text-decoration: none; cursor: pointer; transition: transform .18s cubic-bezier(.3,.7,.3,1), box-shadow .18s cubic-bezier(.3,.7,.3,1); }
+.m-btn__icon { display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid var(--color-5); border-radius: 50%; transition: transform .3s cubic-bezier(.3,.7,.3,1); }
+.m-btn__icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.m-btn:active { transform: translate(3px, 4px); box-shadow: none; }
+@media (hover: hover) {
+  .m-btn:hover { transform: translate(3px, 4px); box-shadow: none; }
+  .m-btn:hover .m-btn__icon { transform: translateX(3px); }
+}
+/*! @atom {"selector":".m-btn-2","use":"Use: the second action beside .m-btn. Tags: a with href, or button with type. Surfaces: lime and white grounds; on dark grounds it inherits a light colour. Limits: up to three short words. Frequency: one per action group. Pairing: after .m-btn.","markup":"<a class=\"m-btn-2\" href=\"{{href}}\"><span class=\"m-btn-2__label\">{{label}}</span></a>"} */
+.m-btn-2 { display: inline-flex; align-items: center; min-height: 54px; padding: 6px 28px; border: 2px solid currentColor; border-radius: var(--radius-1); background: transparent; color: inherit; box-shadow: var(--shadow-1); font-family: var(--font-3); font-size: 16px; font-weight: 700; line-height: 1.1; letter-spacing: 0; text-decoration: none; cursor: pointer; transition: transform .18s cubic-bezier(.3,.7,.3,1), box-shadow .18s cubic-bezier(.3,.7,.3,1); }
+.m-btn-2:active { transform: translate(3px, 4px); box-shadow: none; }
+@media (hover: hover) {
+  .m-btn-2:hover { transform: translate(3px, 4px); box-shadow: none; }
+}
+/*! @atom {"selector":".m-btn-3","use":"Use: round icon buttons: find the bar, call, open the menu, open an answer. Tags: a with href and aria-label, or button with type and aria-label. Contains: one simple icon. Surfaces: lime and white grounds. Frequency: up to three in a row.","markup":"<a class=\"m-btn-3\" href=\"{{href}}\" aria-label=\"{{label}}\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">{{icon}}</svg></a>"} */
+.m-btn-3 { display: inline-grid; place-items: center; flex: none; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--color-3); color: var(--color-5); box-shadow: var(--shadow-1); cursor: pointer; text-decoration: none; transition: background-color .2s, color .2s; }
+.m-btn-3 svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes m-btn-3-squash { 40% { transform: scale(1.12, .84); } 70% { transform: scale(.94, 1.06); } }
+@media (hover: hover) {
+  .m-btn-3:hover { background: var(--color-2); color: var(--color-1); }
+  .m-btn-3:hover svg { animation: m-btn-3-squash .45s cubic-bezier(.3,.7,.3,1); }
+}
+/*! @atom {"selector":".m-link","use":"Use: text links inside copy and under content blocks. Tags: a with href. Surfaces: any ground; inherits its colour. Limits: up to five words. Frequency: one per block."} */
+.m-link { display: inline-block; padding-bottom: 9px; color: inherit; font-family: var(--font-3); font-size: 16px; font-weight: 700; line-height: 1.3; letter-spacing: 0; text-decoration: none; background-image: conic-gradient(currentColor 0 25%, transparent 0 50%, currentColor 0 75%, transparent 0); background-size: 8px 8px; background-repeat: repeat-x; background-position: 0 100%; transition: background-position .5s cubic-bezier(.3,.7,.3,1); }
+@media (hover: hover) { .m-link:hover { background-position: 24px 100%; } }
+/*! @atom {"selector":".m-link-2","use":"Use: navigation and footer links, short. Tags: a with href. Surfaces: the lime header and the dark footer; inherits its colour. Limits: one to three words. Frequency: navigation and footer only."} */
+.m-link-2 { display: inline-block; padding: 4px 0 7px; color: inherit; font-family: var(--font-3); font-size: 15px; font-weight: 500; line-height: 1.2; letter-spacing: 0; text-decoration: none; background-image: conic-gradient(currentColor 0 25%, transparent 0 50%, currentColor 0 75%, transparent 0); background-size: 6px 6px; background-repeat: repeat-x; background-position: -120% 100%; background-clip: border-box; transition: background-position .5s cubic-bezier(.3,.7,.3,1); }
+@media (hover: hover) { .m-link-2:hover { background-position: 0 100%; } }
+/*! @atom {"selector":".m-badge","use":"Use: a scalloped sticker with two or three short lines: a house claim, an offer, a price. Tags: div or p with the label in a span. Surfaces: on photos and on any ground, overlapping an edge. Limits: three lines of one or two words. Frequency: up to one per section.","markup":"<div class=\"m-badge\"><span class=\"m-badge__back\" aria-hidden=\"true\"></span><span class=\"m-badge__edge\" aria-hidden=\"true\"></span><span class=\"m-badge__label\">{{label}}</span></div>"} */
+.m-badge { position: relative; display: grid; place-items: center; width: 170px; aspect-ratio: 1; overflow: clip; overflow-clip-margin: 12px; color: var(--color-2); text-align: center; }
+.m-badge__back, .m-badge__edge { position: absolute; inset: 0; clip-path: polygon(50% 0%, 56.4% 9.5%, 66.5% 4.1%, 69.4% 15.2%, 80.7% 14.6%, 79.4% 26%, 90.4% 28.8%, 85.4% 39.1%, 95% 45.3%, 87.1% 53.5%, 93.3% 63%, 82.5% 66.5%, 83.6% 77.9%, 72.3% 77.6%, 68.4% 88.4%, 58.5% 82.9%, 50% 100%, 41.5% 82.9%, 31.6% 88.4%, 27.7% 77.6%, 16.4% 77.9%, 17.5% 66.5%, 6.7% 63%, 12.9% 53.5%, 5% 45.3%, 14.6% 39.1%, 9.6% 28.8%, 20.6% 26%, 19.3% 14.6%, 30.6% 15.2%, 33.5% 4.1%, 43.6% 9.5%); }
+.m-badge__back { inset: 7px -6px -7px 6px; background: var(--color-4); }
+.m-badge__edge { background: var(--color-5); }
+.m-badge__label::before { content: ""; justify-self: center; width: 10px; height: 10px; margin-bottom: 5px; background: var(--color-6); transform: rotate(45deg); }
+.m-badge__label { position: relative; display: grid; gap: 1px; font-family: var(--font-1); font-stretch: 75%; font-size: 21px; font-weight: 800; line-height: .95; letter-spacing: 0; text-transform: none; font-style: normal; }
+/*! @atom {"selector":".m-surface","use":"Use: a white sticker card with a hard shadow for quotes and the booking form. Tags: figure, form, div. Contains: .m-text-7 quotes with .m-text-8 names, or .m-field rows with an .m-btn. Surfaces: dark grounds and the lime ground. Limits: about forty words of copy. Frequency: a set of quotes or one form."} */
+/*! @atom {"selector":".m-field","use":"Use: a labelled form control. Tags: label wrapping a span label and an input, a select or a textarea. Surfaces: white grounds such as .m-surface. Limits: a label of one to four words. Frequency: one per piece of information asked. Avoid: placeholder text instead of the label.","markup":["<label class=\"m-field\"><span class=\"m-field__label\">{{label}}</span><input class=\"m-field__control\" type=\"{{type}}\" name=\"{{name}}\"></label>","<label class=\"m-field\"><span class=\"m-field__label\">{{label}}</span><select class=\"m-field__control\" name=\"{{name}}\"><option value=\"\">{{prompt}}</option></select></label>","<label class=\"m-field\"><span class=\"m-field__label\">{{label}}</span><textarea class=\"m-field__control\" name=\"{{name}}\" rows=\"3\"></textarea></label>"]} */
+.m-field { display: grid; gap: 7px; }
+.m-field__label { font-family: var(--font-3); font-size: 13px; font-weight: 700; line-height: 1.2; letter-spacing: .1em; text-transform: uppercase; font-style: normal; }
+.m-field__control { width: 100%; min-height: 50px; padding: 12px 16px; border: 2px solid var(--color-2); border-radius: 14px; background: var(--color-5); color: var(--color-2); font-family: var(--font-3); font-size: 16px; font-weight: 400; line-height: 1.3; }
+select.m-field__control { appearance: none; padding-right: 44px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 24px) 52%, calc(100% - 18px) 52%; background-size: 6px 6px; background-repeat: no-repeat; }
+textarea.m-field__control { min-height: 104px; resize: vertical; }
+.m-field__control:focus-visible { outline: 3px solid var(--color-3); outline-offset: 2px; }
+.m-surface { background: var(--color-5); color: var(--color-2); border: 2px solid var(--color-2); border-radius: 22px; box-shadow: var(--shadow-2); padding: 26px 28px 24px; }
+}
+</style>
+<style data-8b-part="section:nav">
+@layer sections {
+#nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; }
+#nav .nav__bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 76px; padding: 0 var(--space-1); background: var(--color-1); border-bottom: 1.5px solid var(--color-2); transition: transform .45s cubic-bezier(.3,.7,.2,1); }
+:root #nav:where(#nav[data-8b-hidden]) .nav__bar { transform: translateY(calc(-100% - 2px)); }
+#nav .nav__links { display: flex; gap: 26px; }
+#nav .nav__brand { justify-self: center; font-family: var(--font-2); font-size: 38px; font-weight: 800; font-style: italic; line-height: 1; letter-spacing: -.02em; text-decoration: none; padding: 4px 6px; }
+#nav .nav__tools { justify-self: end; display: flex; align-items: center; gap: 14px; }
+#nav .nav__book { margin-left: 10px; }
+#nav .nav__more { display: none; }
+#nav .nav__sheet { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; padding: 18px 20px 32px; background: var(--color-1); }
+#nav .nav__sheet[hidden] { display: none; }
+#nav .nav__sheet-top { display: flex; justify-content: space-between; align-items: center; }
+#nav .nav__sheet-brand { font-family: var(--font-2); font-size: 34px; font-weight: 800; font-style: italic; line-height: 1; letter-spacing: -.02em; }
+#nav .nav__sheet-links { display: grid; gap: 4px; margin-top: auto; }
+#nav .nav__sheet-links a { font-family: var(--font-1); font-stretch: 75%; font-size: 56px; font-weight: 800; line-height: 1.05; text-decoration: none; }
+#nav .nav__sheet-foot { margin-top: 28px; display: flex; gap: 14px; flex-wrap: wrap; }
+@media (max-width: 899px) {
+  #nav .nav__bar { grid-template-columns: auto 1fr; height: 64px; padding: 0 16px 0 20px; }
+  #nav .nav__links, #nav .nav__book { display: none; }
+  #nav .nav__brand { justify-self: start; font-size: 32px; padding-left: 0; }
+  #nav .nav__tools { gap: 10px; }
+  #nav .nav__more { display: inline-grid; }
+}
+}
+@layer sections {
+#nav #nav-sheet[popover]:not(:popover-open) { display: none; }
+}
+@layer base { #nav :where(#nav-sheet[popover]) { position: static; inset: auto; margin: 0; border: 0; padding: 0; width: auto; height: auto; max-width: none; max-height: none; overflow: visible; color: inherit; background-color: transparent; } }
+</style>
+<style data-8b-part="section:opening">
+@layer sections {
+#opening { position: relative; isolation: isolate; background: var(--color-1); }
+#opening .op-stage { position: absolute; inset: 0; z-index: 0; }
+#opening .op-view { position: absolute; inset: 0; }
+#opening .op-ground { display: none; }
+#opening .op-photo { position: absolute; left: 0; width: 100%; height: 50%; overflow: hidden; }
+#opening .op-photo--a { top: 0; clip-path: inset(0 0 0 50%); }
+#opening .op-photo--b { top: 50%; clip-path: inset(0 50% 0 0); }
+#opening .op-photo__frame { position: absolute; inset: 0; overflow: hidden; }
+#opening .op-photo__img { width: 100%; height: 100%; object-fit: cover; }
+#opening .op-photo--a .op-photo__img { object-position: 72% 30%; }
+#opening .op-photo--b .op-photo__img { object-position: 28% 55%; }
+#opening .op-screen { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; height: 100svh; min-height: 600px; }
+#opening .op-field { position: relative; display: flex; flex-direction: column; justify-content: center; }
+#opening .op-field--1 { grid-column: 1; padding: 104px var(--space-1) 104px; }
+#opening .op-title { display: grid; }
+#opening .op-title .m-text-9, #opening .op-title .m-text-10 { font-size: min(7.6vw, 13svh, 132px); }
+#opening .op-line { display: block; font-style: normal; }
+#opening .op-line__in { display: block; }
+#opening .op-line--accent .op-line__in { padding-bottom: .06em; margin-left: -.04em; }
+#opening .op-lede { max-width: 25em; margin-top: clamp(18px, 3.4svh, 34px); }
+#opening .op-actions { display: flex; flex-wrap: wrap; gap: 18px 20px; margin-top: clamp(20px, 4svh, 40px); }
+#opening .op-band { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 22px; height: 52px; padding: 0 var(--space-1); overflow: hidden; background: var(--color-2); color: var(--color-1); white-space: nowrap; }
+#opening .op-band li { display: flex; align-items: center; gap: 22px; }
+#opening .op-band li + li::before { content: ""; width: 11px; height: 11px; background: var(--color-1); transform: rotate(45deg); flex: none; }
+#opening .op-sticker { position: absolute; left: calc(50% - 92px); top: 58%; width: 184px; z-index: 2; }
+#opening .op-sticker .m-badge__label { font-size: 23px; }
+#opening .op-sticker .m-badge__label span:nth-child(2) { color: var(--color-3); }
+#opening .op-field--2 { grid-column: 2; padding: 96px var(--space-1) 72px; background: var(--color-4); color: var(--color-5); }
+#opening .op-field--2 .m-text-2 { color: var(--color-1); font-size: min(5.4vw, 9svh, 84px); }
+#opening .op-field--2 .m-text-3 { max-width: 27em; margin-top: 26px; }
+#opening .op-facts { display: grid; gap: 8px; margin: 26px 0 30px; }
+#opening .op-facts li { display: flex; align-items: center; gap: 12px; }
+#opening .op-facts li::before { content: ""; width: 9px; height: 9px; background: var(--color-1); transform: rotate(45deg); flex: none; }
+#opening .op-field--2 :focus-visible { outline-color: var(--color-1); }
+#opening .op-field--2 .m-link { align-self: flex-start; color: var(--color-1); }
+@media (max-width: 767px) {
+  #opening { --cut-1: 45%; --cut-2: 54%; }
+  #opening .op-screen { grid-template-columns: 1fr; }
+  #opening .op-screen--1 { grid-template-rows: var(--cut-1) 1fr; }
+  #opening .op-screen--2 { grid-template-rows: var(--cut-2) 1fr; }
+  #opening .op-photo--a { clip-path: inset(0 0 calc(100% - var(--cut-1)) 0); }
+  #opening .op-photo--b { clip-path: inset(var(--cut-2) 0 0 0); }
+  #opening .op-photo--a .op-photo__img { height: var(--cut-1); object-position: 72% 50%; }
+  #opening .op-photo--b .op-photo__img { position: absolute; left: 0; top: var(--cut-2); height: calc(100% - var(--cut-2)); object-position: 28% 50%; }
+  #opening .op-field--1 { grid-column: 1; grid-row: 2; padding: 18px 20px 64px; }
+  #opening .op-title .m-text-9, #opening .op-title .m-text-10 { font-size: min(14vw, 6.6svh, 64px); }
+  #opening .op-lede { font-size: 16px; margin-top: 14px; }
+  #opening .op-actions { gap: 12px; margin-top: 18px; }
+  #opening .op-actions .m-btn, #opening .op-actions .m-btn-2 { min-height: 48px; font-size: 15px; }
+  #opening .op-actions .m-btn { padding-left: 20px; }
+  #opening .op-actions .m-btn-2 { padding: 6px 20px; }
+  #opening .op-actions .m-btn__icon { width: 36px; height: 36px; }
+  #opening .op-band { height: 46px; padding: 0 20px; gap: 14px; }
+  #opening .op-band li { gap: 14px; }
+  #opening .op-band li:nth-child(3) { display: none; }
+  #opening .op-sticker { left: auto; right: 14px; top: calc(var(--cut-1) - 74px); width: 118px; }
+  #opening .op-sticker .m-badge__label { font-size: 16px; }
+  #opening .op-field--2 { grid-column: 1; grid-row: 1; justify-content: flex-end; padding: 40px 20px 26px; }
+  #opening .op-field--2 .m-text-2 { font-size: min(10.4vw, 5.6svh, 48px); }
+  #opening .op-field--2 .m-text-3 { font-size: 15.5px; margin-top: 14px; }
+  #opening .op-facts { margin: 14px 0 16px; gap: 4px; font-size: 15px; }
+}
+@media (max-width: 389px) {
+  #opening .op-band { gap: 10px; padding: 0 16px; font-size: clamp(10.5px, 3.4vw, 13px); }
+  #opening .op-band li { gap: 10px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes op-rise { from { transform: translateY(72%); clip-path: inset(-95% -20% 72% -20%); } to { transform: none; clip-path: inset(-30% -20% -40% -20%); } }
+  @keyframes op-zoom { from { transform: scale(1.09); } }
+  @keyframes op-up { from { transform: translateY(18px); opacity: 0; } }
+  @keyframes op-slide { from { transform: translateX(-40%); } }
+  @keyframes op-stamp { from { transform: scale(.45) rotate(-38deg); opacity: 0; } 70% { transform: scale(1.06) rotate(4deg); opacity: 1; } }
+  @keyframes op-turn { to { transform: rotate(1turn); } }
+  @keyframes op-drift { from { transform: scale(1.09) translate(1.6%, 1.4%); } to { transform: scale(1.09) translate(-1.6%, -1.8%); } }
+}
+#opening .op-photo--b { top: 0; height: 100%; }
+#opening .op-field--2 .op-actions { align-items: center; margin-top: 0; }
+#opening .op-field--2 .op-actions .m-link { align-self: center; }
+#opening .op-field--2 .m-btn { box-shadow: var(--shadow-3); }
+@media (hover: hover) { #opening .op-field--2 .m-btn:hover { box-shadow: none; } }
+@media (max-width: 767px) {
+  #opening { --cut-2: max(60%, 500px); }
+  #opening .op-field--2 { padding-top: 84px; }
+}
+}
+</style>
+
+<style data-8b-part="layout">
+</style>
+<style data-8b-part="section:menu">
+@layer sections {
+#menu { background: var(--color-5); padding: clamp(84px, 11vw, 150px) 0 clamp(84px, 10vw, 140px); overflow: clip; }
+#menu .mn-head { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px 48px; align-items: end; padding: 0 var(--space-1); margin-bottom: clamp(40px, 5vw, 64px); }
+#menu .mn-head .m-text-2 { max-width: 9em; }
+#menu .mn-head .m-text-3 { max-width: 26em; }
+#menu .mn-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-block: 1.5px solid var(--color-2); }
+#menu .mn-item { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#menu .mn-item:nth-child(4n+3) .mn-item__photo, #menu .mn-item:nth-child(4n+4) .mn-item__photo { order: -1; }
+#menu .mn-item__copy { display: flex; flex-direction: column; gap: 12px; aspect-ratio: 1; padding: clamp(18px, 2.3vw, 32px); background: var(--color-1); color: var(--color-2); }
+#menu .mn-item:nth-child(even) .mn-item__copy { background: var(--color-4); color: var(--color-5); }
+#menu .mn-item:nth-child(even) .mn-item__copy .m-text-4, #menu .mn-item:nth-child(even) .mn-item__price { color: var(--color-1); }
+#menu .mn-item__price { margin-top: auto; }
+#menu .mn-item__photo { aspect-ratio: 1; overflow: hidden; background: var(--color-4); }
+#menu .mn-item__photo img { width: 100%; height: 100%; object-fit: cover; }
+#menu .mn-sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px 48px; padding: clamp(48px, 6vw, 80px) var(--space-1) 0; }
+#menu .mn-sides .m-text-5 { margin-top: 10px; max-width: 22em; }
+#menu .mn-sides__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+#menu .mn-sides__list li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1.5px solid var(--color-2); }
+#menu .mn-sides__list .m-text-6 { font-size: 22px; flex: none; }
+@media (max-width: 899px) {
+  #menu .mn-head, #menu .mn-sides, #menu .mn-sides__list, #menu .mn-board { grid-template-columns: minmax(0, 1fr); }
+  #menu .mn-item:nth-child(4n+3) .mn-item__photo, #menu .mn-item:nth-child(4n+4) .mn-item__photo { order: 0; }
+  #menu .mn-item:nth-child(even) .mn-item__photo { order: -1; }
+  #menu .mn-item__copy { aspect-ratio: auto; min-height: 50vw; padding: 16px; gap: 8px; }
+  #menu .mn-item__copy .m-text-4 { font-size: 24px; }
+  #menu .mn-item__copy .m-text-5 { font-size: 14px; }
+  #menu .mn-item__price { font-size: 22px; }
+}
+}
+</style>
+<style data-8b-part="section:smash">
+@layer sections {
+#smash { position: relative; background: var(--color-2); color: var(--color-5); overflow: clip; }
+#smash .sm-stage { padding: clamp(84px, 10vw, 130px) 0; }
+#smash .sm-head { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px 48px; align-items: end; padding: 0 var(--space-1); }
+#smash .sm-head .m-text-2 { color: var(--color-1); }
+#smash .sm-head .m-text-3 { max-width: 25em; }
+#smash .sm-photo { position: relative; z-index: 1; height: min(28vw, 34svh); min-height: 190px; margin: clamp(30px, 4svh, 52px) 0; overflow: hidden; background: var(--color-4); }
+#smash .sm-photo img { position: absolute; left: 0; top: -150%; width: 100%; height: 400%; object-fit: cover; object-position: 50% 50%; }
+#smash .sm-moves { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; padding: 0 var(--space-1); }
+#smash .sm-move { display: grid; align-content: start; gap: 10px; padding-top: 16px; border-top: 1.5px solid var(--color-1); }
+#smash .sm-move__n { color: var(--color-1); }
+#smash :focus-visible { outline-color: var(--color-1); }
+@media (max-width: 899px) {
+  #smash .sm-head { grid-template-columns: minmax(0, 1fr); }
+  #smash .sm-photo { height: 46vw; }
+  #smash .sm-moves { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  #smash .sm-move { grid-template-columns: 34px minmax(0, 1fr); gap: 4px 12px; padding: 14px 0; }
+  #smash .sm-move__n { grid-row: 1 / 3; }
+  #smash .sm-move .m-text-4, #smash .sm-move .m-text-5 { grid-column: 2; }
+}
+}
+</style>
+<style data-8b-part="section:pickles">
+@layer sections {
+#pickles { position: relative; overflow: clip; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: start; padding: clamp(84px, 10vw, 140px) var(--space-1); background: var(--color-1); }
+#pickles .pk-media { position: sticky; top: 110px; }
+#pickles .pk-photo { aspect-ratio: 4 / 5; overflow: hidden; border: 2px solid var(--color-2); border-radius: 26px; box-shadow: var(--shadow-2); }
+#pickles .pk-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; }
+#pickles .pk-sticker { position: absolute; right: -28px; bottom: -36px; width: 156px; }
+#pickles .pk-sticker .m-badge__label { font-size: 20px; }
+#pickles .pk-copy .m-text-3 { max-width: 28em; margin-top: 24px; }
+#pickles .pk-list { margin-top: clamp(32px, 5vw, 56px); border-top: 1.5px solid var(--color-2); }
+#pickles .pk-list li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 6px 32px; align-items: baseline; padding: 20px 0; border-bottom: 1.5px solid var(--color-2); }
+@media (max-width: 899px) {
+  #pickles { grid-template-columns: minmax(0, 1fr); }
+  #pickles .pk-media { position: relative; top: 0; margin-right: 22px; }
+  #pickles .pk-photo { aspect-ratio: 4 / 3.4; }
+  #pickles .pk-sticker { right: -18px; bottom: -40px; width: 122px; }
+  #pickles .pk-sticker .m-badge__label { font-size: 16px; }
+  #pickles .pk-list li { grid-template-columns: minmax(0, 1fr); }
+}
+}
+</style>
+<style data-8b-part="section:room">
+@layer sections {
+#room { position: relative; background: var(--color-5); padding: clamp(84px, 10vw, 140px) 0; }
+#room .rm-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 48px; align-items: end; padding: 0 var(--space-1); margin-bottom: clamp(36px, 5vw, 64px); }
+#room .rm-head .m-text-3 { max-width: 25em; }
+#room .rm-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1.5px solid var(--color-2); }
+#room .rm-story { display: contents; }
+#room .rm-photo { position: relative; min-height: 78svh; overflow: hidden; background: var(--color-4); }
+#room .rm-photo__frame { position: absolute; inset: 0; overflow: hidden; }
+#room .rm-photo__frame img { width: 100%; height: 100%; object-fit: cover; }
+#room .rm-copy { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 48px var(--space-1); border-bottom: 1.5px solid var(--color-2); }
+#room .rm-copy .m-text { max-width: 24em; }
+#room .rm-seam { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--color-2); transform-origin: 50% 0; pointer-events: none; }
+@media (max-width: 899px) {
+  #room .rm-head, #room .rm-grid { grid-template-columns: minmax(0, 1fr); }
+  #room .rm-grid { border-top: 0; }
+  #room .rm-photo { min-height: 0; aspect-ratio: 4 / 3.3; margin: 0 20px; border-radius: 22px; }
+  #room .rm-copy { padding: 22px 20px 52px; border-bottom: 0; }
+  #room .rm-seam { display: none; }
+}
+}
+@layer sections {
+#room .rm-grid > * { --n: calc(sibling-count() - 1); }
+}
+</style>
+<style data-8b-part="section:nights">
+@layer sections {
+#nights { position: relative; overflow: clip; background: var(--color-2); color: var(--color-5); padding: clamp(84px, 10vw, 140px) var(--space-1); }
+#nights .nt-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 56px; align-items: end; margin-bottom: clamp(40px, 6vw, 80px); }
+#nights .nt-head .m-text-2 { color: var(--color-1); max-width: 8em; }
+#nights .nt-photo-wrap { position: relative; }
+#nights .nt-photo { aspect-ratio: 3 / 2; overflow: hidden; border-radius: 26px; }
+#nights .nt-photo img { width: 100%; height: 100%; object-fit: cover; }
+#nights .nt-sticker { position: absolute; left: -46px; bottom: -44px; width: 150px; }
+#nights .nt-night { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px 56px; align-items: baseline; padding: 28px 0; border-top: 1.5px solid var(--color-1); }
+#nights .nt-night:last-child { border-bottom: 1.5px solid var(--color-1); }
+#nights .nt-day { color: var(--color-1); font-size: clamp(56px, 8.4vw, 124px); }
+#nights .nt-night .m-text-4 { margin-bottom: 8px; }
+#nights .nt-night .m-text { max-width: 30em; }
+#nights :focus-visible { outline-color: var(--color-1); }
+@media (max-width: 899px) {
+  #nights .nt-head, #nights .nt-night { grid-template-columns: minmax(0, 1fr); }
+  #nights .nt-sticker { left: auto; right: -10px; bottom: -40px; width: 116px; }
+  #nights .nt-sticker .m-badge__label { font-size: 16px; }
+}
+}
+</style>
+<style data-8b-part="section:rules">
+@layer sections {
+#rules { position: relative; --band-h: clamp(70px, 9.4vw, 142px); background: var(--color-1); padding: clamp(84px, 10vw, 140px) var(--space-1) clamp(70px, 9vw, 120px); }
+#rules .ru-title { margin-bottom: clamp(36px, 6vw, 72px); }
+#rules .ru-wrap { position: relative; }
+#rules .ru-list { display: grid; gap: clamp(44px, 10svh, 110px); }
+#rules .ru-rule__text { font-size: clamp(44px, 7.4vw, 116px); max-width: 11em; }
+#rules .ru-rule__note { margin-top: 14px; max-width: 26em; }
+}
+</style>
+<style data-8b-part="section:faq">
+@layer sections {
+#faq { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); gap: 32px clamp(32px, 6vw, 96px); align-items: start; padding: clamp(84px, 10vw, 140px) var(--space-1); background: var(--color-5); }
+#faq .fq-head { position: sticky; top: 110px; }
+#faq .fq-head .m-text-3 { margin-top: 22px; max-width: 22em; }
+#faq .fq-list { border-top: 1.5px solid var(--color-2); }
+#faq .fq-item { border-bottom: 1.5px solid var(--color-2); }
+#faq .fq-item summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 0; cursor: pointer; list-style: none; }
+#faq .fq-item summary::-webkit-details-marker { display: none; }
+#faq .fq-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--color-3); color: var(--color-5); box-shadow: var(--shadow-1); transition: transform .3s cubic-bezier(.3,.7,.3,1), background-color .2s, color .2s; }
+#faq .fq-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+#faq .fq-item[open] .fq-icon { transform: rotate(45deg); }
+#faq .fq-item .m-text { max-width: 34em; padding: 0 56px 26px 0; }
+@media (hover: hover) { #faq .fq-item summary:hover .fq-icon { background: var(--color-2); color: var(--color-1); } }
+@media (max-width: 899px) {
+  #faq { grid-template-columns: minmax(0, 1fr); }
+  #faq .fq-head { position: static; }
+  #faq .fq-item .m-text { padding-right: 0; }
+}
+}
+</style>
+<style data-8b-part="section:talk">
+@layer sections {
+#talk { background: var(--color-4); color: var(--color-5); padding: clamp(84px, 10vw, 140px) var(--space-1) clamp(100px, 12vw, 170px); overflow: clip; }
+#talk .tk-title { color: var(--color-1); text-align: center; margin: 0 auto clamp(44px, 6vw, 84px); max-width: 10em; }
+#talk .tk-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 44px; max-width: 1060px; margin: 0 auto; }
+#talk .tk-quote { display: grid; gap: 18px; align-content: start; margin: 0; }
+#talk .tk-quote:nth-child(even) { margin-top: 78px; }
+#talk .tk-quote:nth-child(3n+2) { background: var(--color-1); }
+#talk .tk-quote blockquote { margin: 0; }
+#talk :focus-visible { outline-color: var(--color-1); }
+@media (max-width: 767px) {
+  #talk .tk-board { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  #talk .tk-quote:nth-child(even) { margin-top: 0; margin-left: 22px; }
+  #talk .tk-quote:nth-child(odd) { margin-right: 22px; }
+}
+}
+</style>
+<style data-8b-part="section:visit">
+@layer sections {
+#visit { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); background: var(--color-1); }
+#visit .vs-photo { position: relative; min-height: 100%; overflow: hidden; background: var(--color-4); }
+#visit .vs-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; }
+#visit .vs-info { display: grid; gap: clamp(32px, 4vw, 52px); padding: clamp(84px, 9vw, 130px) var(--space-1); }
+#visit .vs-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+#visit .vs-facts > div { display: grid; align-content: start; gap: 10px; padding-top: 14px; border-top: 1.5px solid var(--color-2); }
+#visit .vs-hours { display: grid; gap: 4px; margin: 0; }
+#visit .vs-hours div { display: flex; justify-content: space-between; gap: 12px; }
+#visit .vs-hours dd { margin: 0; }
+#visit .vs-form { display: grid; gap: 18px; }
+#visit .vs-form__intro { display: grid; gap: 6px; }
+#visit .vs-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+#visit .vs-form__wide { grid-column: 1 / -1; }
+#visit .vs-form__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+#visit .vs-form__status:empty { display: none; }
+@media (max-width: 1099px) { #visit .vs-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 899px) {
+  #visit { grid-template-columns: minmax(0, 1fr); }
+  #visit .vs-photo { min-height: 0; aspect-ratio: 4 / 3; }
+  #visit .vs-facts, #visit .vs-form__grid { grid-template-columns: minmax(0, 1fr); }
+  #visit .vs-form { padding: 22px 18px 22px; }
+}
+}
+</style>
+<style data-8b-part="section:footer">
+@layer sections {
+#footer { background: var(--color-2); color: var(--color-5); overflow: clip; }
+#footer .ft-strip { height: 28px; overflow: hidden; }
+#footer .ft-strip__track { width: 200%; height: 100%; background-image: conic-gradient(var(--color-1) 0 25%, var(--color-2) 0 50%, var(--color-1) 0 75%, var(--color-2) 0); background-size: 28px 28px; }
+#footer .ft-main { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); gap: 36px; padding: clamp(56px, 7vw, 88px) var(--space-1) 48px; }
+#footer .ft-brand { color: var(--color-1); font-family: var(--font-2); font-size: clamp(48px, 5.4vw, 76px); font-weight: 800; font-style: italic; line-height: 1; letter-spacing: -.02em; }
+#footer .ft-line { margin-top: 14px; max-width: 18em; }
+#footer .ft-col { display: grid; align-content: start; gap: 8px; }
+#footer .ft-col .m-text-8 { color: var(--color-1); margin-bottom: 6px; }
+#footer .ft-small { padding: 22px var(--space-1) 30px; border-top: 1.5px solid var(--color-4); }
+#footer :focus-visible { outline-color: var(--color-1); }
+@media (max-width: 899px) { #footer .ft-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } #footer .ft-intro { grid-column: 1 / -1; } }
+}
+</style>
+<style data-8b-part="motion" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+/*! @motion {"stamp":{"use":"A sticker lands on the page: it drops from a larger, turned state and settles with a small overshoot, like a label slapped on a jar."},"checks":{"use":"A photo arrives through the check pattern in two beats: half of the cells first, then the rest."},"slam":{"use":"A heading drops a short way and squashes into place, the page's smash in type."}} */
+@property --motion-checks-a { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --motion-checks-b { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --motion-checks-done { syntax: '<integer>'; inherits: false; initial-value: 0; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+html { --ease-power3-in: linear(0, 0.0006 15.7%, 0.0039 25%, 0.0117 32.9%, 0.0248 39.7%, 0.0342 43%, 0.0456 46.2%, 0.0591 49.3%, 0.0742 52.2%, 0.0915 55%, 0.1116 57.8%, 0.1331 60.4%, 0.1575 63%, 0.1863 65.7%, 0.2176 68.3%, 0.2527 70.9%, 0.2903 73.4%, 0.3301 75.8%, 0.374 78.2%, 0.422 80.6%, 0.4723 82.9%, 0.5269 85.2%, 0.5835 87.4%, 0.6445 89.6%, 0.7071 91.7%, 0.7741 93.8%, 0.8458 95.9%, 0.9224 98%, 1); --ease-616f6c: linear(0, 0.1066 2.2%, 0.2067 4.4%, 0.3004 6.6%, 0.3878 8.8%, 0.4693 11%, 0.5482 13.3%, 0.621 15.6%, 0.6879 17.9%, 0.7491 20.2%, 0.8071 22.6%, 0.8594 25%, 0.908 27.5%, 0.951 30%, 0.9886 32.5%, 1.0223 35.1%, 1.0508 37.7%, 1.072 40%, 1.0896 42.3%, 1.1043 44.7%, 1.116 47.2%, 1.1242 49.7%, 1.1295 52.3%, 1.1316 54.9%, 1.1308 57.7%, 1.1233 62.4%, 1.1076 67.7%, 1.088 72.7%, 1.0377 84.3%, 1.017 90%, 1.0043 95.2%, 1.0011 97.6%, 1); }
+[data-8b-motion~="slam"] { animation-name: motion-slam-translate, motion-slam-scale, motion-slam-opacity, motion-slam-visibility; animation-duration: 0.42s, 0.76s, 0.42s, 0.42s; animation-delay: 0s; animation-timing-function: var(--ease-power3-in), linear, var(--ease-power3-in), linear; animation-fill-mode: both; animation-play-state: paused; transform: none; transform-origin: 50% 100%; }
+[data-8b-motion~="slam"].is-in { animation-play-state: running; }
+[data-8b-motion~="stamp"] { animation-name: motion-stamp-scale, motion-stamp-rotate, motion-slam-opacity, motion-stamp-visibility; animation-duration: 0.6s; animation-delay: 0s; animation-timing-function: var(--ease-616f6c), var(--ease-616f6c), var(--ease-616f6c), linear; animation-fill-mode: both; animation-play-state: paused; transform: none; }
+[data-8b-motion~="stamp"].is-in { animation-play-state: running; }
+[data-8b-motion~="checks"] { animation-name: motion-checks-a, motion-checks-b, motion-checks-done; animation-duration: 0.5s, 0.5s, 0.88s; animation-delay: 0s, 0.38s, 0s; animation-timing-function: linear(0, 0.0019 3.1%, 0.0077 6.2%, 0.0173 9.3%, 0.0313 12.5%, 0.0487 15.6%, 0.0699 18.7%, 0.095 21.8%, 0.125 25%, 0.1602 28.3%, 0.201 31.7%, 0.2464 35.1%, 0.2964 38.5%, 0.3478 41.7%, 0.4032 44.9%, 0.4551 47.7%, 0.5713 53.7%, 0.6163 56.2%, 0.6589 58.7%, 0.7066 61.7%, 0.7508 64.7%, 0.7913 67.7%, 0.8295 70.8%, 0.8689 74.4%, 0.9041 78.1%, 0.933 81.7%, 0.9574 85.4%, 0.9758 89%, 0.9893 92.7%, 0.9973 96.3%, 1), linear(0, 0.0019 3.1%, 0.0077 6.2%, 0.0173 9.3%, 0.0313 12.5%, 0.0487 15.6%, 0.0699 18.7%, 0.095 21.8%, 0.125 25%, 0.1602 28.3%, 0.201 31.7%, 0.2464 35.1%, 0.2964 38.5%, 0.3478 41.7%, 0.4032 44.9%, 0.4551 47.7%, 0.5713 53.7%, 0.6163 56.2%, 0.6589 58.7%, 0.7066 61.7%, 0.7508 64.7%, 0.7913 67.7%, 0.8295 70.8%, 0.8689 74.4%, 0.9041 78.1%, 0.933 81.7%, 0.9574 85.4%, 0.9758 89%, 0.9893 92.7%, 0.9973 96.3%, 1), linear; animation-fill-mode: both; animation-play-state: paused; -webkit-mask-image: if(style(--motion-checks-done: 1): none; else: conic-gradient(color-mix(in srgb, var(--color-2) calc(var(--motion-checks-a) * 100%), transparent) 0 25%, color-mix(in srgb, var(--color-2) calc(var(--motion-checks-b) * 100%), transparent) 0 50%, color-mix(in srgb, var(--color-2) calc(var(--motion-checks-a) * 100%), transparent) 0 75%, color-mix(in srgb, var(--color-2) calc(var(--motion-checks-b) * 100%), transparent) 0)); mask-image: if(style(--motion-checks-done: 1): none; else: conic-gradient(color-mix(in srgb, var(--color-2) calc(var(--motion-checks-a) * 100%), transparent) 0 25%, color-mix(in srgb, var(--color-2) calc(var(--motion-checks-b) * 100%), transparent) 0 50%, color-mix(in srgb, var(--color-2) calc(var(--motion-checks-a) * 100%), transparent) 0 75%, color-mix(in srgb, var(--color-2) calc(var(--motion-checks-b) * 100%), transparent) 0)); -webkit-mask-size: if(style(--motion-checks-done: 1): auto; else: 25% 25%); mask-size: if(style(--motion-checks-done: 1): auto; else: 25% 25%); -webkit-mask-repeat: repeat; mask-repeat: repeat; }
+[data-8b-motion~="checks"].is-in { animation-play-state: running; }
+@keyframes motion-checks-a { 0% { --motion-checks-a: 0; } 100% { --motion-checks-a: 1; } }
+@keyframes motion-checks-b { 0% { --motion-checks-b: 0; } 100% { --motion-checks-b: 1; } }
+@keyframes motion-checks-done { 0%, 99.998% { --motion-checks-done: 0; } 100% { --motion-checks-done: 1; } }
+@keyframes motion-slam-translate { 0% { translate: 0px -48px; } 100% { translate: 0px 0px; } }
+@keyframes motion-slam-scale { 0% { scale: 1 1.14; animation-timing-function: linear(0, 0.0006 15.7%, 0.0039 25%, 0.0117 32.9%, 0.0248 39.7%, 0.0342 43%, 0.0456 46.2%, 0.0591 49.3%, 0.0742 52.2%, 0.0915 55%, 0.1116 57.8%, 0.1331 60.4%, 0.1575 63%, 0.1863 65.7%, 0.2176 68.3%, 0.2527 70.9%, 0.2903 73.4%, 0.3301 75.8%, 0.374 78.2%, 0.422 80.6%, 0.4723 82.9%, 0.5269 85.2%, 0.5835 87.4%, 0.6445 89.6%, 0.7071 91.7%, 0.7741 93.8%, 0.8458 95.9%, 0.9224 98%, 1); } 55.2632% { scale: 1; animation-timing-function: cubic-bezier(0.3333, 0.6667, 0.6667, 1); } 65.7895% { scale: 1 0.93; animation-timing-function: linear(0, 0.1221 2.1%, 0.2364 4.2%, 0.3433 6.3%, 0.4474 8.5%, 0.5439 10.7%, 0.6328 12.9%, 0.7146 15.1%, 0.7926 17.4%, 0.8633 19.7%, 0.927 22%, 0.9863 24.4%, 1.0386 26.8%, 1.0842 29.2%, 1.125 31.7%, 1.1593 34.2%, 1.1885 36.8%, 1.2084 39%, 1.224 41.2%, 1.2358 43.4%, 1.2441 45.7%, 1.2489 48.1%, 1.2499 50.5%, 1.2474 53%, 1.2413 55.6%, 1.2336 57.8%, 1.2235 60.1%, 1.1954 65.1%, 1.1627 69.9%, 1.0753 81.8%, 1.0534 85.1%, 1.0357 88.1%, 1.0196 91.4%, 1.0087 94.4%, 1.0021 97.3%, 1); } 100% { scale: 1; } }
+@keyframes motion-slam-opacity { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes motion-slam-visibility { 0% { visibility: hidden; } 0.002% { visibility: visible; animation-timing-function: linear(0, 0.0006 15.7%, 0.0039 25%, 0.0117 32.9%, 0.0248 39.7%, 0.0342 43%, 0.0456 46.2%, 0.0591 49.3%, 0.0742 52.2%, 0.0915 55%, 0.1116 57.8%, 0.1331 60.4%, 0.1575 63%, 0.1863 65.7%, 0.2176 68.3%, 0.2527 70.9%, 0.2903 73.4%, 0.3301 75.8%, 0.374 78.2%, 0.422 80.6%, 0.4723 82.9%, 0.5269 85.2%, 0.5835 87.4%, 0.6445 89.6%, 0.7071 91.7%, 0.7741 93.8%, 0.8458 95.9%, 0.9224 98%, 1); } 100% { visibility: visible; } }
+@keyframes motion-stamp-scale { 0% { scale: 1.7; } 100% { scale: 1; } }
+@keyframes motion-stamp-rotate { 0% { rotate: -26deg; } 100% { rotate: 0deg; } }
+@keyframes motion-stamp-visibility { 0% { visibility: hidden; } 0.002% { visibility: visible; animation-timing-function: linear(0, 0.1066 2.2%, 0.2067 4.4%, 0.3004 6.6%, 0.3878 8.8%, 0.4693 11%, 0.5482 13.3%, 0.621 15.6%, 0.6879 17.9%, 0.7491 20.2%, 0.8071 22.6%, 0.8594 25%, 0.908 27.5%, 0.951 30%, 0.9886 32.5%, 1.0223 35.1%, 1.0508 37.7%, 1.072 40%, 1.0896 42.3%, 1.1043 44.7%, 1.116 47.2%, 1.1242 49.7%, 1.1295 52.3%, 1.1316 54.9%, 1.1308 57.7%, 1.1233 62.4%, 1.1076 67.7%, 1.088 72.7%, 1.0377 84.3%, 1.017 90%, 1.0043 95.2%, 1.0011 97.6%, 1); } 100% { visibility: visible; } }
+}
+}
+</style>
+<style data-8b-part="scene:menu" data-8b-scene-sections="menu" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+/*! @scene {"use":"The menu board arrives shuffled: each row of burger cells starts one cell out of line, alternating left and right, and slides into the checkerboard as the board reaches the middle of the screen; the photos drift inside their cells against their row. The board locks into checks at rest.","constraints":["Owns the x of each .mn-item and the xPercent and scale of each .mn-item__photo img; each item has its own trigger, so a row is at rest from the moment it reaches the middle of the screen; rows are measured from the items' offsetTop on refresh.","The section clips its overflow, so a shifted row never widens the page."]} */
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+#menu .mn-board > .mn-item, #menu .mn-board > .mn-item > .mn-item__photo > img { animation-timeline: --menu-item; animation-range: cover 0% cover 48vh; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+#menu .mn-board > .mn-item { view-timeline: --menu-item block; view-timeline-inset: 0; }
+@keyframes menu-article-mn-item-translate-d { 0% { translate: var(--menu-article-mn-item-translate-from, -50%) 0px; } 100% { translate: 0px 0px; } }
+@keyframes menu-article-mn-item-translate-m { 0% { translate: -50% 0px; } 100% { translate: 0px 0px; } }
+@keyframes menu-figure-mn-item-photo-img-translate-d { 0% { translate: var(--menu-figure-mn-item-photo-img-translate-from, 11%) 0px; } 100% { translate: 0px 0px; } }
+@keyframes menu-figure-mn-item-photo-img-translate-m { 0% { translate: 11% 0px; } 100% { translate: 0px 0px; } }
+@keyframes menu-figure-mn-item-photo-img-scale { 0% { scale: 1.26; } 100% { scale: 1; } }
+@keyframes menu-article-mn-item-translate-2 { 0% { translate: 50% 0px; } 100% { translate: 0px 0px; } }
+@keyframes menu-figure-mn-item-photo-img-translate-2 { 0% { translate: -11% 0px; } 100% { translate: 0px 0px; } }
+@media (min-width: 900px) {
+  #menu .mn-board > .mn-item { animation-name: menu-article-mn-item-translate-d; }
+  #menu .mn-board > .mn-item > .mn-item__photo > img { animation-name: menu-figure-mn-item-photo-img-translate-d, menu-figure-mn-item-photo-img-scale; }
+}
+@media (max-width: 899px) {
+  #menu .mn-board > article:nth-of-type(2n+1) { animation-name: menu-article-mn-item-translate-m; }
+  #menu .mn-board > article:nth-of-type(2n+2) { animation-name: menu-article-mn-item-translate-2; }
+  #menu .mn-board > article:nth-of-type(2n+1) > .mn-item__photo > img { animation-name: menu-figure-mn-item-photo-img-translate-m, menu-figure-mn-item-photo-img-scale; }
+  #menu .mn-board > article:nth-of-type(2n+2) > .mn-item__photo > img { animation-name: menu-figure-mn-item-photo-img-translate-2, menu-figure-mn-item-photo-img-scale; }
+}
+}
+}
+</style>
+<style data-8b-part="scene:smash" data-8b-scene-sections="smash" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+/*! @scene {"use":"The griddle photo starts full-bleed and is squeezed from top and bottom into its strip, the smash itself, while the heading drops in from above and the five moves rise one after another into the space it frees.","constraints":["Owns scaleY of .sm-photo and of its img (counter-scaled so the photo is never distorted), and y and opacity of .sm-head and each .sm-move.","On screens at least 900 px wide and 640 px tall .sm-stage is a CSS sticky screen inside a taller section; elsewhere the squeeze runs as the strip crosses the screen.","The squeeze on wide screens is the scale at which the strip covers the stage from its centre (at most 3.9): computed from the boxes 8b.js measures (data-8b-box smash-stage and smash-photo on the section) and the progress --smash-p, which the photo animates and its img inherits."]} */
+@property --smash-p { syntax: '<number>'; inherits: true; initial-value: 1; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+@media (prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 640px) {
+  @media (min-width: 900px) {
+  #smash { height: 250svh; }
+}
+  @media (min-width: 900px) {
+  #smash .sm-stage { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 48px 0 40px; }
+}
+}
+}
+@layer scenes {
+html { --ease-power2-inout: linear(0, 0.001 6.3%, 0.0052 10.9%, 0.0135 15%, 0.0266 18.8%, 0.0456 22.5%, 0.0703 26%, 0.1006 29.3%, 0.1373 32.5%, 0.1745 35.2%, 0.216 37.8%, 0.2638 40.4%, 0.3158 42.9%, 0.3645 45%, 0.4153 47%, 0.462 48.7%, 0.5521 51.8%, 0.6132 54.1%, 0.6753 56.7%, 0.7303 59.3%, 0.7822 62.1%, 0.8285 65%, 0.8689 68%, 0.9034 71.1%, 0.9289 73.9%, 0.9507 76.9%, 0.968 80%, 0.9814 83.3%, 0.9906 86.7%, 0.9965 90.4%, 0.9993 94.5%, 1); }
+#smash .sm-photo, #smash .sm-photo > img { animation-timeline: --smash-t1; animation-timing-function: var(--ease-power2-inout); animation-fill-mode: both; transform: none; }
+#smash .sm-moves > li { animation-fill-mode: both; transform: none; }
+@keyframes smash-press { 0% { --smash-p: 0; } 100% { --smash-p: 1; } }
+@keyframes smash-figure-sm-photo-scale-m { 0% { scale: 1 2.3; } 100% { scale: 1; } }
+@keyframes smash-figure-sm-photo-img-scale-m { 0% { scale: 1 0.4348; } 100% { scale: 1; } }
+@keyframes smash-div-sm-head-translate { 0% { translate: 0px -70px; } 100% { translate: 0px 0px; } }
+@keyframes smash-div-sm-head-opacity { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes smash-div-sm-head-visibility { 0% { visibility: hidden; } 0.002% { visibility: visible; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); } 100% { visibility: visible; } }
+@keyframes smash-li-sm-move-translate-d { 0% { translate: 0px 110px; } 100% { translate: 0px 0px; } }
+@keyframes smash-li-sm-move-translate-m { 0% { translate: 70px 0px; } 100% { translate: 0px 0px; } }
+@keyframes smash-li-sm-move-opacity { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes smash-li-sm-move-visibility { 0% { visibility: hidden; } 0.002% { visibility: visible; } 100% { visibility: visible; } }
+@media (min-width: 900px) and (min-height: 640px) {
+  #smash { view-timeline: --smash-t1 block; view-timeline-inset: 0; --smash-c: calc(var(--smash-photo-y-n) - var(--smash-stage-y-n) + var(--smash-photo-h-n) / 2); --smash-sq: min(3.9, calc(2 * max(var(--smash-c), var(--smash-stage-h-n) - var(--smash-c)) / var(--smash-photo-h-n) + 0.04)); }
+  #smash .sm-photo { animation-name: smash-press; animation-range: cover calc(4% + 92vh) cover calc(54% - 8vh); scale: 1 calc(var(--smash-sq) + (1 - var(--smash-sq)) * var(--smash-p)); }
+  #smash .sm-photo > img { scale: 1 calc(1 / var(--smash-sq) + (1 - 1 / var(--smash-sq)) * var(--smash-p)); }
+  #smash .sm-head, #smash .sm-moves > li { animation-timeline: --smash-t1; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1), cubic-bezier(0.3333, 1, 0.6667, 1), linear; }
+  #smash .sm-head { animation-name: smash-div-sm-head-translate, smash-div-sm-head-opacity, smash-div-sm-head-visibility; animation-range: cover calc(30% + 40vh) cover calc(56% - 12vh); animation-fill-mode: both; transform: none; }
+  #smash .sm-moves > li { animation-name: smash-li-sm-move-translate-d, smash-div-sm-head-opacity, smash-div-sm-head-visibility; animation-range: cover calc(42% + 8% * var(--i) + 16vh - 16vh * var(--i)) cover calc(68% + 8% * var(--i) - 36vh - 16vh * var(--i)); }
+}
+@media (max-width: 899px), (max-height: 639px) {
+  #smash .sm-photo { view-timeline: --smash-t1 block; view-timeline-inset: 0; animation-name: smash-figure-sm-photo-scale-m; animation-range: cover 0% cover calc(50% + 8vh); }
+  #smash .sm-photo > img { animation-name: smash-figure-sm-photo-img-scale-m; animation-range: cover 0% cover calc(50% + 8vh); }
+  #smash .sm-moves > li { view-timeline: --smash-item block; view-timeline-inset: 0; animation-name: smash-li-sm-move-translate-m, smash-li-sm-move-opacity, smash-li-sm-move-visibility; animation-timeline: --smash-item; animation-range: cover 4vh cover 28vh; animation-timing-function: linear; }
+}
+}
+}
+</style>
+<style data-8b-part="scene:room" data-8b-scene-sections="room" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+/*! @scene {"use":"On wide screens the room's photo half holds still while three short stories pass beside it; as each story reaches the middle its photo replaces the last one through the check pattern, and the seam between the halves draws down with the reading. On phones each story's photo assembles from checks as it scrolls in.","constraints":["Owns the check mask of each .rm-photo that changes (the checks effect's pattern, drawn from --room-a and --room-b on the scene's own scroll ranges; the first photo has none on wide screens) and scaleY of .rm-seam.","900 px and wider, while motion runs, the three figures share the first column and their frames are CSS sticky; otherwise each photo sits beside its story."]} */
+@property --room-a { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --room-b { syntax: '<number>'; inherits: false; initial-value: 0; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+@media (prefers-reduced-motion: no-preference) and (min-width: 900px) {
+  @media (min-width: 900px) {
+  #room .rm-grid { grid-template-rows: repeat(3, auto); }
+}
+  @media (min-width: 900px) {
+  #room .rm-photo { grid-column: 1; grid-row: 1 / span 3; min-height: 0; overflow: visible; background: transparent; }
+}
+  @media (min-width: 900px) {
+  #room .rm-photo__frame { position: sticky; inset: auto; top: 0; height: 100svh; }
+}
+  @media (min-width: 900px) {
+  #room .rm-copy { grid-column: 2; min-height: 100svh; }
+}
+}
+}
+@layer scenes {
+html { --ease-power1-inout: linear(0, 0.0019 3.1%, 0.0077 6.2%, 0.0173 9.3%, 0.0313 12.5%, 0.0487 15.6%, 0.0699 18.7%, 0.095 21.8%, 0.125 25%, 0.1602 28.3%, 0.201 31.7%, 0.2464 35.1%, 0.2964 38.5%, 0.3478 41.7%, 0.4032 44.9%, 0.4551 47.7%, 0.5713 53.7%, 0.6163 56.2%, 0.6589 58.7%, 0.7066 61.7%, 0.7508 64.7%, 0.7913 67.7%, 0.8295 70.8%, 0.8689 74.4%, 0.9041 78.1%, 0.933 81.7%, 0.9574 85.4%, 0.9758 89%, 0.9893 92.7%, 0.9973 96.3%, 1); }
+#room .rm-grid > div:nth-of-type(2) > .rm-photo { animation-timeline: --room-t2; }
+#room .rm-grid > div:nth-of-type(3) > .rm-photo { animation-timeline: --room-t3; }
+@keyframes room-span-rm-seam-scale { 0% { scale: 1 0; } 100% { scale: 1; } }
+@keyframes room-figure-rm-photo---a { 0% { --room-a: 0; } 100% { --room-a: 1; } }
+@keyframes room-figure-rm-photo---b { 0% { --room-b: 0; } 43.3333% { --room-b: 0.000014; } 45% { --room-b: 0.002048; } 46.6667% { --room-b: 0.007524; } 48.3333% { --room-b: 0.016441; } 50% { --room-b: 0.0288; } 51.6667% { --room-b: 0.044601; } 53.3333% { --room-b: 0.063843; } 55% { --room-b: 0.086528; } 56.8295% { --room-b: 0.115392; } 58.3333% { --room-b: 0.142222; } 60% { --room-b: 0.175232; } 61.6667% { --room-b: 0.211684; } 63.3333% { --room-b: 0.251576; } 65% { --room-b: 0.294912; } 66.6667% { --room-b: 0.34169; } 68.3333% { --room-b: 0.391906; } 70% { --room-b: 0.445568; } 73.3333% { --room-b: 0.559451; } 75% { --room-b: 0.6128; } 76.6667% { --room-b: 0.662707; } 78.3333% { --room-b: 0.709169; } 80% { --room-b: 0.752192; } 81.6667% { --room-b: 0.791773; } 83.3333% { --room-b: 0.82791; } 85% { --room-b: 0.860608; } 86.6667% { --room-b: 0.889864; } 88.3333% { --room-b: 0.915676; } 90% { --room-b: 0.938048; } 91.6667% { --room-b: 0.956978; } 93.3333% { --room-b: 0.972465; } 95% { --room-b: 0.984512; } 96.6667% { --room-b: 0.993117; } 98.3333% { --room-b: 0.998279; } 100% { --room-b: 1; } }
+@media (min-width: 900px) {
+  #room { timeline-scope: --room-t2, --room-t3; }
+  #room .rm-grid { view-timeline: --room-t1 block; view-timeline-inset: 0; }
+  #room .rm-grid > div:nth-of-type(2) > .rm-copy { view-timeline: --room-t2 block; view-timeline-inset: 0; }
+  #room .rm-grid > div:nth-of-type(3) > .rm-copy { view-timeline: --room-t3 block; view-timeline-inset: 0; }
+  #room .rm-seam { animation-name: room-span-rm-seam-scale; animation-timeline: --room-t1; animation-range: cover 30vh cover calc(100% - 100vh); animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+  #room .rm-grid > div:is(:nth-of-type(2), :nth-of-type(3)) > .rm-photo { animation-name: room-figure-rm-photo---a, room-figure-rm-photo---b; animation-range: cover 18vh cover 47.5455vh, cover 18vh cover 70vh; animation-timing-function: var(--ease-power1-inout), linear; animation-fill-mode: both; }
+  #room .rm-grid > .rm-story:not(:first-of-type) > .rm-photo { -webkit-mask-image: conic-gradient(color-mix(in srgb, var(--color-2) calc(var(--room-a) * 100%), transparent) 0 25%, color-mix(in srgb, var(--color-2) calc(var(--room-b) * 100%), transparent) 0 50%, color-mix(in srgb, var(--color-2) calc(var(--room-a) * 100%), transparent) 0 75%, color-mix(in srgb, var(--color-2) calc(var(--room-b) * 100%), transparent) 0); mask-image: conic-gradient(color-mix(in srgb, var(--color-2) calc(var(--room-a) * 100%), transparent) 0 25%, color-mix(in srgb, var(--color-2) calc(var(--room-b) * 100%), transparent) 0 50%, color-mix(in srgb, var(--color-2) calc(var(--room-a) * 100%), transparent) 0 75%, color-mix(in srgb, var(--color-2) calc(var(--room-b) * 100%), transparent) 0); -webkit-mask-size: 25% 25%; mask-size: 25% 25%; -webkit-mask-repeat: repeat; mask-repeat: repeat; }
+}
+@media (max-width: 899px) {
+  #room .rm-grid > div:nth-of-type(2) > .rm-photo { view-timeline: --room-t2 block; }
+  #room .rm-grid > div:nth-of-type(3) > .rm-photo { view-timeline: --room-t3 block; }
+  #room .rm-grid > .rm-story > .rm-photo { view-timeline-inset: 0; animation-name: room-figure-rm-photo---a, room-figure-rm-photo---b; animation-range: cover 4vh cover 35.8182vh, cover 4vh cover 60vh; animation-timing-function: var(--ease-power1-inout), linear; animation-fill-mode: both; -webkit-mask-image: conic-gradient(color-mix(in srgb, var(--color-2) calc(var(--room-a) * 100%), transparent) 0 25%, color-mix(in srgb, var(--color-2) calc(var(--room-b) * 100%), transparent) 0 50%, color-mix(in srgb, var(--color-2) calc(var(--room-a) * 100%), transparent) 0 75%, color-mix(in srgb, var(--color-2) calc(var(--room-b) * 100%), transparent) 0); mask-image: conic-gradient(color-mix(in srgb, var(--color-2) calc(var(--room-a) * 100%), transparent) 0 25%, color-mix(in srgb, var(--color-2) calc(var(--room-b) * 100%), transparent) 0 50%, color-mix(in srgb, var(--color-2) calc(var(--room-a) * 100%), transparent) 0 75%, color-mix(in srgb, var(--color-2) calc(var(--room-b) * 100%), transparent) 0); -webkit-mask-size: 25% 25%; mask-size: 25% 25%; -webkit-mask-repeat: repeat; mask-repeat: repeat; }
+  #room .rm-grid > div:nth-of-type(1) > .rm-photo { view-timeline: --room-t1 block; animation-timeline: --room-t1; }
+}
+}
+}
+</style>
+<style data-8b-part="scene:rules" data-8b-scene-sections="rules" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+/*! @scene {"use":"A black band like the first screen's holds the middle of the screen while the house rules scroll through it; inside the band each statement turns lime on black, so every rule is read twice: once on the lime page and once in the band.","constraints":["The lime copy of the list is made by 8b.js (data-8b-copies on .ru-list, aria-hidden and inert) and lies over the list, a full-bleed dark ground behind it; its clip-path (from the list's height, measured by data-8b-box rules-list on the section) shows only the band: a strip --band-h tall at the middle of the screen, never above the list's top nor below its bottom, so the band rides in with the list, holds the middle and leaves with its end.","The clip follows the copy's own view() timeline through --rules-p; while motion runs the wrap is padded at the top so the band starts over empty ground."]} */
+@property --rules-p { syntax: '<number>'; inherits: false; initial-value: 0; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+#rules .ru-wrap { padding-top: calc(var(--band-h) + 6svh); }
+#rules .ru-list.is-copy { position: absolute; z-index: 2; top: calc(var(--band-h) + 6svh); left: calc(-1 * var(--space-1)); right: calc(-1 * var(--space-1)); padding: 0 var(--space-1) var(--band-h); background: var(--color-2); color: var(--color-1); pointer-events: none; --rules-t: clamp(0px, calc(50svh - var(--band-h) / 2 - 100vh + var(--rules-p) * (100vh + var(--rules-list-h) + var(--band-h))), var(--rules-list-h)); clip-path: inset(var(--rules-t) 0px calc(var(--rules-list-h) - var(--rules-t)) 0px); animation-name: rules-lens; animation-duration: auto; animation-timeline: view(); animation-range: cover 0% cover 100%; animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes rules-lens { 0% { --rules-p: 0; } 100% { --rules-p: 1; } }
+}
+}
+</style>
+<style data-8b-part="scene:talk" data-8b-scene-sections="talk" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+/*! @scene {"use":"The quote stickers start thrown across the section at angles, as if dropped on a counter, and settle straight into their two columns as the board crosses the screen: chatter tidied into a read.","constraints":["Owns x, y and rotation of each .tk-quote; phones use smaller offsets.","The section clips its overflow, so the thrown start never widens the page."]} */
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+#talk .tk-board { view-timeline: --talk-t1 block; view-timeline-inset: 0; }
+#talk .tk-board > .tk-quote { animation-timeline: --talk-t1; animation-range: cover calc(4vh - 0.6857vh * var(--i) + 2.8571% * var(--i)) cover calc(35.7143% + 2.8571% * var(--i) - 4.5714vh - 0.6857vh * var(--i)); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+@keyframes talk-figure-tk-quote-translate-d { 0% { translate: var(--talk-figure-tk-quote-translate-from, -190px) var(--talk-figure-tk-quote-translate-from-2, 90px); } 100% { translate: 0px 0px; } }
+@keyframes talk-figure-tk-quote-translate-m { 0% { translate: var(--talk-figure-tk-quote-translate-from-m, -57px) var(--talk-figure-tk-quote-translate-from-2-m, 27px); } 100% { translate: 0px 0px; } }
+@keyframes talk-figure-tk-quote-rotate-d { 0% { rotate: var(--talk-figure-tk-quote-rotate-from, -13deg); } 100% { rotate: 0deg; } }
+@keyframes talk-figure-tk-quote-rotate-m { 0% { rotate: var(--talk-figure-tk-quote-rotate-from-m, -7.8deg); } 100% { rotate: 0deg; } }
+@media (min-width: 768px) {
+  #talk .tk-board > .tk-quote { animation-name: talk-figure-tk-quote-translate-d, talk-figure-tk-quote-rotate-d; }
+}
+@media (max-width: 767px) {
+  #talk .tk-board > .tk-quote { animation-name: talk-figure-tk-quote-translate-m, talk-figure-tk-quote-rotate-m; }
+}
+}
+}
+</style>
+<style data-8b-part="scene:footer-strip" data-8b-scene-sections="footer" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+/*! @scene {"use":"The check strip along the top of the footer slides sideways as the footer scrolls in, the page's checks running out at the end.","constraints":["Owns xPercent of .ft-strip__track; the strip is decorative and clipped."]} */
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+#footer { view-timeline: --footer-t1 block; view-timeline-inset: 0; }
+#footer .ft-strip__track { animation-name: footer-div-ft-strip-track-translate; animation-timeline: --footer-t1; animation-range: cover 0% cover calc(100% - 100vh); animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+@keyframes footer-div-ft-strip-track-translate { 0% { translate: -25% 0px; } 100% { translate: 0px 0px; } }
+}
+}
+</style>
+<style data-8b-part="scene:opening" data-8b-scene-sections="opening" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+/*! @scene {"use":"What opening does only while motion runs (its loops, its states during the scroll), kept from its section's CSS."} */
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer sections {
+  #opening .op-line__in { animation: op-rise .86s cubic-bezier(.2,.75,.25,1) backwards; }
+  #opening .op-line:nth-child(2) .op-line__in { animation-delay: .07s; }
+  #opening .op-line:nth-child(3) .op-line__in { animation-delay: .14s; }
+  #opening .op-photo--a .op-photo__frame { animation: op-zoom 1.1s cubic-bezier(.2,.7,.2,1) backwards; }
+  #opening .op-lede { animation: op-up .7s .22s cubic-bezier(.2,.7,.2,1) backwards; }
+  #opening .op-actions { animation: op-up .7s .32s cubic-bezier(.2,.7,.2,1) backwards; }
+  #opening .op-band { animation: op-slide .8s .2s cubic-bezier(.2,.7,.2,1) backwards; }
+  #opening .op-sticker { animation: op-stamp .72s .38s cubic-bezier(.3,.8,.4,1) backwards; }
+  #opening .op-sticker .m-badge__back, #opening .op-sticker .m-badge__edge { animation: op-turn 16s linear infinite; }
+  #opening .op-photo--a .op-photo__img { animation: op-drift 5s ease-in-out infinite alternate; }
+  #opening .op-photo--b .op-photo__frame { animation: op-zoom 1.1s cubic-bezier(.2,.7,.2,1) backwards; }
+  #opening .op-photo--b .op-photo__img { animation: op-drift 5s ease-in-out infinite alternate; }
+  #opening .op-field--2 > * { animation: op-up .7s cubic-bezier(.2,.7,.2,1) backwards; }
+  #opening .op-field--2 > :nth-child(2) { animation-delay: .1s; }
+  #opening .op-field--2 > :nth-child(3) { animation-delay: .18s; }
+  #opening .op-field--2 > :nth-child(4) { animation-delay: .26s; }
+}
+}
+</style>
+
+<style data-local="sesconetto">
+.op-note { margin-top: 14px; opacity: .85; }
+.ph-tag { position: absolute; left: 14px; bottom: 14px; z-index: 3; padding: 8px 14px; border-radius: 999px; background: color-mix(in srgb, var(--color-2) 78%, transparent); color: var(--color-5); font-family: var(--font-3); font-size: 13px; font-weight: 600; line-height: 1.2; letter-spacing: .01em; pointer-events: none; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+#room .rm-map { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: saturate(.85) contrast(1.02); }
+#room .rm-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 22px; }
+#room .rm-links .m-link { min-height: 44px; display: inline-flex; align-items: center; }
+#nights .nt-photo { position: relative; }
+#visit .vs-photo--ph { background: var(--color-1); display: grid; place-items: center; }
+#visit .vs-photo--ph img { position: relative; inset: auto; width: min(56%, 280px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; box-shadow: 0 30px 60px -30px rgba(0,0,0,.45); }
+#visit .vs-cta { display: grid; gap: 18px; padding: 28px; border-radius: 26px; }
+#visit .vs-cta__main { justify-self: start; }
+#visit .vs-cta__alt a { white-space: nowrap; }
+.ph-tag--top { top: 14px; bottom: auto; }
+#footer .ft-brand { font-size: clamp(36px, 3.3vw, 50px); white-space: nowrap; }
+#nights .nt-photo img { object-position: 50% 40%; }
+.tk-note { max-width: 46ch; margin: 10px auto 0; text-align: center; position: relative; z-index: 2; }
+.m-link, .m-link-2 { min-height: 24px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--color-3); outline-offset: 3px; }
+@media (max-width: 767px) {
+  #opening { padding-top: 64px; }
+  #opening .op-stage { position: relative; inset: auto; height: 40svh; min-height: 260px; }
+  #opening .op-photo--b { top: 0; height: 100%; clip-path: none; }
+  #opening .op-photo--b .op-photo__img { position: static; height: 100%; object-position: 40% 55%; }
+  #opening .op-screen--2 { height: auto; min-height: 0; grid-template-rows: auto; }
+  #opening .op-field--2 { justify-content: flex-start; padding: 28px 20px 40px; }
+}
+@media (max-width: 480px) { #nav .nav__brand { font-size: 27px; } #nav .nav__tools a[href="#room"] { display: none; } }
+@media (max-width: 899px) { #visit .vs-cta { padding: 22px 18px; } #visit .vs-photo--ph { aspect-ratio: 4 / 3; } }
+</style>
+</head>
+<body>
+<header id="nav" class="nav" data-8b-section="navigation" data-8b-bar="hide" data-8b-bar-after="136px">
+  <nav class="nav__bar" aria-label="Principal">
+    <ul class="nav__links">
+      <li><a class="m-link-2" href="#menu">Pizzas</a></li>
+      <li><a class="m-link-2" href="#pickles">A casa</a></li>
+      <li><a class="m-link-2" href="#room">Unidades</a></li>
+      <li><a class="m-link-2" href="#nights">Eventos</a></li>
+    </ul>
+    <a class="nav__brand" href="#opening" aria-label="Sesconetto&#39;s, voltar ao topo">Sesconetto's</a>
+    <div class="nav__tools">
+      <a class="m-btn-3" href="#room" aria-label="Ver as unidades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></a>
+      <a class="m-btn-3" href="https://wa.me/5561983099551" aria-label="Chamar no WhatsApp (61) 98309-9551"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h3l1.5 4.2-2 1.5a11 11 0 0 0 5.7 5.7l1.5-2 4.2 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg></a>
+      <a class="nav__book m-link-2" href="/delivery">Pedir delivery</a>
+      <button class="m-btn-3 nav__more" type="button" aria-label="Abrir o menu" popovertarget="nav-sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </nav>
+  <div id="nav-sheet" class="nav__sheet" data-8b-page-overlay popover>
+    <div class="nav__sheet-top">
+      <span class="nav__sheet-brand">Sesconetto's</span>
+      <button class="m-btn-3 nav__close" type="button" aria-label="Fechar o menu" popovertarget="nav-sheet" popovertargetaction="hide" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <ul class="nav__sheet-links">
+      <li><a href="#menu">Pizzas</a></li>
+      <li><a href="#pickles">A casa</a></li>
+      <li><a href="#room">Unidades</a></li>
+      <li><a href="#nights">Eventos</a></li>
+    </ul>
+    <div class="nav__sheet-foot">
+      <a class="m-btn" href="/delivery"><span class="m-btn__label">Pedir delivery</span><span class="m-btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></a>
+    </div>
+  </div>
+</header>
+<main id="main">
+<section id="opening" class="op" data-8b-section="opening" aria-labelledby="opening-title">
+  <div class="op-stage">
+    <div class="op-view">
+    <div class="op-ground" aria-hidden="true"></div>
+    
+    <figure class="op-photo op-photo--b"><div class="op-photo__frame"><img class="op-photo__img" src="/img/hero-pizza-1600.webp" srcset="/img/hero-pizza-800.webp 800w, /img/hero-pizza-1200.webp 1200w, /img/hero-pizza-1600.webp 1600w" sizes="100vw" alt="Pizza da casa sobre toalha xadrez vermelha" width="1600" height="1067" fetchpriority="high"></div></figure>
+    </div>
+  </div>
+  
+  <div class="op-screen op-screen--2">
+    <div class="op-field op-field--2">
+      <h1 id="opening-title" class="m-text-2">Aberta à mão. Assada na lenha.</h1>
+      <p class="m-text-3">Pizza napoletana contemporânea em Brasília. Massa artesanal fermentada por 24 horas [CONFIRMAR], molho de tomates San Marzano com manjericão e forno a lenha. Do início do preparo até a entrega, tudo é feito à mão e na hora.</p>
+      <ul class="op-facts m-text">
+        <li>Fermentação de 24 horas [CONFIRMAR]</li>
+        <li>Tomates San Marzano e manjericão</li>
+        <li>Forno a lenha, todos os dias das 18h às 23h30</li>
+      </ul>
+      <div class="op-actions"><a class="m-btn" href="/delivery"><span class="m-btn__label">Pedir delivery</span><span class="m-btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></a><a class="m-link" href="#room">Reservar mesa</a></div>
+      <p class="op-note m-text-5">[CONFIRMAR] link final do delivery · entrega em 40 a 60 min</p>
+    </div>
+  </div>
+</section>
+<section id="menu" class="mn" data-8b-section="menu" aria-labelledby="menu-title">
+  <div class="mn-head">
+    <h2 id="menu-title" class="m-text-2" data-8b-motion="slam" data-8b-enter="82%">As pizzas da casa.</h2>
+    <p class="m-text-3">Preço da pizza Grande em cada cartão; a Bambina, menor, vem logo abaixo. Todas saem do forno a lenha com a massa aberta à mão na hora do pedido.</p>
+  </div>
+  <div class="mn-board" data-8b-items>
+    <article class="mn-item" style="--menu-article-mn-item-translate-from: -50%; --menu-figure-mn-item-photo-img-translate-from: 11%">
+      <div class="mn-item__copy">
+        <h3 class="m-text-4">Nápoles</h3>
+        <p class="m-text-5">Napolitana: molho de tomate caseiro, mozzarella, manjericão basílico e parmesão.</p>
+        <p class="m-text-6 mn-item__price">R$ 97,99</p>
+      </div>
+      <figure class="mn-item__photo"><img src="/img/cardapio/napolitana-600.webp" srcset="/img/cardapio/napolitana-480.webp 480w, /img/cardapio/napolitana-600.webp 600w" sizes="(min-width: 900px) 25vw, 50vw" alt="Pizza Nápoles da casa" width="600" height="600" loading="lazy"></figure>
+    </article>
+    <article class="mn-item" style="--menu-article-mn-item-translate-from: -50%; --menu-figure-mn-item-photo-img-translate-from: 11%">
+      <div class="mn-item__copy">
+        <h3 class="m-text-4">Veneza</h3>
+        <p class="m-text-5">Marguerita: molho de tomate caseiro, parmesão, mozzarella, tomate em fatias e manjericão.</p>
+        <p class="m-text-6 mn-item__price">R$ 97,99</p>
+      </div>
+      <figure class="mn-item__photo"><img src="/img/cardapio/veneza-600.webp" srcset="/img/cardapio/veneza-480.webp 480w, /img/cardapio/veneza-600.webp 600w" sizes="(min-width: 900px) 25vw, 50vw" alt="Pizza Veneza da casa" width="600" height="600" loading="lazy"></figure>
+    </article>
+    <article class="mn-item" style="--menu-article-mn-item-translate-from: 50%; --menu-figure-mn-item-photo-img-translate-from: -11%">
+      <div class="mn-item__copy">
+        <h3 class="m-text-4">Florença</h3>
+        <p class="m-text-5">Marguerita Especial: molho de tomate caseiro, tomate cereja, mozzarella de búfala e pesto de manjericão.</p>
+        <p class="m-text-6 mn-item__price">R$ 101,99</p>
+      </div>
+      <figure class="mn-item__photo"><img src="/img/cardapio/florenca-600.webp" srcset="/img/cardapio/florenca-480.webp 480w, /img/cardapio/florenca-600.webp 600w" sizes="(min-width: 900px) 25vw, 50vw" alt="Pizza Florença da casa" width="600" height="600" loading="lazy"></figure>
+    </article>
+    <article class="mn-item" style="--menu-article-mn-item-translate-from: 50%; --menu-figure-mn-item-photo-img-translate-from: -11%">
+      <div class="mn-item__copy">
+        <h3 class="m-text-4">Ferrara</h3>
+        <p class="m-text-5">Burrata: parmesão, uma burrata de 200 g, tomate cereja, pesto de manjericão e manjericão.</p>
+        <p class="m-text-6 mn-item__price">R$ 111,99</p>
+      </div>
+      <figure class="mn-item__photo"><img src="/img/cardapio/ferrara-600.webp" srcset="/img/cardapio/ferrara-480.webp 480w, /img/cardapio/ferrara-600.webp 600w" sizes="(min-width: 900px) 25vw, 50vw" alt="Pizza Ferrara da casa" width="600" height="600" loading="lazy"></figure>
+    </article>
+    <article class="mn-item" style="--menu-article-mn-item-translate-from: -50%; --menu-figure-mn-item-photo-img-translate-from: 11%">
+      <div class="mn-item__copy">
+        <h3 class="m-text-4">Parma</h3>
+        <p class="m-text-5">Pomodoro pelatti, palmito, tomate seco, búfala, rúcula, presunto de Parma e grana padano.</p>
+        <p class="m-text-6 mn-item__price">R$ 111,99</p>
+      </div>
+      <figure class="mn-item__photo"><img src="/img/cardapio/parma-600.webp" srcset="/img/cardapio/parma-480.webp 480w, /img/cardapio/parma-600.webp 600w" sizes="(min-width: 900px) 25vw, 50vw" alt="Pizza Parma da casa" width="600" height="600" loading="lazy"></figure>
+    </article>
+    <article class="mn-item" style="--menu-article-mn-item-translate-from: -50%; --menu-figure-mn-item-photo-img-translate-from: 11%">
+      <div class="mn-item__copy">
+        <h3 class="m-text-4">Marinara</h3>
+        <p class="m-text-5">Pomodoro pelatti italiano, lâminas de alho e orégano.</p>
+        <p class="m-text-6 mn-item__price">R$ 87,99</p>
+      </div>
+      <figure class="mn-item__photo"><img src="/img/cardapio/marinara-600.webp" srcset="/img/cardapio/marinara-480.webp 480w, /img/cardapio/marinara-600.webp 600w" sizes="(min-width: 900px) 25vw, 50vw" alt="Pizza Marinara da casa" width="600" height="600" loading="lazy"></figure>
+    </article>
+  </div>
+  <div class="mn-sides">
+    <div>
+      <h3 class="m-text-4">Tamanho Bambina</h3>
+      <p class="m-text-5">As mesmas pizzas, em tamanho menor. São mais de dez sabores no <a class="m-link" href="/cardapio">cardápio completo</a>.</p>
+    </div>
+    <ul class="mn-sides__list" data-8b-items>
+      <li><span class="m-text">Nápoles Bambina</span><span class="m-text-6">R$ 77,99</span></li>
+      <li><span class="m-text">Veneza Bambina</span><span class="m-text-6">R$ 77,99</span></li>
+      <li><span class="m-text">Florença Bambina</span><span class="m-text-6">R$ 81,99</span></li>
+      <li><span class="m-text">Ferrara Bambina</span><span class="m-text-6">R$ 91,99</span></li>
+      <li><span class="m-text">Parma Bambina</span><span class="m-text-6">R$ 91,99</span></li>
+      <li><span class="m-text">Marinara Bambina</span><span class="m-text-6">R$ 77,99</span></li>
+    </ul>
+  </div>
+</section>
+<section id="smash" class="sm" data-8b-section="smash" aria-labelledby="smash-title">
+  <div class="sm-stage" data-8b-box="smash-stage@section">
+    <div class="sm-head">
+      <h2 id="smash-title" class="m-text-2">A massa, em cinco tempos.</h2>
+      <p class="m-text-3">Massa artesanal aberta à mão, fermentada por 24 horas [CONFIRMAR] com farinha de trigo italiana. Cada disco é aberto à mão e assado no forno a lenha.</p>
+    </div>
+    <figure class="sm-photo" data-8b-box="smash-photo@section"><img src="/img/pizza-forno.jpg" alt="Fatia de pizza da casa sendo puxada, com o queijo esticando" width="452" height="678" loading="lazy"></figure>
+    <ol class="sm-moves" data-8b-items>
+      <li class="sm-move"><span class="m-text-6 sm-move__n">1</span><h3 class="m-text-4">Fermentar</h3><p class="m-text-5">Farinha de trigo italiana, água e tempo: 24 horas de fermentação [CONFIRMAR].</p></li>
+      <li class="sm-move"><span class="m-text-6 sm-move__n">2</span><h3 class="m-text-4">Abrir</h3><p class="m-text-5">A massa é aberta à mão, na hora do pedido.</p></li>
+      <li class="sm-move"><span class="m-text-6 sm-move__n">3</span><h3 class="m-text-4">Cobrir</h3><p class="m-text-5">Molho de tomates San Marzano e manjericão, depois os ingredientes da pizza escolhida.</p></li>
+      <li class="sm-move"><span class="m-text-6 sm-move__n">4</span><h3 class="m-text-4">Assar</h3><p class="m-text-5">Assada no forno a lenha.</p></li>
+      <li class="sm-move"><span class="m-text-6 sm-move__n">5</span><h3 class="m-text-4">Servir</h3><p class="m-text-5">Sai do forno para a mesa ou para a caixa do delivery, feita na hora.</p></li>
+    </ol>
+  </div>
+</section>
+<section id="pickles" class="pk" data-8b-section="pickles" aria-labelledby="pickles-title">
+  <div class="pk-media">
+    <figure class="pk-photo" data-8b-motion="checks" data-8b-enter="85%"><img src="/img/chef-800.webp" srcset="/img/chef-480.webp 480w, /img/chef-800.webp 800w" sizes="(min-width: 900px) 45vw, 100vw" alt="Chef João Sesconetto segurando uma pizza" width="800" height="1000" loading="lazy"></figure>
+    <div class="pk-sticker m-badge" data-8b-motion="stamp" data-8b-enter="82%"><span class="m-badge__back" aria-hidden="true"></span><span class="m-badge__edge" aria-hidden="true"></span><span class="m-badge__label"><span>Est</span><span>2022</span><span>família</span></span></div>
+  </div>
+  <div class="pk-copy">
+    <h2 id="pickles-title" class="m-text-2" data-8b-motion="slam" data-8b-enter="82%">Família servindo amigos.</h2>
+    <p class="m-text-3">A Sesconetto's nasceu em Vicente Pires, em fevereiro de 2022, pelas mãos do chef João Sesconetto. A ideia sempre foi receber quem chega como amigo da família, com pizza feita à mão e na hora. Hoje são três casas em Brasília. [CONFIRMAR] história nas palavras do dono</p>
+    <ul class="pk-list" data-8b-items>
+      <li><h3 class="m-text-6">Fev 2022</h3><p class="m-text-5">Abre a primeira casa, em Vicente Pires. É o Est 2022 do nosso emblema.</p></li>
+      <li><h3 class="m-text-6">2º sem. 2025</h3><p class="m-text-5">Chega a casa do SIG, ao lado do Sudoeste.</p></li>
+      <li><h3 class="m-text-6">Dez 2025</h3><p class="m-text-5">Abre a 105 Sul, na Asa Sul, a terceira casa da família.</p></li>
+      <li><h3 class="m-text-6">Delivery próprio</h3><p class="m-text-5">Pedido direto pelo site, sem aplicativo no meio.</p></li>
+      <li><h3 class="m-text-6">João Sesconetto</h3><p class="m-text-5">Chef e fundador da casa. [CONFIRMAR] uma frase do João sobre a pizza.</p></li>
+    </ul>
+  </div>
+</section>
+<section id="room" class="rm" data-8b-section="room" aria-labelledby="room-title">
+  <div class="rm-head">
+    <h2 id="room-title" class="m-text-2">Três casas em Brasília.</h2>
+    <p class="m-text-3">Mesmo forno a lenha, mesma massa e o mesmo horário nas três: todos os dias, das 18h às 23h30. Escolha a mais perto e reserve sua mesa.</p>
+  </div>
+  <div class="rm-grid" data-8b-items data-8b-fixed="3">
+    <div class="rm-story">
+      <figure class="rm-photo"><div class="rm-photo__frame"><iframe class="rm-map" src="https://www.google.com/maps?q=-15.7953,-47.9167&amp;z=15&amp;output=embed" title="Mapa da unidade SIG" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><span class="ph-tag">[FOTO] Fachada da unidade SIG</span></div></figure>
+      <div class="rm-copy"><h3 class="m-text-4">SIG / Sudoeste</h3><p class="m-text">SIG Quadra 8, Lotes 2265/2275, Brasília/DF, CEP 70610-480. Todos os dias, das 18h às 23h30.</p><p class="rm-links"><a class="m-btn rm-btn" href="https://usetag.me/sesconettosig" rel="noopener"><span class="m-btn__label">Reservar mesa</span><span class="m-btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></a><a class="m-link" href="https://g.co/kgs/EPrA1ew" rel="noopener">Como chegar</a><a class="m-link" href="https://wa.me/5561983099551" rel="noopener">WhatsApp (61) 98309-9551</a></p></div>
+    </div>
+    <div class="rm-story">
+      <figure class="rm-photo"><div class="rm-photo__frame"><iframe class="rm-map" src="https://www.google.com/maps?q=-15.8113569,-47.8975066&amp;z=15&amp;output=embed" title="Mapa da unidade 105 Sul" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><span class="ph-tag">[FOTO] Fachada da unidade 105 Sul</span></div></figure>
+      <div class="rm-copy"><h3 class="m-text-4">105 Sul</h3><p class="m-text">CLS 105 Bloco B, Asa Sul, Brasília/DF, CEP 70344-520. Todos os dias, das 18h às 23h30.</p><p class="rm-links"><a class="m-btn rm-btn" href="https://usetag.me/sesconettosnapoletana" rel="noopener"><span class="m-btn__label">Reservar mesa</span><span class="m-btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></a><a class="m-link" href="https://maps.app.goo.gl/PcRrPHm9K6wYgx8Z6" rel="noopener">Como chegar</a><a class="m-link" href="https://wa.me/5561983099551" rel="noopener">WhatsApp (61) 98309-9551</a></p></div>
+    </div>
+    <div class="rm-story">
+      <figure class="rm-photo"><div class="rm-photo__frame"><iframe class="rm-map" src="https://www.google.com/maps?q=-15.7944944,-48.0394024&amp;z=15&amp;output=embed" title="Mapa da unidade Vicente Pires" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><span class="ph-tag">[FOTO] Fachada da unidade Vicente Pires</span></div></figure>
+      <div class="rm-copy"><h3 class="m-text-4">Vicente Pires</h3><p class="m-text">Chácara 152, Conjunto 1, 12, Loja 1, Brasília/DF, CEP 72007-655. A primeira casa. Todos os dias, das 18h às 23h30.</p><p class="rm-links"><a class="m-btn rm-btn" href="https://usetag.me/sesconettospizzeria" rel="noopener"><span class="m-btn__label">Reservar mesa</span><span class="m-btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></a><a class="m-link" href="https://g.co/kgs/gmQiNoH" rel="noopener">Como chegar</a><a class="m-link" href="https://wa.me/5561982205432" rel="noopener">WhatsApp (61) 98220-5432</a></p></div>
+    </div>
+    <span class="rm-seam" aria-hidden="true"></span>
+  </div>
+</section>
+<section id="nights" class="nt" data-8b-section="nights" aria-labelledby="nights-title">
+  <div class="nt-head">
+    <h2 id="nights-title" class="m-text-2" data-8b-motion="slam" data-8b-enter="82%">Grupos, festas e casamentos.</h2>
+    <div class="nt-photo-wrap">
+      <figure class="nt-photo" data-8b-motion="checks" data-8b-enter="85%"><img src="/img/pizza-forno.jpg" alt="Fatia de pizza da casa sendo puxada, com o queijo esticando" width="452" height="678" loading="lazy"><span class="ph-tag ph-tag--top">[FOTO] Salão montado para grupo ou evento</span></figure>
+      <div class="nt-sticker m-badge" data-8b-motion="stamp" data-8b-enter="82%"><span class="m-badge__back" aria-hidden="true"></span><span class="m-badge__edge" aria-hidden="true"></span><span class="m-badge__label"><span>R$ 120</span><span>por</span><span>pessoa</span></span></div>
+    </div>
+  </div>
+  <ul class="nt-list" data-8b-items>
+    <li class="nt-night"><p class="m-text-9 nt-day">Pacote</p><div><h3 class="m-text-4">Pacote do grupo</h3><p class="m-text">R$ 120 por pessoa, bebidas à parte. De 15 a 30 pessoas no SIG e na Asa Sul, de 15 a 40 em Vicente Pires.</p></div></li>
+    <li class="nt-night"><p class="m-text-9 nt-day">Horário</p><div><h3 class="m-text-4">Duas chegadas</h3><p class="m-text">O grupo chega às 18h30 ou às 21h30. A reserva é confirmada com sinal de 50%.</p></div></li>
+    <li class="nt-night"><p class="m-text-9 nt-day">Casamento</p><div><h3 class="m-text-4">Mini wedding</h3><p class="m-text">Recepção depois do civil, noivado ou mini wedding em volta do forno a lenha.</p></div></li>
+    <li class="nt-night"><p class="m-text-9 nt-day">Reserva</p><div><h3 class="m-text-4">Peça um orçamento</h3><p class="m-text">Veja tudo na <a class="m-link" href="/eventos">página de eventos</a>, nos <a class="m-link" href="/eventos#casamentos">casamentos</a> ou <a class="m-link" href="https://reservation-widget.tagme.com.br/reservation/schedule/690cae89cf554967ea005983/reservationWidget" rel="noopener">reserve o evento</a>.</p></div></li>
+  </ul>
+</section>
+<section id="rules" class="ru" data-8b-section="rules" aria-labelledby="rules-title">
+  <h2 id="rules-title" class="m-text-2 ru-title">Delivery.</h2>
+  <div class="ru-wrap">
+    <ol class="ru-list" data-8b-items data-8b-copies="1" data-8b-box="rules-list@section">
+      <li class="ru-rule"><p class="m-text-9 ru-rule__text">Peça pelo site.</p><p class="m-text ru-rule__note">Delivery próprio, com o cardápio inteiro, sem aplicativo no meio.</p></li>
+      <li class="ru-rule"><p class="m-text-9 ru-rule__text">Entrega em 40 a 60 min.</p><p class="m-text ru-rule__note">Dentro de um raio de 8 km da casa.</p></li>
+      <li class="ru-rule"><p class="m-text-9 ru-rule__text">Retirada em 30 a 50 min.</p><p class="m-text ru-rule__note">Passe na casa e leve quentinha.</p></li>
+      <li class="ru-rule"><p class="m-text-9 ru-rule__text">Pix ou cartão.</p><p class="m-text ru-rule__note">O pagamento é feito na entrega.</p></li>
+      <li class="ru-rule"><p class="m-text-9 ru-rule__text">Feita na hora.</p><p class="m-text ru-rule__note">Do preparo à entrega, tudo à mão.</p></li>
+    </ol>
+  </div>
+</section>
+<section id="faq" class="fq" data-8b-section="faq" aria-labelledby="faq-title">
+  <div class="fq-head">
+    <h2 id="faq-title" class="m-text-2" data-8b-motion="slam" data-8b-enter="82%">Perguntas frequentes.</h2>
+    <p class="m-text-3">Ficou alguma dúvida? Chame no WhatsApp <a class="m-link" href="https://wa.me/5561983099551">(61) 98309-9551</a>.</p>
+  </div>
+  <div class="fq-list" data-8b-items>
+    <details class="fq-item"><summary><span class="m-text-4">Vocês fazem delivery?</span><span class="fq-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="m-text">Sim, delivery próprio pelo site, na <a class="m-link" href="/delivery">página de delivery</a>. A entrega leva de 40 a 60 minutos num raio de 8 km. A retirada fica pronta em 30 a 50 minutos.</p></details>
+    <details class="fq-item"><summary><span class="m-text-4">Qual o horário das casas?</span><span class="fq-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="m-text">As três casas abrem todos os dias, das 18h às 23h30.</p></details>
+    <details class="fq-item"><summary><span class="m-text-4">Como reservo uma mesa?</span><span class="fq-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="m-text">Cada casa tem o seu link de reserva, na <a class="m-link" href="#room">seção Unidades</a>. Também dá para chamar no WhatsApp da casa.</p></details>
+    <details class="fq-item"><summary><span class="m-text-4">Quais as formas de pagamento?</span><span class="fq-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="m-text">No delivery, Pix e cartão na entrega. [CONFIRMAR] formas de pagamento no salão.</p></details>
+    <details class="fq-item"><summary><span class="m-text-4">Fazem eventos para grupos?</span><span class="fq-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="m-text">Sim. Pacote de R$ 120 por pessoa, bebidas à parte, para grupos de 15 pessoas ou mais, com sinal de 50%.</p></details>
+    <details class="fq-item"><summary><span class="m-text-4">Como é a massa?</span><span class="fq-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></summary><p class="m-text">Aberta à mão, fermentada por 24 horas [CONFIRMAR] com farinha italiana e assada no forno a lenha.</p></details>
+  </div>
+</section>
+<section id="talk" class="tk" data-8b-section="talk" aria-labelledby="talk-title">
+  <h2 id="talk-title" class="m-text-2 tk-title">Quem já provou.</h2>
+  <p class="tk-note m-text-5">Ainda sem avaliações publicadas aqui. [CONFIRMAR] trazer avaliações reais do Google das três casas.</p>
+  <div class="tk-board" data-8b-items>
+    <figure class="tk-quote m-surface" style="--talk-figure-tk-quote-translate-from: -190px; --talk-figure-tk-quote-translate-from-2: 90px; --talk-figure-tk-quote-rotate-from: -13deg; --talk-figure-tk-quote-translate-from-m: -57px; --talk-figure-tk-quote-translate-from-2-m: 27px; --talk-figure-tk-quote-rotate-from-m: -7.8deg"><blockquote><p class="m-text-7">Avaliação real do Google entra aqui. [CONFIRMAR]</p></blockquote><figcaption class="m-text-8">[CONFIRMAR] Cliente, SIG</figcaption></figure>
+    <figure class="tk-quote m-surface" style="--talk-figure-tk-quote-translate-from: 170px; --talk-figure-tk-quote-translate-from-2: 40px; --talk-figure-tk-quote-rotate-from: 11deg; --talk-figure-tk-quote-translate-from-m: 51px; --talk-figure-tk-quote-translate-from-2-m: 12px; --talk-figure-tk-quote-rotate-from-m: 6.6deg"><blockquote><p class="m-text-7">Avaliação real do Google entra aqui. [CONFIRMAR]</p></blockquote><figcaption class="m-text-8">[CONFIRMAR] Cliente, 105 Sul</figcaption></figure>
+    <figure class="tk-quote m-surface" style="--talk-figure-tk-quote-translate-from: -120px; --talk-figure-tk-quote-translate-from-2: 150px; --talk-figure-tk-quote-rotate-from: 9deg; --talk-figure-tk-quote-translate-from-m: -36px; --talk-figure-tk-quote-translate-from-2-m: 45px; --talk-figure-tk-quote-rotate-from-m: 5.4deg"><blockquote><p class="m-text-7">Avaliação real do Google entra aqui. [CONFIRMAR]</p></blockquote><figcaption class="m-text-8">[CONFIRMAR] Cliente, Vicente Pires</figcaption></figure>
+  </div>
+</section>
+<section id="visit" class="vs" data-8b-section="visit" aria-labelledby="visit-title">
+  <figure class="vs-photo vs-photo--ph" data-8b-motion="checks" data-8b-enter="85%"><img src="/img/logo.jpg" alt="Emblema da Sesconetto's: Família servindo, Est 2022" width="430" height="430" loading="lazy"><span class="ph-tag ph-tag--top">[FOTO] Salão de uma das casas à noite</span></figure>
+  <div class="vs-info">
+    <h2 id="visit-title" class="m-text-2" data-8b-motion="slam" data-8b-enter="82%">Peça em casa ou venha à mesa.</h2>
+    <div class="vs-facts">
+      <div><h3 class="m-text-8">Delivery</h3><dl class="vs-hours m-text-5"><div><dt>Entrega</dt><dd>40 a 60 min</dd></div><div><dt>Raio</dt><dd>até 8 km</dd></div><div><dt>Retirada</dt><dd>30 a 50 min</dd></div><div><dt>Pagamento</dt><dd>Pix e cartão</dd></div></dl></div>
+      <div><h3 class="m-text-8">Horário</h3><dl class="vs-hours m-text-5"><div><dt>Todos os dias</dt><dd>18h às 23h30</dd></div><div><dt>Nas três casas</dt><dd>mesmo horário</dd></div></dl></div>
+      <div><h3 class="m-text-8">Fale conosco</h3><a class="m-link" href="https://wa.me/5561983099551">WhatsApp SIG e 105 Sul</a><a class="m-link" href="https://wa.me/5561982205432">WhatsApp Vicente Pires</a><a class="m-link" href="https://instagram.com/sesconettospizzeria" rel="noopener">@sesconettospizzeria</a></div>
+    </div>
+    <div id="book" class="vs-cta m-surface">
+      <div class="vs-form__intro">
+        <h3 class="m-text-4">Bateu a fome? Peça agora.</h3>
+        <p class="m-text-5">Cardápio inteiro no delivery próprio. Pix ou cartão na entrega. [CONFIRMAR] link final do delivery.</p>
+      </div>
+      <a class="m-btn vs-cta__main" href="/delivery"><span class="m-btn__label">Pedir delivery</span><span class="m-btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></a>
+      <p class="vs-cta__alt m-text-5">Prefere mesa? Reserve no <a class="m-link" href="https://usetag.me/sesconettosig" rel="noopener">SIG</a>, na <a class="m-link" href="https://usetag.me/sesconettosnapoletana" rel="noopener">105 Sul</a> ou em <a class="m-link" href="https://usetag.me/sesconettospizzeria" rel="noopener">Vicente Pires</a>.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer id="footer" class="ft" data-8b-section="footer">
+  <div class="ft-strip" aria-hidden="true"><div class="ft-strip__track"></div></div>
+  <div class="ft-main">
+    <div class="ft-intro">
+      <p class="ft-brand">Sesconetto's</p>
+      <p class="m-text ft-line">Pizza napoletana contemporânea em Brasília. Família servindo amigos.</p>
+    </div>
+    <nav class="ft-col" aria-label="Rodapé">
+      <h2 class="m-text-8">A casa</h2>
+      <a class="m-link-2" href="#menu">Pizzas</a>
+      <a class="m-link-2" href="#pickles">A casa</a>
+      <a class="m-link-2" href="#room">Unidades</a>
+      <a class="m-link-2" href="#nights">Eventos</a>
+    </nav>
+    <div class="ft-col">
+      <h2 class="m-text-8">Pedidos</h2>
+      <a class="m-link-2" href="/delivery">Pedir delivery</a>
+      <a class="m-link-2" href="/cardapio">Cardápio</a>
+      <a class="m-link-2" href="/eventos">Eventos</a>
+      <a class="m-link-2" href="#faq">Perguntas</a>
+    </div>
+    <div class="ft-col">
+      <h2 class="m-text-8">Redes</h2>
+      <a class="m-link-2" href="https://instagram.com/sesconettospizzeria" rel="noopener">Instagram</a>
+      <a class="m-link-2" href="https://linktr.ee/Sesconettospizzeria" rel="noopener">Linktree</a>
+      <a class="m-link-2" href="https://wa.me/5561983099551">WhatsApp</a>
+    </div>
+  </div>
+  <p class="ft-small m-text-5">© 2026 Sesconetto's Pizzaria Napolitana. SIG, 105 Sul e Vicente Pires, Brasília/DF. Todos os dias, 18h às 23h30.</p>
+</footer>
+
+<script src="/prototipos/v6/js/09-animada.js" defer></script>
+</body>
+</html>

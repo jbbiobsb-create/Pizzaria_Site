@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>E · Cartaz · home Sesconetto's</title><link rel="stylesheet" href="/prototipos/v2/base.css"><style>
+body{background:#EFE6D4}
+.cartaz{position:relative;min-height:100svh;display:grid;overflow:hidden;background:#EFE6D4}
+@media(min-width:960px){.cartaz{grid-template-columns:44fr 56fr}}
+.cor{background:var(--tomate);color:#F6E9D6;padding:38px clamp(24px,4vw,56px);display:flex;flex-direction:column;justify-content:space-between;gap:40px;position:relative;z-index:2}
+.cor .topo{display:flex;flex-wrap:wrap;gap:8px 22px;font-weight:600;font-size:15px}
+.cor .topo b{font-family:var(--cond);font-size:22px;letter-spacing:.12em;margin-right:auto}
+.cor h1{font-family:var(--cond);font-weight:700;font-size:clamp(80px,11vw,190px);line-height:.78;letter-spacing:-.01em;color:#F6E9D6}
+.cor h1 span{display:block;font-family:var(--script);font-weight:400;font-size:.42em;line-height:1;color:var(--carvao);margin-left:.1em}
+.cor .rodape{display:grid;gap:16px}
+.cor .rodape p{font-size:18px;max-width:34ch}
+.cor .btn{background:var(--carvao);align-self:flex-start}
+.foto{position:relative;min-height:60svh;background:var(--carvao);overflow:hidden}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.15);mix-blend-mode:luminosity;opacity:.95}
+.foto::after{content:"";position:absolute;inset:0;background:var(--tomate);mix-blend-mode:multiply;opacity:.55}
+.foto .sol{position:absolute;z-index:2;right:8%;top:8%;width:clamp(120px,14vw,200px);aspect-ratio:1;border-radius:50%;background:#F2B544;mix-blend-mode:normal;display:grid;place-items:center;text-align:center;color:var(--carvao);font-family:var(--cond);font-weight:700;font-size:clamp(18px,1.8vw,26px);line-height:1;transform:rotate(10deg)}
+.foto .tira{position:absolute;z-index:2;left:-4%;bottom:12%;background:#EFE6D4;color:var(--carvao);font-family:var(--cond);font-weight:700;font-size:clamp(26px,3vw,44px);padding:8px 28px 8px 60px;transform:rotate(-4deg);letter-spacing:.04em}
+.faixas{display:grid}
+@media(min-width:900px){.faixas{grid-template-columns:repeat(3,1fr)}}
+.faixas a{padding:40px clamp(24px,3vw,44px);min-height:220px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;transition:filter .2s}
+.faixas a:hover{filter:brightness(1.08)}
+.faixas h2{font-family:var(--cond);font-weight:700;font-size:clamp(38px,3.6vw,56px);line-height:.9}
+.faixas p{font-size:16px;max-width:30ch}
+.f1{background:var(--carvao);color:#F6E9D6}.f2{background:#F2B544;color:var(--carvao)}.f3{background:#2F6B3F;color:#F6E9D6}
+</style></head><body><section class="cartaz"><div class="cor"><div class="topo"><b>SESCONETTO'S</b><a href="/delivery">Delivery</a><a href="/eventos">Eventos</a><a href="/promocoes">Promoções</a><a href="/lojas">Lojas</a></div>
+<h1><span>la vera</span>PIZZA<br>NAPO<br>LITANA</h1>
+<div class="rodape"><p>Forno a lenha, massa de 48 horas e três casas em Brasília.</p><a class="btn" href="/delivery">Pedir pizza</a></div></div>
+<div class="foto"><img src="/img/chef.jpg" alt="João Sesconetto com uma pizza" width="1058" height="1323" fetchpriority="high"><span class="sol">ACESO<br>HOJE<br>18H</span><span class="tira">BRASÍLIA, DESDE 2022</span></div></section>
+<section class="faixas"><a class="f1" href="/eventos#casamentos"><h2>SPOSI!</h2><p>Casar na Sesconetto's: mini wedding com o forno aceso, até 40 convidados.</p></a><a class="f2" href="/promocoes"><h2>MARTEDÌ</h2><p>Terça da Napolitana: grande com 20% no delivery. Promoção de exemplo.</p></a><a class="f3" href="/lojas"><h2>TRE CASE</h2><p>Vicente Pires, Asa Sul e SIG. Todos os dias, das 18h às 23h30.</p></a></section><nav class="proto-bar" aria-label="Versões"><a href="/prototipos/v3/home-a">A Caixa</a><a href="/prototipos/v3/home-b">B Mesa</a><a href="/prototipos/v3/home-c">C Fatias</a><a href="/prototipos/v3/home-d">D Forno</a><a href="/prototipos/v3/home-e" aria-current=page>E Cartaz</a><a href="/prototipos/v3/home-f">F Comanda</a></nav></body></html>

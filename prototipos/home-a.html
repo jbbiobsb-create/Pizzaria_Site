@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>A · Casa · protótipo home Sesconetto's</title><link rel="stylesheet" href="/prototipos/base.css"><style>
+.hd{position:sticky;top:0;z-index:20;background:var(--forno);color:#fff}
+.hd-in{display:flex;align-items:center;gap:20px;min-height:64px}
+.hd-logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:20px}
+.hd-logo img{width:36px;height:36px;border-radius:50%}
+.hd-nav{display:none;gap:22px;margin-left:auto;font-size:15px;color:var(--forno-texto-2)}
+.hd-nav a[aria-current]{color:#fff}
+.hd-nav a:hover{color:#fff}
+.hd-cta{margin-left:auto;min-height:40px;padding:0 16px;font-size:15px}
+@media(min-width:900px){.hd-nav{display:flex}.hd-cta{margin-left:8px}}
+.hd.claro{background:var(--papel);color:var(--tinta);border-bottom:1px solid var(--linha)}
+.hd.claro .hd-nav{color:var(--tinta-2)} .hd.claro .hd-nav a[aria-current]{color:var(--tinta)}
+.hd.trans{position:absolute;left:0;right:0;background:transparent}
+.ft{background:var(--forno);color:var(--forno-texto-2);padding:40px 0 96px;font-size:14px}
+.ft b{color:#fff;font-weight:600}
+.ft-g{display:grid;gap:20px}@media(min-width:768px){.ft-g{grid-template-columns:2fr 1fr 1fr 1fr}}
+
+.hero{position:relative;height:min(68svh,620px);background:var(--forno)}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.hero-leg{position:absolute;left:0;right:0;bottom:0;padding:20px 0;background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff}
+.hero-leg p{font-family:var(--serif);font-size:clamp(22px,3vw,34px);max-width:22ch}
+.aviso{background:var(--tomate);color:#fff;font-size:14px;text-align:center;padding:8px 16px}
+.aviso a{text-decoration:underline}
+.sec{padding:56px 0}
+.sec h2{font-size:clamp(28px,4vw,40px);margin-bottom:24px}
+.lojas{display:grid;gap:28px}
+@media(min-width:900px){.lojas{grid-template-columns:repeat(3,1fr)}}
+.loja img{aspect-ratio:4/3;width:100%;object-fit:cover;border-radius:4px;margin-bottom:14px}
+.loja h3{font-size:26px}
+.loja p{font-size:15px}
+.loja .acoes{display:flex;gap:16px;margin-top:10px;font-size:15px}
+.deliv{background:var(--papel-2)}
+.deliv .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;padding:28px 0}
+.deliv p{font-family:var(--serif);font-size:24px}
+.fam{display:grid;gap:28px;align-items:center}
+@media(min-width:900px){.fam{grid-template-columns:5fr 6fr;gap:64px}}
+.fam img{border-radius:4px;aspect-ratio:4/5;object-fit:cover;width:100%;max-height:560px}
+.fam blockquote{font-family:var(--serif);font-size:clamp(24px,3vw,32px);line-height:1.2;margin:12px 0 16px}
+.ev{border-top:1px solid var(--linha)}
+.ev .wrap{display:grid;gap:16px;padding:40px 0}
+@media(min-width:900px){.ev .wrap{grid-template-columns:1fr auto;align-items:end}}
+</style></head><body><p class="aviso">Exemplo de aviso: nesta terça, Napolitana grande com 20% no delivery. <a href="/promocoes">Ver promoções</a></p><header class="hd "><div class="wrap hd-in"><a class="hd-logo" href="#"><img src="/img/logo-96.webp" alt="" width="40" height="40"><span>Sesconetto's</span></a><nav class="hd-nav"><a href="#" aria-current=page>Home</a><a href="/delivery">Delivery</a><a href="/eventos">Eventos</a><a href="/promocoes">Promoções</a><a href="/lojas">Lojas</a></nav><a class="btn hd-cta" href="/delivery">Pedir pizza</a></div></header>
+<section class="hero"><img src="/img/hero-pizza-1600.webp" alt="Pizza napolitana sobre a mesa de toalha xadrez" width="1600" height="1067" fetchpriority="high">
+<div class="hero-leg"><div class="wrap"><p>Pizza napolitana de forno a lenha, em três casas de Brasília.</p></div></div></section>
+<section class="sec"><div class="wrap"><h2>Nossas casas</h2><div class="lojas"><article class="loja"><img src="/img/pizza-forno.jpg" alt="" loading="lazy" width="600" height="450"><h3>Vicente Pires</h3><p class="muted">Chácara 152, Conjunto 1, 12, Loja 1</p><p>A primeira casa, desde fevereiro de 2022. Até 40 pessoas em grupo.</p><p class="muted">Todos os dias, 18h às 23h30</p><div class="acoes"><a class="lnk" href="/reservas">Reservar</a><a class="lnk" href="#">Como chegar</a><a class="lnk" href="#">WhatsApp</a></div></article><article class="loja"><img src="/img/pizza-calabresa.jpg" alt="" loading="lazy" width="600" height="450"><h3>Asa Sul</h3><p class="muted">CLS 105 Bloco B</p><p>Na comercial da 105 Sul, desde dezembro de 2025.</p><p class="muted">Todos os dias, 18h às 23h30</p><div class="acoes"><a class="lnk" href="/reservas">Reservar</a><a class="lnk" href="#">Como chegar</a><a class="lnk" href="#">WhatsApp</a></div></article><article class="loja"><img src="/img/cardapio/san-polo-di-piave-600.webp" alt="" loading="lazy" width="600" height="450"><h3>SIG</h3><p class="muted">SIG Quadra 8, Lotes 2265/2275</p><p>Perto do Sudoeste, desde o segundo semestre de 2025.</p><p class="muted">Todos os dias, 18h às 23h30</p><div class="acoes"><a class="lnk" href="/reservas">Reservar</a><a class="lnk" href="#">Como chegar</a><a class="lnk" href="#">WhatsApp</a></div></article></div></div></section>
+<section class="deliv"><div class="wrap"><p>Em casa, a mesma pizza. Delivery próprio, sem iFood.</p><a class="btn" href="/delivery">Pedir pizza</a></div></section>
+<section class="sec"><div class="wrap fam"><img src="/img/chef-800.webp" alt="João Sesconetto segurando uma pizza" width="800" height="1000" loading="lazy">
+<div><p class="over">A família</p><blockquote>Massa aberta à mão, fermentação longa e o forno aceso todo dia.</blockquote><p class="muted">Texto curto do João sobre como a Sesconetto's começou em Vicente Pires, em 2022, e virou três casas. (Escrever com ele.)</p><p style="margin-top:16px"><a class="lnk" href="/historia">Nossa história</a></p></div></div></section>
+<section class="ev"><div class="wrap"><div><h2 style="font-size:32px">Casamentos, aniversários e grupos</h2><p class="muted">Pacote a partir de R$ 120 por pessoa, de 15 a 40 pessoas.</p></div><a class="btn linha" href="/eventos">Ver eventos</a></div></section><footer class="ft"><div class="wrap ft-g"><div><b>Sesconetto's Pizzeria</b><p>Pizza napolitana de forno a lenha. Todos os dias, das 18h às 23h30.</p></div><div><b>Vicente Pires</b><p>Chácara 152, Conjunto 1, 12</p></div><div><b>Asa Sul</b><p>CLS 105 Bloco B</p></div><div><b>SIG</b><p>SIG Quadra 8, Lotes 2265/2275</p></div></div></footer><nav class="proto-bar" aria-label="Versões"><a href="/prototipos">Pesquisa</a><a href="/prototipos/home-a" aria-current=page>A Casa</a><a href="/prototipos/home-b">B Ofício</a><a href="/prototipos/home-c">C Escolha</a><a href="/prototipos/home-d">D Lousa</a><a href="/prototipos/home-e">E Mesa</a><a href="/prototipos/home-f">F Celebre</a></nav></body></html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Gift card · Sesconetto's Pizzeria</title>
+  <meta name="description" content="Dê pizza de presente: gift card da Sesconetto's de R$ 30 a R$ 2.000, para usar no site em até 12 meses.">
+  <meta name="theme-color" content="#171717">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/img/icons/favicon-48.png">
+  <link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sesconetto's">
+  <link rel="preload" href="/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/api.js">
+  <link rel="modulepreload" href="js/supabase.js">
+  <link rel="modulepreload" href="js/util.js">
+  <link rel="modulepreload" href="js/icons.js">
+  <link rel="modulepreload" href="js/cart.js">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/pwa.js">
+  <link rel="modulepreload" href="js/repetir.js">
+  <link rel="modulepreload" href="js/fidelidade.js">
+  <link rel="modulepreload" href="js/institucional.js">
+</head>
+<body class="modo-site" data-inst="giftcard">
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <main id="conteudo" tabindex="-1">
+    <section class="inst-hero com-foto">
+      <img class="inst-foto" data-img-slot="topo-giftcard" src="img/hero-pizza.jpg" alt="" decoding="async" fetchpriority="high">
+      <div class="container">
+        <span class="inst-ic" data-icone="presente"></span>
+        <h1>Dê pizza de presente</h1>
+        <p>Um gift card da Sesconetto's vale em qualquer pedido pelo site, por 12 meses.</p>
+      </div>
+    </section>
+    <section class="secao ">
+      <div class="container inst-container">
+        <ol class="passos-gift">
+          <li><b>Escolha o valor</b><span class="muted small">De R$ 30 a R$ 2.000, quantos cartões quiser.</span></li>
+          <li><b>Pague pelo Pix</b><span class="muted small">A equipe confirma pelo WhatsApp e envia a chave.</span></li>
+          <li><b>Receba o código</b><span class="muted small">Um código GIFT-… por cartão, pronto para presentear.</span></li>
+          <li><b>Quem ganha, usa</b><span class="muted small">É só digitar o código no campo "cupom" ao fechar o pedido.</span></li>
+        </ol>
+        <div class="dois-col">
+          <div class="painel"><h2>Comprar gift card</h2><form data-form="giftcard" novalidate></form></div>
+          <div class="gift-preview" aria-hidden="true">
+            <div class="gift-cartao"><img src="img/logo-96.webp" alt="" width="40" height="40"><span class="gift-valor" data-gift-valor>R$ 100</span><span class="gift-para" data-gift-para>Para você</span><small>Sesconetto's Pizzeria</small></div>
+            <p class="small muted" style="margin-top:12px">Regras: vale para um pedido no site (entrega ou retirada), por 12 meses a partir da ativação. Se o pedido custar menos que o cartão, a diferença não vira troco nem saldo. Não é trocado por dinheiro.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="secao proximo-passo">
+      <div class="container inst-container">
+        <h2>Pizza para você também</h2>
+        <p class="muted">Peça pelo site, com entrega ou retirada em uma das três casas.</p>
+        <a class="btn btn-lg btn-outline" href="cardapio.html">Pedir pizza</a>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="js/pages/inst.js"></script>
+</body>
+</html>

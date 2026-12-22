@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Reservar mesa · Sesconetto's Pizzeria</title>
+  <meta name="description" content="Reserve sua mesa na Sesconetto's: pizza napolitana no forno a lenha, nas lojas da Asa Sul, SIG e Vicente Pires.">
+  <meta name="theme-color" content="#171717">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/img/icons/favicon-48.png">
+  <link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sesconetto's">
+  <link rel="preload" href="/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/api.js">
+  <link rel="modulepreload" href="js/supabase.js">
+  <link rel="modulepreload" href="js/util.js">
+  <link rel="modulepreload" href="js/icons.js">
+  <link rel="modulepreload" href="js/cart.js">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/pwa.js">
+  <link rel="modulepreload" href="js/repetir.js">
+  <link rel="modulepreload" href="js/fidelidade.js">
+  <link rel="modulepreload" href="js/institucional.js">
+</head>
+<body class="modo-site" data-inst="reservas">
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <main id="conteudo" tabindex="-1">
+    <section class="inst-hero com-foto">
+      <img class="inst-foto" data-img-slot="topo-reservas" src="img/pizza-forno.jpg" alt="" decoding="async" fetchpriority="high">
+      <div class="container">
+        <span class="inst-ic" data-icone="mesa"></span>
+        <h1>Sua mesa no forno a lenha</h1>
+        <p>Salão com forno a lenha e a pizza saindo na hora. Todos os dias, a partir das 18:00.</p>
+      </div>
+    </section>
+    <section class="secao ">
+      <div class="container inst-container">
+        <div class="painel reserva-cta">
+          <p data-texto-reservas class="lead">Escolha a casa: a reserva abre na TagMe.</p>
+          <a class="btn btn-lg btn-block" href="#" data-reservar target="_blank" rel="noopener"><span class="ic-w" data-icone="calendario"></span>Reservar agora</a>
+          <div class="reserva-lojas" data-reserva-lojas hidden></div>
+          <p class="small muted center" data-reservar-nota>Você vai para a página de reservas (TagMe) em outra aba.</p>
+        </div>
+        <div class="secao-titulo" style="margin-top:28px"><h2>Nossas lojas</h2></div>
+        <div class="lojas-grid" id="lojas" data-lojas><div class="skeleton" style="min-height:140px"></div><div class="skeleton" style="min-height:140px"></div><div class="skeleton" style="min-height:140px"></div></div>
+        <div class="dicas">
+          <div><b>Grupos de 15 pessoas ou mais</b><p class="small muted">Para mais de 15 pessoas ou espaço reservado, fale com a gente em <a class="link-acao" href="eventos.html">Eventos e festas</a>.</p></div>
+        </div>
+      </div>
+    </section>
+    <section class="secao proximo-passo">
+      <div class="container inst-container">
+        <h2>A mesma pizza, em casa</h2>
+        <p class="muted">Peça pelo site, sem cadastro, com entrega ou retirada.</p>
+        <a class="btn btn-lg btn-outline" href="cardapio.html">Pedir pizza</a>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="js/pages/inst.js"></script>
+</body>
+</html>
