@@ -1796,15 +1796,6 @@ html.anima .revelar { opacity: 0; transform: translateY(24px); transition: opaci
 html.anima .revelar.visivel { opacity: 1; transform: none; }
 html.anima .revelar.atraso-1 { transition-delay: .08s; } html.anima .revelar.atraso-2 { transition-delay: .16s; } html.anima .revelar.atraso-3 { transition-delay: .24s; }
 
-/* faixa de números (home e eventos) */
-.numeros { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 16px; }
-.numero { display: grid; gap: 4px; }
-.numero b { font-family: var(--f-display); font-weight: 400; font-size: 44px; line-height: 1; color: var(--tomate); font-variant-numeric: tabular-nums; }
-.numero span { font-size: 14px; color: var(--tinta-2); }
-.secao-numeros.escura { background: var(--forno); color: var(--forno-texto); }
-.secao-numeros.escura .numero b { color: var(--brasa); }
-.secao-numeros.escura .numero span { color: var(--forno-texto-2); }
-@media (min-width: 768px) { .numeros { grid-template-columns: repeat(4, 1fr); } .numero b { font-size: 56px; } }
 
 /* ===== Eventos: escolha rápida e casamentos ===== */
 .escolha-titulo { font-size: 25px; margin-bottom: 14px; }
@@ -1829,10 +1820,7 @@ html.anima .revelar.atraso-1 { transition-delay: .08s; } html.anima .revelar.atr
 .casamento-lista { display: grid; gap: 8px; }
 .casamento-lista li { display: flex; gap: 10px; align-items: flex-start; color: rgba(255,255,255,.9); }
 .casamento-lista .i { width: 20px; height: 20px; color: var(--brasa); flex: none; margin-top: 2px; }
-.casamento .numeros-3 { grid-template-columns: repeat(3, 1fr); margin: 8px 0; width: 100%; }
-.casamento .numero b { color: var(--brasa); font-size: 36px; }
-.casamento .numero span { color: var(--forno-texto-2); font-size: 13px; }
-@media (min-width: 900px) { .casamento-grade { grid-template-columns: 5fr 7fr; gap: 56px; } .casamento-txt h2 { font-size: 56px; } .casamento .numero b { font-size: 44px; } }
+@media (min-width: 900px) { .casamento-grade { grid-template-columns: 5fr 7fr; gap: 56px; } .casamento-txt h2 { font-size: 56px; } }
 .cadastro-cliente { display: grid; gap: 12px; }
 .cadastro-cliente h2 { font-size: 31px; }
 .form-cadastro { display: grid; gap: 4px; }
