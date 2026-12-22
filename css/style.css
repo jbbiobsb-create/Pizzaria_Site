@@ -1760,7 +1760,7 @@ b, strong, th { font-weight: 600; }
 .hero-pontos { display: flex; gap: 2px; }
 .hero-pontos button { width: 32px; height: 44px; display: grid; place-items: center; }
 .hero-pontos i { display: block; width: 24px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.35); overflow: hidden; position: relative; }
-.hero-pontos .ativo i::after { content: ""; position: absolute; inset: 0; background: var(--forno-texto); transform-origin: left; animation: progresso-banner 6.5s linear forwards; }
+.hero-pontos .ativo i::after { content: ""; position: absolute; inset: 0; background: var(--forno-texto); transform-origin: left; animation: progresso-banner 4s linear forwards; }
 .hero-rotativo.pausado .hero-pontos .ativo i::after { animation: none; }
 @keyframes progresso-banner { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .hero-pontos .ativo i::after { animation: none; } }

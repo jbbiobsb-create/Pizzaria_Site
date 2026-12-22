@@ -7,7 +7,7 @@ import { icone } from './icons.js';
 import { linkSeguro, imagemSegura, externo } from './institucional.js';
 import { BANNERS_EXEMPLO, PROMOS_EXEMPLO } from './conteudo.js';
 
-const TEMPO = 6500;
+const TEMPO = 4000;
 const reduzido = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // banners do painel (ativos e no período: o site_conteudo já filtra); sem nenhum, os exemplos (se ligados no painel)
