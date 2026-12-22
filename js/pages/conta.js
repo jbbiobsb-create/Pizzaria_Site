@@ -5,6 +5,7 @@ import { montarLayout, montarFooter, config } from '../ui.js';
 import { fidelidadeSaldo } from '../api.js';
 import { qs, esc, brl, toast, mascaraTelefone, soDigitos, lerLS, dataHoraBR, param } from '../util.js';
 import { LS } from '../config.js';
+import { montarCadastro } from '../cadastro.js';
 import { icone } from '../icons.js';
 import { ultimoPedidoLocal, itensDoUltimoPedido, repetirItens, mensagemRepetir } from '../repetir.js';
 import {
@@ -14,6 +15,7 @@ import {
 } from '../fidelidade.js';
 
 montarLayout({ pagina: 'conta', subheader: false });
+montarCadastro(qs('[data-cadastro]'));
 montarFooter();
 
 const raiz = qs('[data-raiz]');

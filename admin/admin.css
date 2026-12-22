@@ -91,3 +91,10 @@ main { padding: 16px; }
 .dados dd { overflow-wrap: anywhere; }
 .lead-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
 .lead-acoes input[data-notas], .lead-acoes input[data-resposta] { flex: 1 1 260px; }
+.imagens-site { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); max-width: 1100px; }
+.img-slot { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--linha); border-radius: 12px; background: var(--branco, #fff); }
+.img-slot img { width: 112px; height: 76px; object-fit: cover; border-radius: 8px; background: #eee; }
+.img-slot b { display: block; font-size: .95rem; }
+.img-slot small { display: block; margin-bottom: 6px; }
+.img-slot .botoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.img-slot label.btn { cursor: pointer; }

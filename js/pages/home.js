@@ -1,6 +1,7 @@
 import { montarLayout, montarFooter, config, enderecoLoja, horarioHoje, proximaAbertura, fornoTexto } from '../ui.js';
 import { carregarCardapio, siteConteudo } from '../api.js';
 import { montarCarrossel, avaliacoesHTML } from '../institucional.js';
+import { bannersParaMostrar } from '../hero.js';
 import { cardSabor, cardProduto, ativarAddRapido, atualizarSteppers } from '../cards.js';
 import * as cart from '../cart.js';
 import { qs, qsa, esc, resumoHorario, whatsappLink, brl, toast, lerLS, faixaMin, rotuloPagamento, track } from '../util.js';
@@ -126,8 +127,8 @@ qs('[data-ver-cardapio]')?.addEventListener('click', () => track('ver_cardapio',
 // promoções (banners do painel) e avaliações aprovadas
 (async () => {
   try {
-    const site = await siteConteudo();
-    montarCarrossel(qs('[data-banners]'), site.banners);
+    const [site, c] = await Promise.all([siteConteudo(), config().catch(() => ({}))]);
+    montarCarrossel(qs('[data-banners]'), bannersParaMostrar(site, c));
     const av = site.avaliacoes;
     if (av?.total && av.lista?.length) {
       qs('[data-home-avaliacoes] [data-avaliacoes]').innerHTML = avaliacoesHTML(av, { limite: 3 });

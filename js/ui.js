@@ -1,5 +1,6 @@
 // Componentes compartilhados: header (com a pill de endereço), subheader, tab bar, barra "Fechar pedido", footer,
 // bottom sheets (entrega/retirada, upsell) com puxador, arraste para fechar e rodapé fixo.
+import { ligarMovimento } from './movimento.js';
 import * as cart from './cart.js';
 import { carregarCardapio, buscarCep, geocodificar, calcularEntrega } from './api.js';
 import { brl, esc, qs, qsa, mascaraCep, resumoHorario, whatsappLink, soDigitos, toast, lerLS, gravarLS, faixaMin, debounce, track } from './util.js';
@@ -38,11 +39,16 @@ export function enderecoLoja(l) {
 let COM_SACOLA = true;
 // modo 'site' (institucional: home da marca, reservas, eventos…) ou 'delivery' (cardápio → sacola → pedido).
 // Os dois caminhos da Sesconetto's, como dois tipos de cliente: quem pede em casa e quem vem ao restaurante.
+// Barra principal (igual no site e no delivery, no header e na tabbar do celular): Home, Delivery, Eventos,
+// Promoções e Lojas. O resto mora no menu sanduíche. O 4º campo lista as páginas que acendem o item.
 export const MENU_SITE = [
-  ['index.html#restaurantes', 'restaurantes', 'Restaurantes'], ['cardapio.html', 'cardapio', 'Cardápio'],
-  ['eventos.html', 'eventos', 'Eventos'], ['giftcard.html', 'giftcard', 'Gift card'],
-  ['historia.html', 'historia', 'Nossa história', 'nav-extra'], ['blog.html', 'blog', 'Blog', 'nav-extra'],
+  ['index.html', 'inicio', 'Home', ['inicio'], 'casa'],
+  ['delivery.html', 'home', 'Delivery', ['home', 'cardapio', 'produto', 'checkout', 'pedido'], 'moto'],
+  ['eventos.html', 'eventos', 'Eventos', ['eventos', 'empresas', 'vivencia'], 'brinde'],
+  ['promocoes.html', 'promocoes', 'Promoções', ['promocoes', 'giftcard', 'conta'], 'cupom'],
+  ['lojas.html', 'lojas', 'Lojas', ['lojas', 'loja', 'reservas'], 'pin'],
 ];
+const ativoNav = (item, pagina) => item[3].includes(pagina);
 export function montarLayout({ pagina = '', subheader = true, sacola = true, modo = 'delivery' } = {}) {
   const cache = lerLS(LS.cardapio)?.dados;
   const c = cache?.config || {};
@@ -55,9 +61,9 @@ export function montarLayout({ pagina = '', subheader = true, sacola = true, mod
   document.body.classList.toggle('modo-site', site);
   document.body.classList.toggle('tem-sub', !!subheader); // espaço do subheader fixo (o HTML já traz a classe: sem salto)
   document.body.dataset.pagina = pagina;
-  const link = ([h, id, rot, cls = '']) => `<a href="${h}" class="${cls}${pagina === id ? ' ativo' : ''}"${pagina === id ? ' aria-current="page"' : ''}>${rot}</a>`;
+  const link = (it) => (ativoNav(it, pagina) ? `<a href="${it[0]}" class="ativo" aria-current="page">${it[2]}</a>` : `<a href="${it[0]}">${it[2]}</a>`);
   // no delivery, "Início" volta para a home da marca (index); a home do delivery é "Delivery"
-  const nav = site ? MENU_SITE : [['index.html', 'inicio', 'Início'], ['delivery.html', 'home', 'Delivery'], ['cardapio.html', 'cardapio', 'Cardápio'], ['cardapio.html#combos', 'combos', 'Combos'], ['pedido.html', 'pedido', 'Meu pedido'], ['promocoes.html', 'promocoes', 'Cupons', 'nav-extra']];
+  const nav = MENU_SITE;
   const header = `
   <header class="header${site ? ' header-site' : ''}">
     <div class="container">
@@ -83,20 +89,10 @@ export function montarLayout({ pagina = '', subheader = true, sacola = true, mod
       </div>
       <div class="status-loja" data-status-loja role="status"><i aria-hidden="true"></i><span>…</span></div>
   </div></div><div data-faixa-fechada></div>` : ''}`;
-  const aba = (href, id, ic, rot, extra = '') => `<a href="${href}" class="${pagina === id ? 'ativo' : ''}" ${pagina === id ? 'aria-current="page"' : ''}>${icone(ic)}${rot}${extra}</a>`;
-  const tabbar = site ? `
+  // tabbar do celular: os mesmos 5 itens do header; o menu sanduíche fica no header
+  const tabbar = `
   <nav class="tabbar tabbar-site" aria-label="Navegação principal">
-    ${aba('index.html', 'inicio', 'casa', 'Início')}
-    <a href="delivery.html" class="aba-destaque">${icone('moto')}Delivery</a>
-    ${aba('reservas.html', 'reservas', 'mesa', 'Reservar')}
-    <button type="button" data-abrir-menu aria-haspopup="dialog">${icone('menu')}Menu</button>
-  </nav>` : `
-  <nav class="tabbar tabbar-site" aria-label="Navegação principal">
-    ${aba('index.html', 'inicio', 'casa', 'Início')}
-    ${aba('delivery.html', 'home', 'moto', 'Delivery')}
-    ${aba('cardapio.html', 'cardapio', 'pizza', 'Cardápio')}
-    ${aba('checkout.html', 'checkout', 'sacola', 'Sacola', '<span class="badge" data-badge></span>')}
-    <button type="button" data-abrir-menu aria-haspopup="dialog">${icone('menu')}Menu</button>
+    ${MENU_SITE.map((it) => { const on = ativoNav(it, pagina); return `<a href="${it[0]}"${on ? ' class="ativo" aria-current="page"' : ''}>${icone(it[4])}${it[2]}</a>`; }).join('')}
   </nav>`;
   document.body.insertAdjacentHTML('afterbegin', header);
   const skip = qs('.skip-link'); if (skip) document.body.prepend(skip);
@@ -111,9 +107,11 @@ export function montarLayout({ pagina = '', subheader = true, sacola = true, mod
   qsa('[data-abrir-entrega]').forEach((b) => b.addEventListener('click', () => abrirModalEntrega()));
   qsa('[data-seg] button').forEach((b) => b.addEventListener('click', () => abrirModalEntrega(b.dataset.tipo)));
   atualizarSubheader();
-  config().then((c) => { atualizarSubheader(); pintarForno(c); }).catch(() => {});
+  if (cache?.config) aplicarImagens(cache.config);
+  config().then((c) => { atualizarSubheader(); pintarForno(c); aplicarImagens(c); }).catch(() => {});
   observarFixos();
   ajustarNav();
+  requestAnimationFrame(() => ligarMovimento());
   iniciarPWA(); // service worker, banner "Instalar app" e push (js/pwa.js)
 }
 
@@ -193,7 +191,7 @@ export function montarFooter() {
         <div>
           <h2 class="footer-titulo">A Sesconetto's</h2>
           <a href="historia.html">Nossa história</a>
-          <a href="index.html#restaurantes">Nossas casas</a>
+          <a href="lojas.html">Nossas lojas</a>
           <a href="reservas.html">Reservar mesa</a>
           <a href="eventos.html">Eventos e Pacote para grupos</a>
           <a href="vivencia.html">Vivência: curso de pizza</a>
@@ -313,6 +311,19 @@ export function pintarForno(c) {
 export function listaNatural(nomes) {
   const n = (nomes || []).filter(Boolean);
   return n.length < 2 ? (n[0] || '') : `${n.slice(0, -1).join(', ')} e ${n[n.length - 1]}`;
+}
+
+// Fotos trocadas pelo painel (config.institucional.imagens = { slot: url }). Cada elemento com data-img-slot
+// recebe a nova foto; num <picture>, as <source> saem para o navegador usar a foto nova. Só aceita https:// ou img/.
+export function aplicarImagens(c, raiz = document) {
+  const mapa = c?.institucional?.imagens; if (!mapa || typeof mapa !== 'object') return;
+  qsa('[data-img-slot]', raiz).forEach((el) => {
+    const u = String(mapa[el.dataset.imgSlot] || '').trim();
+    if (!(/^https:\/\/[^\s"'<>()]+$/i.test(u) || /^\/?img\/[a-z0-9._/-]+$/i.test(u))) return;
+    const img = el.tagName === 'IMG' ? el : el.querySelector('img'); if (!img || img.getAttribute('src') === u) return;
+    const pic = img.closest('picture'); if (pic) pic.querySelectorAll('source').forEach((x) => x.remove());
+    img.removeAttribute('srcset'); img.src = u;
+  });
 }
 
 export function atualizarSubheader() {
@@ -463,8 +474,8 @@ function sheetHTML(id, { titulo, sub = '', corpo, rodape = '' }) {
 // menu completo do site (aba "Menu" no celular)
 function menuSiteHTML(pagina) {
   const grupos = [
-    ['Peça ou venha', [['delivery.html', 'moto', 'Delivery e retirada'], ['cardapio.html', 'pizza', 'Cardápio'], ['reservas.html', 'mesa', 'Reservar mesa'], ['index.html#restaurantes', 'pin', 'Nossas casas']]],
-    ['Experiências', [['eventos.html', 'brinde', 'Eventos e Pacote para grupos'], ['vivencia.html', 'chef', 'Vivência: curso de pizza'], ['giftcard.html', 'presente', 'Gift card'], ['empresas.html', 'predio', 'Para empresas']]],
+    ['Peça ou venha', [['delivery.html', 'moto', 'Delivery e retirada'], ['cardapio.html', 'pizza', 'Cardápio'], ['reservas.html', 'mesa', 'Reservar mesa'], ['lojas.html', 'pin', 'Nossas lojas']]],
+    ['Experiências', [['eventos.html#casamentos', 'brinde', 'Casamentos'], ['eventos.html', 'usuario', 'Eventos e Pacote para grupos'], ['vivencia.html', 'chef', 'Vivência: curso de pizza'], ['giftcard.html', 'presente', 'Gift card'], ['empresas.html', 'predio', 'Para empresas']]],
     ['Vantagens', [['promocoes.html', 'cupom', 'Clube e promoções'], ['conta.html', 'moeda', 'Meu cashback'], ['pedido.html', 'relogio', 'Acompanhar pedido']]],
     ["Sesconetto's", [['historia.html', 'info', 'Nossa história'], ['blog.html', 'nota', 'Blog'], ['sobre.html', 'telefone', 'Contato e avaliações'], ['trabalhe-conosco.html', 'maleta', 'Trabalhe conosco']]],
   ];

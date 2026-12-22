@@ -50,6 +50,7 @@
         <button data-aba="site">Site</button>
         <button data-aba="contatos">Contatos <span class="badge" data-badge-contatos></span></button>
         <button data-aba="avaliacoes">Avaliações</button>
+        <button data-aba="clientes">Clientes</button>
       </nav>
       <div class="topo-dir">
         <label class="switch" title="Fecha a loja para novos pedidos imediatos"><input type="checkbox" data-forcar-fechada><span data-forcar-txt>Loja aberta</span></label>
@@ -168,7 +169,11 @@
           <button class="btn" type="submit">Salvar</button>
         </form>
 
-        <h2 style="margin-top:28px">Banners rotativos (home e Clube e promoções)</h2>
+        <h2 style="margin-top:28px">Banners rotativos (home, delivery e promoções)</h2>
+        <form class="painel" data-form-exemplos style="max-width:760px;margin-bottom:12px">
+          <label class="check" style="margin:0"><input type="checkbox" name="mostrar_exemplos"> Mostrar banners e promoções de exemplo enquanto não houver banner cadastrado</label>
+          <small class="muted">Os exemplos são fictícios (Terça da Napolitana, Quarta do meio a meio…). Desligue antes de divulgar o site, ou cadastre banners de verdade: o primeiro banner ativo tira os exemplos do ar.</small>
+        </form>
         <form class="painel" data-form-banner style="max-width:760px">
           <div class="linha-campos"><div class="campo"><label>Título *</label><input name="titulo" maxlength="80" required></div><div class="campo"><label>Subtítulo</label><input name="subtitulo" maxlength="160"></div></div>
           <div class="campo"><label>Imagem <span class="muted">JPG, PNG ou WebP até 5 MB · ideal 1600×600</span></label><div class="upload"><input type="file" accept="image/jpeg,image/png,image/webp" data-arquivo><input name="imagem_url" placeholder="ou cole um link https://"></div><div class="preview" data-preview></div></div>
@@ -178,6 +183,10 @@
           <div class="botoes"><button class="btn" type="submit">Criar banner</button><button class="btn btn-ghost" type="button" data-cancelar hidden>Cancelar edição</button></div>
         </form>
         <div class="tabela" data-banners-lista style="margin-top:12px"></div>
+
+        <h2 style="margin-top:28px">Imagens do site</h2>
+        <p class="muted small" style="max-width:760px">Troque qualquer foto do site: envie a nova imagem (JPG, PNG ou WebP até 5 MB) e ela aparece no lugar da original. "Voltar à original" desfaz. Para fotos grandes, use pelo menos 1600 px de largura.</p>
+        <div class="imagens-site" data-imagens-site><p class="muted small">Carregando…</p></div>
 
         <h2 style="margin-top:28px">Agenda de eventos</h2>
         <form class="painel" data-form-evento style="max-width:760px">
@@ -201,6 +210,17 @@
         <h2 style="margin-top:28px">Gift cards</h2>
         <p class="small muted">Fluxo: cliente pede no site → a equipe manda o Pix pelo WhatsApp → quando o Pix cair, "ativar" gera os códigos (cupons de uso único, 12 meses) e abre o WhatsApp com a mensagem pronta.</p>
         <div class="tabela" data-giftcards-lista style="margin-top:12px"></div>
+      </section>
+
+      <section data-secao="clientes" hidden>
+        <h2>Clientes cadastrados pelo site</h2>
+        <div class="filtros-adm">
+          <input type="search" data-busca-cliente placeholder="Buscar nome, celular ou bairro" maxlength="60">
+          <label class="check" style="margin:0"><input type="checkbox" data-so-ofertas> Só quem aceita promoções</label>
+          <button class="btn btn-sm btn-ghost" type="button" data-exportar-clientes>Baixar planilha (CSV)</button>
+        </div>
+        <p class="small muted" data-total-clientes></p>
+        <div class="tabela" data-clientes-lista style="margin-top:12px"></div>
       </section>
 
       <section data-secao="avaliacoes" hidden>

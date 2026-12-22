@@ -9,12 +9,12 @@
  *  - Imagens e fontes locais: stale-while-revalidate.
  *  - Supabase, ViaCEP, Nominatim, Google Maps e /admin: NUNCA passam pelo cache (o SW nem intercepta).
  */
-const VERSAO = '2026-12-19-2';
+const VERSAO = '2026-12-22-1';
 const CACHE_APP = 'app-' + VERSAO;
 const CACHE_MIDIA = 'midia-v1';   // imagens e fontes (sobrevive à troca de versão)
 
 // Páginas pelo caminho limpo (Vercel cleanUrls); localmente o arquivo .html é tentado como reserva.
-const PAGINAS = ['/', '/delivery', '/cardapio', '/produto', '/carrinho', '/checkout', '/pedido', '/conta', '/offline', '/reservas', '/eventos', '/empresas', '/giftcard', '/promocoes', '/trabalhe-conosco', '/sobre', '/historia', '/blog', '/post', '/vivencia', '/loja', '/privacidade', '/termos', '/cookies'];
+const PAGINAS = ['/', '/delivery', '/cardapio', '/produto', '/carrinho', '/checkout', '/pedido', '/conta', '/offline', '/reservas', '/eventos', '/empresas', '/giftcard', '/promocoes', '/trabalhe-conosco', '/sobre', '/historia', '/blog', '/post', '/vivencia', '/loja', '/lojas', '/privacidade', '/termos', '/cookies'];
 const ARQUIVOS = [
   '/css/style.css', '/manifest.webmanifest',
   '/js/pre.js', '/js/config.js', '/js/util.js', '/js/icons.js', '/js/supabase.js', '/js/api.js', '/js/cart.js', '/js/cards.js', '/js/repetir.js', '/js/ui.js', '/js/pwa.js', '/js/institucional.js', '/js/conteudo.js',

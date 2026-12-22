@@ -5,7 +5,8 @@ import { siteConteudo, carregarCardapio } from '../api.js';
 import { qs, qsa, esc, brl, faixaMin, resumoHorario, track } from '../util.js';
 import { hidratarIcones } from '../icons.js';
 import { fotoHTML, nomeCurto, descricaoCurta, tamanhosDoSabor } from '../cards.js';
-import { montarCarrossel, avaliacoesHTML, linkReservas, lojasHTML, imprensaHTML } from '../institucional.js';
+import { avaliacoesHTML, linkReservas, lojasHTML, imprensaHTML } from '../institucional.js';
+import { montarHero, bannersParaMostrar, promosParaMostrar, promosHTML } from '../hero.js';
 import { cfgFidelidade, programaAtivo, nivelBase, nivelTopo } from '../fidelidade.js';
 
 montarLayout({ pagina: 'inicio', modo: 'site' });
@@ -56,17 +57,17 @@ qsa('[data-reservar-hero]').forEach((a) => a.addEventListener('click', () => tra
   } catch { el.closest('.secao').hidden = true; }
 })();
 
-// banners do painel + avaliações aprovadas
+// banner rotativo + promoções da semana (painel ou exemplos) + avaliações aprovadas
 (async () => {
-  try {
-    const site = await siteConteudo();
-    montarCarrossel(qs('[data-banners]'), site.banners);
-    qs('.secao-banners').hidden = qs('[data-banners]').hidden;
-    const av = site.avaliacoes;
-    if (av?.total && av.lista?.length) {
-      qs('[data-home-avaliacoes] [data-avaliacoes]').innerHTML = avaliacoesHTML(av, { limite: 3 });
-      qs('[data-home-avaliacoes]').hidden = false;
-      hidratarIcones();
-    }
-  } catch { /* opcional */ }
+  let site = {}; let c = {};
+  try { [site, c] = await Promise.all([siteConteudo().catch(() => ({})), config().catch(() => ({}))]); } catch { /* opcional */ }
+  montarHero(qs('[data-hero]'), bannersParaMostrar(site, c));
+  const promos = promosParaMostrar(site, c);
+  if (promos.length) { qs('[data-promos-home]').innerHTML = promosHTML(promos, { limite: 3 }); qs('[data-secao-promos]').hidden = false; }
+  const av = site.avaliacoes;
+  if (av?.total && av.lista?.length) {
+    qs('[data-home-avaliacoes] [data-avaliacoes]').innerHTML = avaliacoesHTML(av, { limite: 3 });
+    qs('[data-home-avaliacoes]').hidden = false;
+    hidratarIcones();
+  }
 })();

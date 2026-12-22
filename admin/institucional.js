@@ -1,6 +1,7 @@
 // Painel: área institucional (banners, eventos, reservas/TagMe, contatos e leads, gift cards, avaliações)
 import { supabase } from './supabase.js';
 import { qs, qsa, esc, brl, toast, dataHoraBR, whatsappLink, mascaraTelefone } from '../js/util.js';
+import { IMAGENS_SITE } from '../js/conteudo.js';
 
 const TIPOS = { evento: 'Evento', empresa: 'Empresa', giftcard: 'Gift card', trabalhe: 'Trabalhe conosco', contato: 'Contato' };
 const STATUS_CT = { novo: 'Novo', em_andamento: 'Em andamento', concluido: 'Concluído', arquivado: 'Arquivado' };
@@ -64,7 +65,50 @@ export async function carregarSite() {
       </div>
     </fieldset>`;
   }).join('') || '<p class="muted small">Nenhuma loja cadastrada.</p>';
+  const fx = qs('[data-form-exemplos]'); if (fx) fx.mostrar_exemplos.checked = configAtual.mostrar_exemplos !== false;
+  pintarImagens();
   await Promise.all([listarBanners(), listarEventos()]);
+}
+
+// grava só uma chave de config.institucional, relendo o valor atual do banco antes (não apaga o que outra aba salvou)
+async function salvarInstitucional(mudar, msg) {
+  const { data: c, error: e1 } = await supabase.from('config').select('institucional').eq('id', 1).single();
+  if (e1) { toast('Erro: ' + e1.message, 'erro'); return false; }
+  const institucional = mudar({ ...(c?.institucional || {}) });
+  const { error } = await supabase.from('config').update({ institucional }).eq('id', 1);
+  if (error) { toast('Erro: ' + error.message, 'erro'); return false; }
+  configAtual = institucional; if (msg) toast(msg); return true;
+}
+qs('[data-form-exemplos]')?.addEventListener('change', (ev) => {
+  const v = ev.target.checked;
+  salvarInstitucional((x) => ({ ...x, mostrar_exemplos: v }), v ? 'Exemplos ligados' : 'Exemplos desligados');
+});
+
+// ------------------------------------------------------------------ imagens do site (config.institucional.imagens)
+function pintarImagens() {
+  const box = qs('[data-imagens-site]'); if (!box) return;
+  const atuais = configAtual?.imagens || {};
+  box.innerHTML = IMAGENS_SITE.map(([slot, rotulo, padrao]) => {
+    const u = atuais[slot]; const trocada = u && IMG_OK.test(u);
+    return `<div class="img-slot" data-slot="${esc(slot)}">
+      <img src="${esc(trocada ? u : '/' + padrao.replace(/^\//, ''))}" alt="" loading="lazy">
+      <div><b>${esc(rotulo)}</b><small class="muted">${trocada ? 'Foto trocada' : 'Foto original'}</small>
+        <div class="botoes"><label class="btn btn-sm">Trocar foto<input type="file" accept="image/jpeg,image/png,image/webp" data-trocar hidden></label>
+        ${trocada ? '<button type="button" class="btn btn-sm btn-ghost" data-original>Voltar à original</button>' : ''}</div></div>
+    </div>`;
+  }).join('');
+  qsa('[data-trocar]', box).forEach((inp) => inp.addEventListener('change', async () => {
+    const slot = inp.closest('[data-slot]').dataset.slot; const f = inp.files[0]; if (!f) return;
+    inp.disabled = true; toast('Enviando foto…');
+    try {
+      const url = await enviarImagem(f);
+      if (await salvarInstitucional((x) => ({ ...x, imagens: { ...(x.imagens || {}), [slot]: url } }), 'Foto trocada. Ela aparece no site em instantes.')) pintarImagens();
+    } catch (e) { toast(e.message, 'erro', 4000); } finally { inp.disabled = false; inp.value = ''; }
+  }));
+  qsa('[data-original]', box).forEach((b) => b.addEventListener('click', async () => {
+    const slot = b.closest('[data-slot]').dataset.slot;
+    if (await salvarInstitucional((x) => { const im = { ...(x.imagens || {}) }; delete im[slot]; return { ...x, imagens: im }; }, 'Foto original de volta')) pintarImagens();
+  }));
 }
 
 qs('[data-form-reservas]')?.addEventListener('submit', async (ev) => {
@@ -326,3 +370,36 @@ async function atualizarAv(el, campos) {
   if ('aprovado' in campos) el.closest('.lead').classList.toggle('novo', !campos.aprovado);
   toast('Salvo');
 }
+
+// ------------------------------------------------------------------ clientes cadastrados (RLS: só equipe com 2FA)
+let clientes = [];
+export async function carregarClientes() {
+  const { data, error } = await supabase.from('clientes')
+    .select('telefone, nome, email, nascimento, bairro, aceita_ofertas, cadastrado_em')
+    .not('cadastrado_em', 'is', null).order('cadastrado_em', { ascending: false }).limit(2000);
+  if (error) { toast('Erro ao carregar clientes', 'erro'); return; }
+  clientes = data || []; renderClientes();
+}
+function clientesFiltrados() {
+  const q = (qs('[data-busca-cliente]')?.value || '').trim().toLowerCase(); const so = qs('[data-so-ofertas]')?.checked;
+  return clientes.filter((c) => (!so || c.aceita_ofertas) && (!q || [c.nome, c.telefone, c.bairro, c.email].some((v) => String(v || '').toLowerCase().includes(q))));
+}
+function renderClientes() {
+  const lista = clientesFiltrados(); const el = qs('[data-clientes-lista]'); if (!el) return;
+  qs('[data-total-clientes]').textContent = `${lista.length} de ${clientes.length} cliente(s)`;
+  el.innerHTML = lista.length ? `<table><thead><tr><th>Nome</th><th>Celular</th><th>E-mail</th><th>Aniversário</th><th>Bairro</th><th>Promoções</th><th>Cadastro</th></tr></thead><tbody>${lista.map((c) => `<tr>
+    <td>${esc(c.nome || '')}</td><td><a href="${esc(whatsappLink('55' + c.telefone, ''))}" target="_blank" rel="noopener noreferrer">${esc(mascaraTelefone(c.telefone))}</a></td>
+    <td>${esc(c.email || '')}</td><td>${c.nascimento ? esc(c.nascimento.split('-').reverse().slice(0, 2).join('/')) : ''}</td>
+    <td>${esc(c.bairro || '')}</td><td>${c.aceita_ofertas ? 'Sim' : 'Não'}</td><td>${esc(dataHoraBR(c.cadastrado_em))}</td></tr>`).join('')}</tbody></table>`
+    : '<p class="muted small">Nenhum cliente cadastrado ainda. O formulário fica em Minha conta (conta.html#cadastro).</p>';
+}
+qs('[data-busca-cliente]')?.addEventListener('input', renderClientes);
+qs('[data-so-ofertas]')?.addEventListener('change', renderClientes);
+qs('[data-exportar-clientes]')?.addEventListener('click', () => {
+  // CSV seguro: aspas escapadas e fórmula neutralizada (=, +, -, @ no início viram texto no Excel)
+  const cel = (v) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const linhas = [['nome', 'celular', 'email', 'nascimento', 'bairro', 'aceita_promocoes', 'cadastrado_em'],
+    ...clientesFiltrados().map((c) => [c.nome, c.telefone, c.email, c.nascimento, c.bairro, c.aceita_ofertas ? 'sim' : 'nao', c.cadastrado_em])];
+  const blob = new Blob(['\ufeff' + linhas.map((l) => l.map(cel).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'clientes-sesconettos.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});

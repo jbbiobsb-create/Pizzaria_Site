@@ -1,7 +1,7 @@
 // Páginas do site institucional no estilo Coco Bambu: Nossa história, Blog (lista e post), Vivência (curso),
 // página de cada casa (loja.html?l=slug) e páginas legais. A página diz quem é em <body data-site="…">.
-import { montarLayout, montarFooter, config, enderecoLoja, pintarForno } from '../ui.js';
-import { qs, esc, resumoHorario, whatsappLink, track } from '../util.js';
+import { montarLayout, montarFooter, config, enderecoLoja, pintarForno, fornoTexto, aplicarImagens } from '../ui.js';
+import { qs, qsa, esc, resumoHorario, whatsappLink, track } from '../util.js';
 import { icone, hidratarIcones } from '../icons.js';
 import { linksLoja, linkReservas, linkSeguro, externo, hubHTML, cardPostHTML, imprensaHTML } from '../institucional.js';
 import { LINHA_DO_TEMPO, FAMILIA, NOSSA_PIZZA, POSTS, VIVENCIA, CASAS, PACOTE, SLOGAN, dataPost } from '../conteudo.js';
@@ -10,7 +10,7 @@ const PAGINA = document.body.dataset.site;
 montarLayout({ pagina: PAGINA, modo: 'site' });
 montarFooter();
 
-const R = { historia, blog, post, vivencia, loja };
+const R = { historia, blog, post, vivencia, loja, lojas };
 (R[PAGINA] || (() => {}))();
 const hub = qs('[data-hub]'); if (hub) hub.innerHTML = hubHTML();
 hidratarIcones();
@@ -109,7 +109,7 @@ async function loja() {
     : `https://maps.google.com/maps?q=${encodeURIComponent(`${e.rua || ''} ${e.numero || ''} - ${e.bairro || ''}, ${e.cidade || ''}`)}&z=16&output=embed`;
   box.innerHTML = `
     <div class="casa-topo">
-      <img class="casa-foto" src="${esc(info.img)}" alt="Pizza napolitana da ${esc(info.titulo)}" decoding="async">
+      <img class="casa-foto" data-img-slot="casa-${esc(l.slug)}" src="${esc(info.img)}" alt="Pizza napolitana da ${esc(info.titulo)}" decoding="async">
       <div class="casa-principal">
         <p class="forno-linha" data-forno></p>
         <p class="casa-endereco">${esc(enderecoLoja(l))}</p>
@@ -139,8 +139,38 @@ async function loja() {
       <div><b>${esc(PACOTE.titulo)}: ${esc(PACOTE.preco)}</b><small>${esc(PACOTE.obs[0].toUpperCase() + PACOTE.obs.slice(1))}. Drink, crostini, rodadas de pizza e tiramisù.</small></div>
       <a class="btn btn-light" href="eventos.html#orcamento">Pedir orçamento do grupo</a>
     </div>`;
-  pintarForno(c);
+  pintarForno(c); aplicarImagens(c);
   box.querySelectorAll('[data-casa]').forEach((a) => a.addEventListener('click', () => track('casa_acao', { loja: l.slug, acao: a.dataset.casa })));
   // outras casas
   qs('[data-outras]').innerHTML = (c.lojas || []).filter((x) => x.slug !== l.slug).map((x) => `<a class="outra-casa" href="loja.html?l=${esc(x.slug)}">${icone('pin')}<span><b>${esc(CASAS[x.slug]?.titulo || x.nome)}</b><small>${esc(enderecoLoja(x))}</small></span>${icone('chevron-dir', 'seta')}</a>`).join('');
+}
+
+// ------------------------------------------------------------------ lojas (lojas.html): as três casas com foto
+async function lojas() {
+  const box = qs('[data-lojas-fotos]');
+  let c = {}; try { c = await config(); } catch {}
+  const ls = c.lojas || [];
+  if (!ls.length) { box.innerHTML = '<p class="muted">Não conseguimos carregar as lojas agora. Tente de novo em instantes.</p>'; return; }
+  const geral = linkReservas(c);
+  box.innerHTML = ls.map((l) => {
+    const info = CASAS[l.slug] || { titulo: `Sesconetto's ${l.nome}`, img: 'img/pizza-forno.jpg', diferenciais: [] };
+    const k = linksLoja(c, l);
+    const reserva = k.reserva || geral.href;
+    return `<article class="loja-foto">
+      <a class="loja-foto-img" href="loja.html?l=${esc(l.slug)}" data-img-slot="casa-${esc(l.slug)}"><img src="${esc(info.img)}" alt="Sesconetto's ${esc(l.nome)}" loading="lazy" decoding="async" width="640" height="420"></a>
+      <div class="loja-foto-txt">
+        <h2><a href="loja.html?l=${esc(l.slug)}">${esc(info.titulo)}</a></h2>
+        ${fornoTexto(c) ? `<p class="forno-linha${c.aberta ? ' aceso' : ''}" data-forno-pronto="1">${esc(fornoTexto(c))}</p>` : ''}
+        <p>${esc(enderecoLoja(l))}</p>
+        <p class="muted small">${esc(resumoHorario(c.horario))}</p>
+        <p class="casa-outras-acoes">
+          <a href="loja.html?l=${esc(l.slug)}">Ver a loja</a>
+          <a href="${esc(reserva)}" ${externo(reserva) ? 'target="_blank" rel="noopener"' : ''} data-reservar-loja="${esc(l.nome)}">Reservar mesa</a>
+          <a href="${esc(k.mapa)}" target="_blank" rel="noopener">Como chegar</a>
+        </p>
+      </div>
+    </article>`;
+  }).join('');
+  pintarForno(c); aplicarImagens(c);
+  qsa('[data-reservar-loja]', box).forEach((a) => a.addEventListener('click', () => track('reservar', { loja: a.dataset.reservarLoja, origem: 'lojas' })));
 }

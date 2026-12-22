@@ -2,6 +2,7 @@
 // A página diz quem é em <body data-inst="…">; o conteúdo fixo já vem no HTML, aqui entram dados e formulários.
 import { montarLayout, montarFooter, config, enderecoLoja } from '../ui.js';
 import { siteConteudo } from '../api.js';
+import { promosParaMostrar, promosHTML } from '../hero.js';
 import { qs, qsa, esc, brl, toast, resumoHorario, whatsappLink, lerLS, gravarLS, dataHoraBR, track } from '../util.js';
 import { icone, hidratarIcones } from '../icons.js';
 import {
@@ -73,7 +74,7 @@ function eventos() {
   const form = qs('[data-form="evento"]');
   form.innerHTML = camposContatoHTML() + `
     <div class="linha-campos">
-      <div class="campo"><label for="f-tipo">Tipo de evento</label><select id="f-tipo" name="d_tipo_evento"><option>Aniversário</option><option>Confraternização</option><option>Noivado ou casamento</option><option>Reunião de amigos ou família</option><option>Outro</option></select></div>
+      <div class="campo"><label for="f-tipo">Tipo de evento</label><select id="f-tipo" name="d_tipo_evento"><optgroup label="Casamento"><option>Casamento: mini wedding</option><option>Casamento: recepção depois do civil</option><option>Noivado</option><option>Pré-wedding</option></optgroup><optgroup label="Outros eventos"><option selected>Aniversário</option><option>Confraternização</option><option>Evento da empresa</option><option>Reunião de amigos ou família</option><option>Outro</option></optgroup></select></div>
       <div class="campo"><label for="f-data">Data desejada</label><input id="f-data" name="d_data" type="date" min="${hojeISO()}"></div>
     </div>
     <div class="linha-campos">
@@ -84,6 +85,11 @@ function eventos() {
     <div class="campo"><label for="f-msg">Conte um pouco <span class="muted">opcional</span></label><textarea id="f-msg" name="mensagem" class="obs" maxlength="1500" placeholder="Ex.: queremos rodízio de pizzas e um bolo no final"></textarea></div>
     ${rodapeFormHTML('Pedir orçamento')}`;
   ligarFormulario(form, 'evento', { aoEnviar: (r) => sucesso(form, r, 'Recebemos seu pedido de orçamento. A equipe chama você no WhatsApp.') });
+  // escolha rápida e "Quero casar aqui": já marcam o tipo de evento no formulário (também por ?tipo=casamento)
+  const tipo = qs('#f-tipo');
+  const marcar = (v) => { if ([...tipo.options].some((o) => o.value === v)) tipo.value = v; };
+  qsa('[data-tipo-evento]').forEach((a) => a.addEventListener('click', () => { marcar(a.dataset.tipoEvento); track('evento_tipo', { tipo: a.dataset.tipoEvento }); }));
+  if (/casamento/i.test(new URLSearchParams(location.search).get('tipo') || '') || location.hash === '#casamentos') marcar('Casamento: mini wedding');
 }
 
 // ------------------------------------------------------------------ empresas
@@ -155,7 +161,8 @@ function giftcard() {
 
 // ------------------------------------------------------------------ clube e promoções
 function promocoes() {
-  montarCarrossel(qs('[data-banners]'), SITE.banners);
+  const promos = promosParaMostrar(SITE, C);
+  if (promos.length) qs('[data-promos]').innerHTML = promosHTML(promos); else qs('[data-secao-promos]').hidden = true;
   const cupons = SITE.cupons || [];
   const el = qs('[data-cupons]'); el.id = 'cupons-topo';
   el.innerHTML = cupons.length ? cupons.map((c) => `

@@ -33,14 +33,49 @@
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
   <main id="conteudo" tabindex="-1">
     <section class="inst-hero com-foto">
-      <img class="inst-foto" src="img/pizza-calabresa.jpg" alt="" decoding="async" fetchpriority="high">
+      <img class="inst-foto" data-img-slot="topo-eventos" src="img/pizza-calabresa.jpg" alt="" decoding="async" fetchpriority="high">
       <div class="container">
         <span class="inst-ic" data-icone="brinde"></span>
         <h1>Eventos com pizza saindo do forno</h1>
-        <p>Aniversários, confraternizações, eventos da empresa e datas especiais nas três casas. Com o Pacote Sesconetto's, o valor é por pessoa e a pizza vem à mesa.</p>
+        <p>Casamentos, aniversários, confraternizações e eventos da empresa nas três casas. Com o Pacote Sesconetto's, o valor é por pessoa e a pizza vem à mesa.</p>
       </div>
     </section>
-    <section class="secao" id="pacote">
+    <!-- escolha rápida: um toque leva ao bloco do evento e já marca o tipo no formulário -->
+    <section class="secao escolha-evento-secao">
+      <div class="container inst-container">
+        <h2 class="escolha-titulo">Escolha o seu evento</h2>
+        <div class="escolha-evento">
+          <a class="escolha destaque" href="#casamentos" data-tipo-evento="Casamento: mini wedding"><span data-icone="brinde"></span><b>Casamento</b><small>Mini wedding e recepção</small></a>
+          <a class="escolha" href="#aniversarios" data-tipo-evento="Aniversário"><span data-icone="presente"></span><b>Aniversário</b><small>A partir de 15 pessoas</small></a>
+          <a class="escolha" href="#confraternizacoes" data-tipo-evento="Confraternização"><span data-icone="usuario"></span><b>Confraternização</b><small>Turma, família, amigos</small></a>
+          <a class="escolha" href="#corporativos" data-tipo-evento="Evento da empresa"><span data-icone="predio"></span><b>Empresa</b><small>Equipe e clientes</small></a>
+        </div>
+      </div>
+    </section>
+    <!-- casamentos: o pedido do dono, fácil de achar e de pedir -->
+    <section class="secao casamento" id="casamentos">
+      <div class="container inst-container casamento-grade">
+        <div class="casamento-foto revelar" data-img-slot="eventos-casamento"><img src="img/pizza-forno.jpg" alt="Forno a lenha da Sesconetto's aceso para uma recepção" loading="lazy" decoding="async" width="452" height="678"></div>
+        <div class="casamento-txt revelar atraso-1">
+          <span class="hero-promo-tag">Casamentos</span>
+          <h2>Casar na Sesconetto's</h2>
+          <p>Um casamento com cara de família: o forno a lenha aceso, rodadas de pizza saindo para os convidados e a casa inteira para vocês. Para mini wedding, recepção depois do civil, noivado e pré-wedding.</p>
+          <ul class="casamento-lista">
+            <li><span data-icone="check"></span>Casa reservada para o casal e os convidados</li>
+            <li><span data-icone="check"></span>Drink de boas-vindas, crostini, rodadas de pizza e tiramisù</li>
+            <li><span data-icone="check"></span>Até 40 convidados em Vicente Pires e até 30 no SIG e na Asa Sul</li>
+            <li><span data-icone="check"></span>Cardápio e horário combinados com a equipe</li>
+          </ul>
+          <div class="numeros numeros-3">
+            <div class="numero"><b data-contar="40">40</b><span>convidados em Vicente Pires</span></div>
+            <div class="numero"><b data-contar="3">3</b><span>casas para escolher</span></div>
+            <div class="numero"><b data-contar="120" data-prefixo="R$ ">R$ 120</b><span>por pessoa no Pacote</span></div>
+          </div>
+          <p class="marca-acoes"><a class="btn btn-lg" href="#orcamento" data-tipo-evento="Casamento: mini wedding">Quero casar aqui</a></p>
+        </div>
+      </div>
+    </section>
+    <section class="secao revelar" id="pacote">
       <div class="container inst-container">
         <div class="pacote">
           <div class="pacote-txt">

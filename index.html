@@ -31,12 +31,16 @@
   <link rel="modulepreload" href="js/fidelidade.js">
   <link rel="modulepreload" href="js/institucional.js">
   <link rel="modulepreload" href="js/conteudo.js">
+  <link rel="modulepreload" href="js/hero.js">
 </head>
 <body class="modo-site">
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
   <main id="conteudo" tabindex="-1">
-    <!-- 1. hero: uma foto, a categoria e o lugar, o forno aceso e uma ação (frontend-master) -->
-    <section class="hero-casa">
+    <!-- 1. banner rotativo: o 1º slide é a casa (foto + Pedir pizza, carrega com a página); os outros vêm do painel
+         (Painel → Site → Banners) ou dos exemplos de js/conteudo.js, e entram depois do 1º paint (js/hero.js) -->
+    <section class="hero-rotativo" data-hero aria-roledescription="carrossel" aria-label="Destaques da Sesconetto's">
+      <div class="hero-trilho" data-hero-trilho>
+        <div class="hero-casa hslide" role="group" aria-roledescription="slide" aria-label="Sesconetto's" data-img-slot="hero-home">
       <picture>
         <source type="image/webp" sizes="100vw" srcset="img/hero-pizza-800.webp 800w, img/hero-pizza-1200.webp 1200w, img/hero-pizza-1600.webp 1600w">
         <img src="img/hero-pizza.jpg" alt="Pizza napolitana saindo do forno a lenha da Sesconetto's" fetchpriority="high" decoding="async" width="1800" height="1105">
@@ -51,6 +55,9 @@
         </div>
         <p class="hero-casa-fato" data-delivery-info>Entrega ou retirada na loja, sem cadastro.</p>
       </div>
+    </div>
+      </div>
+      <div class="hero-controles" data-hero-controles hidden></div>
     </section>
 
     <!-- 2. as mais pedidas: o que pedir e quanto custa -->
@@ -63,16 +70,26 @@
       </div>
     </section>
 
-    <!-- 3. promoções do painel (some sem banner ativo) -->
-    <section class="secao secao-banners" hidden>
+    <!-- 3. promoções da semana (painel ou exemplos) -->
+    <section class="secao secao-promos" data-secao-promos hidden>
       <div class="container">
-        <div class="secao-titulo"><h2>Promoções da semana</h2><a href="promocoes.html">Ir para as promoções</a></div>
-        <div data-banners hidden></div>
+        <div class="secao-titulo"><h2>Promoções da semana</h2><a href="promocoes.html">Ver as promoções</a></div>
+        <div class="promos-faixa" data-promos-home></div>
+      </div>
+    </section>
+
+    <!-- números reais da casa, contando na tela (js/movimento.js) -->
+    <section class="secao secao-numeros escura" aria-label="A Sesconetto's em números">
+      <div class="container numeros">
+        <div class="numero revelar"><b data-contar="3">3</b><span>lojas em Brasília</span></div>
+        <div class="numero revelar atraso-1"><b data-contar="30" data-prefixo="+">+30</b><span>sabores no cardápio</span></div>
+        <div class="numero revelar atraso-2"><b data-contar="48" data-sufixo=" h">48 h</b><span>de fermentação da massa</span></div>
+        <div class="numero revelar atraso-3"><b data-contar="2022" data-inicio="1990" data-ano>2022</b><span>o ano da primeira casa</span></div>
       </div>
     </section>
 
     <!-- 4. as casas: densas, com o forno aceso e o caminho até cada uma -->
-    <section class="secao secao-casas" id="restaurantes">
+    <section class="secao secao-casas revelar" id="restaurantes">
       <div class="container">
         <div class="secao-titulo"><h2>Nossas casas em Brasília</h2></div>
         <p class="muted secao-sub"><span data-horario-linha>Abertas todos os dias para o jantar.</span></p>
@@ -81,9 +98,9 @@
     </section>
 
     <!-- 5. a massa e a família: arejado, assimétrico -->
-    <section class="secao secao-massa">
+    <section class="secao secao-massa revelar">
       <div class="container sobre">
-        <picture>
+        <picture data-img-slot="home-familia">
           <source type="image/webp" sizes="(min-width: 900px) 40vw, 100vw" srcset="img/chef-480.webp 480w, img/chef-800.webp 800w">
           <img src="img/chef.jpg" alt="João Sesconetto, chef da casa, segurando uma pizza napolitana" loading="lazy" decoding="async" width="1058" height="887">
         </picture>

@@ -2,7 +2,7 @@
 import { supabase } from './supabase.js';
 import { qs, qsa, esc, brl, toast, STATUS, PAGAMENTOS, dataHoraBR, horaBR, whatsappLink, DIAS, DIAS_ORDEM, mascaraTelefone } from '../js/util.js';
 import { icone, hidratarIcones } from '../js/icons.js';
-import { carregarSite, carregarContatos, carregarAvaliacoes } from './institucional.js';
+import { carregarSite, carregarContatos, carregarAvaliacoes, carregarClientes } from './institucional.js';
 
 hidratarIcones();
 
@@ -92,6 +92,7 @@ qsa('[data-aba]').forEach((b) => b.addEventListener('click', () => {
   if (b.dataset.aba === 'site') carregarSite();
   if (b.dataset.aba === 'contatos') carregarContatos();
   if (b.dataset.aba === 'avaliacoes') carregarAvaliacoes();
+  if (b.dataset.aba === 'clientes') carregarClientes();
 }));
 qs('[data-som]').addEventListener('click', () => { somLigado = !somLigado; localStorage.setItem('adm_som', somLigado ? '1' : '0'); atualizarSom(); if (somLigado) tocar(); });
 function atualizarSom() { qs('[data-som]').innerHTML = somLigado ? `${icone('sino')} Som ligado` : `${icone('sino-off')} Som desligado`; }

@@ -1097,8 +1097,6 @@ body.modo-site { --faixa-h: 0px; }
 /* cabe no header: some primeiro o "extra", depois encolhe */
 @media (max-width: 1365px) { .nav a.nav-extra { display: none; } }
 @media (max-width: 1180px) { .nav a { padding: 0 8px; font-size: 14px; } .header-site .btn-reservar span { display: none; } }
-@media (max-width: 1023px) { .header-site .nav a[href="giftcard.html"], .header-site .nav a[href="cardapio.html"] { display: none; } .header:not(.header-site) .nav a[href="cardapio.html#combos"] { display: none; } }
-@media (max-width: 860px) { .header-site .nav a[href="eventos.html"] { display: none; } .header:not(.header-site) .nav a[href="pedido.html"] { display: none; } }
 @media (min-width: 761px) and (max-width: 900px) { .modo-tag { display: none; } }
 @media (max-width: 760px) { .modo-tag { margin-left: -4px; } .header-site .header-right .btn { display: none; } .header-site .logo span { display: inline; font-size: 17px; } .header-site .logo { margin-left: 0; } }
 
@@ -1408,7 +1406,7 @@ body.modo-site .secao-banners .secao-titulo:has(+ [data-banners][hidden]) { disp
 .btn-menu-site { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px 0 8px; color: var(--forno-texto); font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
 .btn-menu-site .i { width: 26px; height: 26px; }
 @media (max-width: 1180px) { .header-pagina { display: none; } }
-@media (max-width: 760px) { .btn-menu-site { display: none; } .header .logo span { color: var(--forno-texto); } }
+@media (max-width: 760px) { .btn-menu-site span { display: none; } .header .logo span { color: var(--forno-texto); } }
 
 /* menu: posts do blog no rodapé do painel (como o menu da Coco Bambu) */
 .menu-posts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
@@ -1639,10 +1637,6 @@ body.modo-site .secao-banners .secao-titulo:has(+ [data-banners][hidden]) { disp
 .header .btn-carrinho { background: rgba(255,255,255,.1); color: var(--forno-texto); }
 @media (hover: hover) { .header .btn-carrinho:hover { background: rgba(255,255,255,.18); } }
 /* nav do delivery: só o essencial cabe ao lado do endereço, do "Pedir agora" e da sacola; o resto está no Menu */
-.header:not(.header-site) .nav a[href="cardapio.html#combos"], .header:not(.header-site) .nav a.nav-extra { display: none; }
-.header:not(.header-site) .nav a[href="pedido.html"] { display: none; }
-@media (max-width: 1099px) { .header:not(.header-site) .nav a[href="cardapio.html"] { display: none; } }
-@media (max-width: 899px) { .header:not(.header-site) .nav a[href="delivery.html"] { display: none; } }
 body.modal-aberto .aviso-cookies { display: none; }
 
 /* ---------- passada de UX/UI (auditoria 18/12) ---------- */
@@ -1719,3 +1713,127 @@ b, strong, th { font-weight: 600; }
 .marco-quando, .post-tag { font-size: 13px; }
 .nav a.nav-sem-espaco { display: none; }
 .header .nav a.ativo { display: inline-flex !important; }
+
+/* ---------- lojas.html: as três casas com foto ---------- */
+.lojas-topo h1 { font-size: 39px; margin-bottom: 8px; }
+.lojas-topo .lead { max-width: 52ch; color: var(--tinta-2); margin-bottom: 12px; }
+.lojas-fotos { display: grid; gap: 24px; margin-top: 28px; }
+.loja-foto { background: var(--branco); border: 1px solid var(--linha); border-radius: var(--r-lg); overflow: hidden; display: grid; }
+.loja-foto-img { display: block; overflow: hidden; aspect-ratio: 16 / 10; background: var(--papel-2); }
+.loja-foto-img img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-3) var(--ease-out); }
+@media (hover: hover) { .loja-foto:hover .loja-foto-img img { transform: scale(1.04); } }
+.loja-foto-txt { padding: 18px 18px 8px; display: grid; gap: 6px; }
+.loja-foto-txt h2 { font-size: 25px; }
+.loja-foto-txt h2 a { color: inherit; }
+.loja-foto .forno-linha { font-size: 13px; }
+@media (min-width: 900px) { .lojas-fotos { grid-template-columns: repeat(3, 1fr); } .lojas-topo h1 { font-size: 56px; } }
+
+/* ===== Banner rotativo da home (js/hero.js) ===== */
+.hero-rotativo { position: relative; background: var(--forno); color: var(--forno-texto); }
+.hero-trilho { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.hero-trilho::-webkit-scrollbar { display: none; }
+.hslide { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; min-height: min(86svh, 700px); }
+.hero-casa.hslide { display: flex; }
+.hero-promo { position: relative; display: flex; align-items: center; overflow: hidden;
+  background: radial-gradient(120% 90% at 85% 40%, rgba(200,50,31,.35) 0%, rgba(23,23,23,0) 60%), var(--forno); }
+.hero-promo-grade { display: grid; gap: 24px; padding: 32px 0 88px; align-items: center; }
+.hero-promo-txt { display: grid; gap: 12px; justify-items: start; }
+.hero-promo-tag { font-size: 13px; font-weight: 600; color: var(--forno); background: var(--brasa); padding: 4px 10px; border-radius: var(--r-pill); }
+.hero-promo h2 { font-size: 39px; line-height: 1.05; color: var(--forno-texto); max-width: 14ch; }
+.hero-promo p { color: rgba(255,255,255,.82); max-width: 42ch; font-size: 16px; }
+.hero-promo .btn { margin-top: 8px; min-width: 200px; }
+.hero-promo-foto { order: -1; justify-self: center; width: min(78vw, 340px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 24px 60px -20px rgba(0,0,0,.7); }
+.hero-promo-foto img { width: 100%; height: 100%; object-fit: cover; }
+/* movimento: a foto do slide visível gira devagar, como a pizza na pá */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-promo-foto img { animation: girar-pizza 60s linear infinite; }
+  .hero-rotativo.pausado .hero-promo-foto img { animation-play-state: paused; }
+  .hero-promo-txt > * { transition: opacity .5s var(--ease-out), transform .5s var(--ease-out); }
+  .hero-promo[inert] .hero-promo-txt > * { opacity: 0; transform: translateY(12px); }
+}
+@keyframes girar-pizza { to { transform: rotate(360deg); } }
+.hero-controles { position: absolute; left: 0; right: 0; bottom: 20px; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 8px; pointer-events: none; }
+.hero-controles > * { pointer-events: auto; }
+.hero-seta, .hero-pausa { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: rgba(23,23,23,.55); border: 1px solid rgba(255,255,255,.3); color: var(--forno-texto); }
+.hero-seta .i, .hero-pausa .i { width: 20px; height: 20px; }
+.hero-seta { display: none; }
+.hero-pontos { display: flex; gap: 2px; }
+.hero-pontos button { width: 32px; height: 44px; display: grid; place-items: center; }
+.hero-pontos i { display: block; width: 24px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.35); overflow: hidden; position: relative; }
+.hero-pontos .ativo i::after { content: ""; position: absolute; inset: 0; background: var(--forno-texto); transform-origin: left; animation: progresso-banner 6.5s linear forwards; }
+.hero-rotativo.pausado .hero-pontos .ativo i::after { animation: none; }
+@keyframes progresso-banner { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .hero-pontos .ativo i::after { animation: none; } }
+.hero-casa .container { padding-bottom: 88px; }
+@media (min-width: 900px) {
+  .hero-promo-grade { grid-template-columns: 6fr 5fr; padding: 48px 0 96px; }
+  .hero-promo-foto { order: 0; width: min(36vw, 460px); }
+  .hero-promo h2 { font-size: 56px; }
+  .hero-promo p { font-size: 20px; }
+  .hero-seta { display: grid; }
+  .hero-controles { bottom: 28px; }
+}
+
+/* ===== Cards de promoção ===== */
+.promos-faixa { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 78%); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: thin; }
+.promos-faixa > * { scroll-snap-align: start; }
+.promos-grade { display: grid; gap: 16px; }
+.promo-card { position: relative; display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; padding: 14px; background: var(--branco); border: 1px solid var(--linha); border-radius: var(--r-lg); color: var(--tinta); transition: transform var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out); }
+@media (hover: hover) { .promo-card:hover { transform: translateY(-3px); border-color: var(--linha-2); box-shadow: var(--sombra-2); } .promo-card:hover .promo-foto img { transform: rotate(25deg) scale(1.05); } }
+.promo-foto { width: 96px; height: 96px; border-radius: 50%; overflow: hidden; background: var(--papel-2); }
+.promo-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-out); }
+.promo-selo { position: absolute; top: 10px; left: 10px; font-size: 13px; font-weight: 600; background: var(--tomate); color: var(--branco); padding: 2px 8px; border-radius: var(--r-pill); }
+.promo-txt { display: grid; gap: 4px; }
+.promo-txt small { font-size: 13px; color: var(--tomate-2); font-weight: 600; }
+.promo-txt b { font-family: var(--f-display); font-weight: 400; font-size: 20px; line-height: 1.15; }
+.promo-txt > span { font-size: 14px; color: var(--tinta-2); }
+.promo-txt .promo-cta { font-size: 14px; font-weight: 600; color: var(--tomate-2); text-decoration: underline; text-underline-offset: 3px; margin-top: 2px; }
+@media (min-width: 768px) { .promos-faixa { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(3, 1fr); overflow: visible; } .promos-grade { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .promos-grade { grid-template-columns: repeat(3, 1fr); } }
+
+/* ===== Movimento (js/movimento.js): só com html.anima, nunca no hero ===== */
+html.anima .revelar { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease-out), transform .7s var(--ease-out); }
+html.anima .revelar.visivel { opacity: 1; transform: none; }
+html.anima .revelar.atraso-1 { transition-delay: .08s; } html.anima .revelar.atraso-2 { transition-delay: .16s; } html.anima .revelar.atraso-3 { transition-delay: .24s; }
+
+/* faixa de números (home e eventos) */
+.numeros { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 16px; }
+.numero { display: grid; gap: 4px; }
+.numero b { font-family: var(--f-display); font-weight: 400; font-size: 44px; line-height: 1; color: var(--tomate); font-variant-numeric: tabular-nums; }
+.numero span { font-size: 14px; color: var(--tinta-2); }
+.secao-numeros.escura { background: var(--forno); color: var(--forno-texto); }
+.secao-numeros.escura .numero b { color: var(--brasa); }
+.secao-numeros.escura .numero span { color: var(--forno-texto-2); }
+@media (min-width: 768px) { .numeros { grid-template-columns: repeat(4, 1fr); } .numero b { font-size: 56px; } }
+
+/* ===== Eventos: escolha rápida e casamentos ===== */
+.escolha-titulo { font-size: 25px; margin-bottom: 14px; }
+.escolha-evento { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.escolha { display: grid; gap: 4px; padding: 16px; border: 1px solid var(--linha); border-radius: var(--r-lg); background: var(--branco); color: var(--tinta); transition: transform var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out); }
+.escolha .i { width: 28px; height: 28px; color: var(--tomate); margin-bottom: 4px; }
+.escolha b { font-size: 16px; }
+.escolha small { font-size: 13px; color: var(--tinta-2); }
+.escolha.destaque { background: var(--forno); color: var(--forno-texto); border-color: var(--forno); }
+.escolha.destaque .i { color: var(--brasa); }
+.escolha.destaque small { color: var(--forno-texto-2); }
+@media (hover: hover) { .escolha:hover { transform: translateY(-3px); border-color: var(--tomate); } }
+@media (min-width: 768px) { .escolha-evento { grid-template-columns: repeat(4, 1fr); } }
+.casamento { background: var(--forno); color: var(--forno-texto); }
+.casamento-grade { display: grid; gap: 28px; align-items: center; }
+.casamento-foto { border-radius: var(--r-xl); overflow: hidden; aspect-ratio: 16 / 11; }
+@media (min-width: 900px) { .casamento-foto { aspect-ratio: 4 / 5; max-height: 560px; } }
+.casamento-foto img { width: 100%; height: 100%; object-fit: cover; }
+.casamento-txt { display: grid; gap: 14px; justify-items: start; }
+.casamento-txt h2 { font-size: 39px; color: var(--forno-texto); }
+.casamento-txt > p { color: rgba(255,255,255,.84); max-width: 52ch; }
+.casamento-lista { display: grid; gap: 8px; }
+.casamento-lista li { display: flex; gap: 10px; align-items: flex-start; color: rgba(255,255,255,.9); }
+.casamento-lista .i { width: 20px; height: 20px; color: var(--brasa); flex: none; margin-top: 2px; }
+.casamento .numeros-3 { grid-template-columns: repeat(3, 1fr); margin: 8px 0; width: 100%; }
+.casamento .numero b { color: var(--brasa); font-size: 36px; }
+.casamento .numero span { color: var(--forno-texto-2); font-size: 13px; }
+@media (min-width: 900px) { .casamento-grade { grid-template-columns: 5fr 7fr; gap: 56px; } .casamento-txt h2 { font-size: 56px; } .casamento .numero b { font-size: 44px; } }
+.cadastro-cliente { display: grid; gap: 12px; }
+.cadastro-cliente h2 { font-size: 31px; }
+.form-cadastro { display: grid; gap: 4px; }
+.erro-form { color: var(--erro, #b3261e); font-weight: 600; }

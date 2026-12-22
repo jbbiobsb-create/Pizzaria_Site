@@ -175,3 +175,43 @@ export const POSTS = [
 ];
 
 export const dataPost = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+// ------------------------------------------------------------------ EXEMPLOS (fictícios, só até o site entrar no ar)
+// Aparecem quando o painel ainda não tem banner ativo e "Mostrar exemplos" está ligado (Painel → Site).
+// Cadastrar um banner de verdade no painel tira estes do ar automaticamente. Não têm código de cupom,
+// para nenhum cliente tentar um código que o checkout recusaria.
+export const BANNERS_EXEMPLO = [
+  { exemplo: true, tag: 'Toda terça', titulo: 'Terça da Napolitana', subtitulo: 'Grande Napolitana com 20% de desconto, no delivery e nas lojas.', imagem_url: 'img/cardapio/napolitana-600.webp', link: 'produto.html?sabor=napolitana', cta: 'Pedir a Napolitana' },
+  { exemplo: true, tag: 'Novo', titulo: 'Casamento na Sesconetto\'s', subtitulo: 'Recepção com forno a lenha e rodadas de pizza para os convidados. Orçamento em 1 minuto.', imagem_url: 'img/pizza-forno.jpg', link: 'eventos.html#casamentos', cta: 'Quero casar aqui' },
+  { exemplo: true, tag: 'Para a família', titulo: 'Combo Nona Sinfonia', subtitulo: 'Pizza e bebida para dividir na mesa de casa. Peça pelo site, sem cadastro.', imagem_url: 'img/cardapio/combo-nona-sinfonia-600.webp', link: 'cardapio.html#combos', cta: 'Ver os combos' },
+  { exemplo: true, tag: 'Clube Sesconetto\'s', titulo: 'Parte do pedido volta para você', subtitulo: 'Cashback em todo pedido pelo site. O celular do pedido é a sua conta.', imagem_url: 'img/cardapio/san-polo-di-piave-600.webp', link: 'promocoes.html#clube', cta: 'Ver como funciona' },
+];
+export const PROMOS_EXEMPLO = [
+  { exemplo: true, dia: 'Terça', titulo: 'Terça da Napolitana', texto: 'Grande Napolitana com 20% de desconto.', destaque: '20% off', img: 'img/cardapio/napolitana-480.webp', link: 'produto.html?sabor=napolitana', cta: 'Pedir' },
+  { exemplo: true, dia: 'Quarta', titulo: 'Quarta do meio a meio', texto: 'Na Grande meio a meio, a borda recheada sai por nossa conta.', destaque: 'Borda grátis', img: 'img/cardapio/bolonha-480.webp', link: 'produto.html?meio=1', cta: 'Montar a minha' },
+  { exemplo: true, dia: 'Quinta', titulo: 'Bambina em dobro', texto: 'Na compra de duas Bambinas, a segunda sai com 50% de desconto.', destaque: '2ª com 50%', img: 'img/cardapio/marinara-480.webp', link: 'cardapio.html', cta: 'Pedir' },
+  { exemplo: true, dia: 'Todo dia', titulo: 'Aniversariante do mês', texto: 'Mostre o documento na loja e ganhe uma sobremesa no seu aniversário.', destaque: 'Sobremesa', img: 'img/cardapio/siena-480.webp', link: 'lojas.html', cta: 'Ver as lojas' },
+  { exemplo: true, dia: 'Fim de semana', titulo: 'Entrega grátis acima de R$ 150', texto: 'Sábado e domingo, pedidos acima de R$ 150 em até 5 km.', destaque: 'Frete grátis', img: 'img/cardapio/veneza-480.webp', link: 'cardapio.html', cta: 'Pedir' },
+  { exemplo: true, dia: 'Primeiro pedido', titulo: 'Bem-vindo ao site', texto: 'Cadastre-se e ganhe 10% no primeiro pedido feito pelo site.', destaque: '10% off', img: 'img/cardapio/roma-480.webp', link: 'conta.html#cadastro', cta: 'Fazer cadastro' },
+];
+
+// ------------------------------------------------------------------ fotos trocáveis pelo painel (Painel → Site → Imagens do site)
+// Cada foto do site com data-img-slot="..." pode ser trocada sem mexer no código. Vazio no painel = a foto original.
+export const IMAGENS_SITE = [
+  ['hero-home', 'Home: foto do 1º banner', 'img/hero-pizza.jpg'],
+  ['home-familia', 'Home: foto da família / chef', 'img/chef.jpg'],
+  ['eventos-casamento', 'Eventos: foto de casamentos', 'img/pizza-forno.jpg'],
+  ['casa-vicente-pires', 'Loja Vicente Pires', 'img/pizza-forno.jpg'],
+  ['casa-asa-sul', 'Loja Asa Sul', 'img/pizza-calabresa.jpg'],
+  ['casa-sig', 'Loja SIG', 'img/chef.jpg'],
+  ['topo-eventos', 'Topo da página Eventos', 'img/pizza-calabresa.jpg'],
+  ['topo-promocoes', 'Topo da página Promoções', 'img/pizza-calabresa.jpg'],
+  ['topo-reservas', 'Topo da página Reservas', 'img/pizza-forno.jpg'],
+  ['topo-giftcard', 'Topo da página Gift card', 'img/hero-pizza.jpg'],
+  ['topo-empresas', 'Topo da página Para empresas', 'img/pizza-forno.jpg'],
+  ['topo-vivencia', 'Topo da página Vivência', 'img/chef.jpg'],
+  ['topo-historia', 'Topo da página Nossa história', 'img/chef.jpg'],
+  ['topo-sobre', 'Topo da página Contato', 'img/hero-pizza.jpg'],
+  ['topo-blog', 'Topo da página Blog', 'img/hero-pizza.jpg'],
+  ['topo-trabalhe-conosco', 'Topo da página Trabalhe conosco', 'img/chef.jpg'],
+];
