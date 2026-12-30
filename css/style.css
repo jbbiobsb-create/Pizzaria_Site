@@ -1835,3 +1835,84 @@ html.anima .revelar.atraso-1 { transition-delay: .08s; } html.anima .revelar.atr
 }
 .tem-faixa .subheader .status-loja { display: none; }
 @media (min-width: 761px) { .header .pill-topo + .header-right { margin-left: auto; } .subheader .pill-sub + .status-loja { margin-left: auto; } }
+
+/* =====================================================================
+   Identidade v8 (aprovada em 30/12): Cormorant Garamond + DM Sans, papel creme,
+   vinho de tomate, botões em pílula, header claro e rodapé escuro com títulos dourados.
+   Esta camada vem por último e vale para o site inteiro, inclusive o delivery.
+   ===================================================================== */
+@font-face { font-family: "Cormorant"; src: url("/fonts/cormorant-500.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "Cormorant"; src: url("/fonts/cormorant-600.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: "Cormorant"; src: url("/fonts/cormorant-500i.woff2") format("woff2"); font-weight: 400 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("/fonts/dmsans.woff2") format("woff2"); font-weight: 100 1000; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("/fonts/dmsans-i.woff2") format("woff2"); font-weight: 100 1000; font-style: italic; font-display: swap; }
+:root {
+  --f-display: "Cormorant", "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --f-ui: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --papel: #FAF8F4; --papel-2: #F4EFE7; --linha: #ECE5D8; --linha-2: #DCD3C4;
+  --tinta: #2A2724; --tinta-2: #4A4540; --tinta-3: #6B645C; --tinta-4: #8A8178;
+  --forno: #262422; --forno-2: #34312E; --forno-texto: #FAF8F4; --forno-texto-2: rgba(250,248,244,.78);
+  --tomate: #A8231B; --tomate-2: #8C1C15; --tomate-tint: #FBECEA; --foco: #C4973B;
+  --ouro: #C4973B; --dourado: #C4973B; --bege: #F4EFE7;
+  --r-md: 14px; --r-lg: 18px; --r-xl: 24px;
+  --sombra-1: 0 1px 2px rgba(42,39,36,.05), 0 10px 30px -12px rgba(42,39,36,.18);
+}
+h1, h2 { font-family: var(--f-display); font-weight: 500; letter-spacing: -.005em; }
+h1 { font-size: 34px; line-height: 1.1; }
+h2 { font-size: 28px; line-height: 1.15; }
+@media (min-width: 900px) { h1 { font-size: 44px; } h2 { font-size: 34px; } }
+.btn { border-radius: var(--r-pill); font-weight: 500; }
+.btn-outline { border-color: var(--tomate); color: var(--tomate); background: transparent; }
+@media (hover: hover) { .btn-outline:hover { background: var(--tomate-tint); } }
+/* header claro em todas as páginas */
+.header, .header-site { background: rgba(250,248,244,.96); color: var(--tinta); border-bottom: 1px solid var(--linha); }
+@supports (backdrop-filter: blur(1px)) { .header, .header-site { background: rgba(250,248,244,.86); backdrop-filter: saturate(1.4) blur(14px); } }
+.header .logo span { color: var(--tinta); font-family: var(--f-display); font-weight: 600; font-size: 20px; }
+.header .logo img { border-color: var(--linha); }
+.header .nav a { color: var(--tinta-2); font-weight: 400; }
+.header .nav a.ativo { color: var(--tinta); font-weight: 500; border-bottom-color: var(--tomate); }
+@media (hover: hover) { .header .nav a:hover { color: var(--tinta); } }
+.header .btn-outline { color: var(--tinta); border-color: var(--tinta); background: transparent; }
+@media (hover: hover) { .header .btn-outline:hover { background: var(--papel-2); border-color: var(--tinta); } }
+.header .btn-carrinho { background: var(--papel-2); color: var(--tinta); }
+@media (hover: hover) { .header .btn-carrinho:hover { background: var(--linha); } }
+.btn-menu-site { color: var(--tinta); letter-spacing: .04em; text-transform: none; font-size: 15px; font-weight: 500; }
+.header .pill-end { background: var(--papel-2); color: var(--tinta); }
+@media (hover: hover) { .header .pill-end:hover { background: var(--linha); } }
+.header .modo-tag { color: var(--tomate); border-color: var(--linha-2); }
+.header-pagina { color: var(--tomate); border-left-color: var(--linha-2); letter-spacing: .08em; }
+.subheader { background: var(--papel); }
+.seg button.ativo { background: var(--tomate); color: #fff; }
+.tabbar { background: rgba(250,248,244,.96); }
+/* rodapé escuro, títulos dourados */
+.footer { background: var(--forno); color: var(--forno-texto-2); }
+.footer .footer-titulo, .footer h4 { color: var(--ouro); font-family: var(--f-ui); font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+.footer > .container > div:first-child .footer-titulo { font-family: var(--f-display); font-size: 26px; letter-spacing: 0; text-transform: none; color: var(--forno-texto); font-weight: 500; }
+/* topo das páginas institucionais: foto escura + título serifado */
+.inst-hero h1 { font-weight: 500; }
+.inst-hero.com-foto::after { background: linear-gradient(180deg, rgba(20,14,10,.5), rgba(20,14,10,.62)); }
+.secao-titulo h2 { font-size: 28px; }
+@media (min-width: 900px) { .secao-titulo h2 { font-size: 34px; } }
+.card, .loja-card, .forma, .escolha, .promo-card { border-radius: var(--r-lg); }
+/* eventos: grandes eventos (80+ pessoas, 10h às 18h) */
+.grandes-eventos { background: var(--papel-2); }
+.grande-evento { display: grid; gap: 32px; align-items: center; }
+@media (min-width: 900px) { .grande-evento { grid-template-columns: 1.1fr .9fr; gap: 56px; } }
+.ge-rotulo { color: var(--tomate); font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+.grande-evento-txt > p { color: var(--tinta-2); max-width: 34em; margin-top: 12px; line-height: 1.7; }
+.ge-fatos { list-style: none; display: grid; gap: 10px; margin: 24px 0 28px; }
+@media (min-width: 640px) { .ge-fatos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ge-fatos li { background: var(--papel); border-radius: 14px; padding: 14px 16px; font-size: 14px; color: var(--tinta-2); }
+.ge-fatos b { display: block; color: var(--tinta); font-size: 16px; font-weight: 600; }
+.grande-evento .marca-acoes { display: flex; flex-wrap: wrap; gap: 12px; }
+.grande-evento-foto img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: var(--r-lg); box-shadow: var(--sombra-1); }
+/* promoções: cashback de 3% como campanha principal */
+.btn-outline-claro { background: transparent; color: #fff; border-color: rgba(255,255,255,.85); }
+@media (hover: hover) { .btn-outline-claro:hover { background: rgba(255,255,255,.12); } }
+.inst-hero .marca-acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.cashback-passos { display: grid; gap: 14px; }
+@media (min-width: 760px) { .cashback-passos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
+.cashback-passos > div { background: var(--branco); border-radius: var(--r-lg); box-shadow: var(--sombra-1); padding: 22px; display: grid; gap: 6px; }
+.cashback-passos b { font-size: 17px; }
+.cashback-passos small { color: var(--tinta-2); font-size: 14px; line-height: 1.55; }
+.cb-num { width: 36px; height: 36px; border-radius: 50%; background: var(--tomate-tint); color: var(--tomate); display: grid; place-items: center; font-family: var(--f-display); font-size: 20px; font-weight: 600; margin-bottom: 6px; }

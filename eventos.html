@@ -14,8 +14,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Sesconetto's">
-  <link rel="preload" href="/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/cormorant-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <link rel="modulepreload" href="js/ui.js">
   <link rel="modulepreload" href="js/api.js">
@@ -45,10 +45,30 @@
       <div class="container inst-container">
         <h2 class="escolha-titulo">Escolha o seu evento</h2>
         <div class="escolha-evento">
-          <a class="escolha destaque" href="#casamentos" data-tipo-evento="Casamento: mini wedding"><span data-icone="brinde"></span><b>Casamento</b><small>Mini wedding e recepção</small></a>
+          <a class="escolha destaque" href="#grandes-eventos" data-tipo-evento="Grande evento: casamento"><span data-icone="usuario"></span><b>80 pessoas ou mais</b><small>Das 10h às 18h</small></a>
+          <a class="escolha" href="#casamentos" data-tipo-evento="Casamento: mini wedding"><span data-icone="brinde"></span><b>Casamento</b><small>Mini wedding e recepção</small></a>
           <a class="escolha" href="#aniversarios" data-tipo-evento="Aniversário"><span data-icone="presente"></span><b>Aniversário</b><small>A partir de 15 pessoas</small></a>
           <a class="escolha" href="#confraternizacoes" data-tipo-evento="Confraternização"><span data-icone="usuario"></span><b>Confraternização</b><small>Turma, família, amigos</small></a>
           <a class="escolha" href="#corporativos" data-tipo-evento="Evento da empresa"><span data-icone="predio"></span><b>Empresa</b><small>Equipe e clientes</small></a>
+        </div>
+      </div>
+    </section>
+    <!-- grandes eventos: 80+ pessoas, casa fechada das 10h às 18h -->
+    <section class="secao grandes-eventos" id="grandes-eventos">
+      <div class="container inst-container">
+        <div class="grande-evento">
+          <div class="grande-evento-txt">
+            <p class="ge-rotulo">Horário especial</p>
+            <h2>Grandes eventos, das 10h às 18h</h2>
+            <p>Casamento ou evento corporativo a partir de 80 pessoas. Abrimos a casa só para o seu evento, num horário especial entre 10h e 18h, antes de abrir ao público.</p>
+            <ul class="ge-fatos">
+              <li><b>80 pessoas ou mais</b><span>Casamentos e eventos de empresa</span></li>
+              <li><b>Das 10h às 18h</b><span>Almoço, brunch ou fim de tarde</span></li>
+              <li><b>Casa só para vocês</b><span>Forno a lenha aceso para os convidados</span></li>
+            </ul>
+            <p class="marca-acoes"><a class="btn btn-lg" href="#orcamento" data-tipo-evento="Grande evento: casamento">Orçamento de casamento</a><a class="btn btn-lg btn-outline" href="#orcamento" data-tipo-evento="Grande evento: corporativo">Orçamento corporativo</a></p>
+          </div>
+          <div class="grande-evento-foto" data-img-slot="eventos-grandes"><img src="img/pizza-forno.jpg" alt="Forno a lenha da Sesconetto's aceso" loading="lazy" decoding="async" width="452" height="678"></div>
         </div>
       </div>
     </section>

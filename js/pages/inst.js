@@ -74,7 +74,7 @@ function eventos() {
   const form = qs('[data-form="evento"]');
   form.innerHTML = camposContatoHTML() + `
     <div class="linha-campos">
-      <div class="campo"><label for="f-tipo">Tipo de evento</label><select id="f-tipo" name="d_tipo_evento"><optgroup label="Casamento"><option>Casamento: mini wedding</option><option>Casamento: recepção depois do civil</option><option>Noivado</option><option>Pré-wedding</option></optgroup><optgroup label="Outros eventos"><option selected>Aniversário</option><option>Confraternização</option><option>Evento da empresa</option><option>Reunião de amigos ou família</option><option>Outro</option></optgroup></select></div>
+      <div class="campo"><label for="f-tipo">Tipo de evento</label><select id="f-tipo" name="d_tipo_evento"><optgroup label="Grandes eventos (80 pessoas ou mais, das 10h às 18h)"><option>Grande evento: casamento</option><option>Grande evento: corporativo</option></optgroup><optgroup label="Casamento"><option>Casamento: mini wedding</option><option>Casamento: recepção depois do civil</option><option>Noivado</option><option>Pré-wedding</option></optgroup><optgroup label="Outros eventos"><option selected>Aniversário</option><option>Confraternização</option><option>Evento da empresa</option><option>Reunião de amigos ou família</option><option>Outro</option></optgroup></select></div>
       <div class="campo"><label for="f-data">Data desejada</label><input id="f-data" name="d_data" type="date" min="${hojeISO()}"></div>
     </div>
     <div class="linha-campos">
@@ -165,6 +165,7 @@ function promocoes() {
   if (promos.length) qs('[data-promos]').innerHTML = promosHTML(promos); else qs('[data-secao-promos]').hidden = true;
   const cupons = SITE.cupons || [];
   const el = qs('[data-cupons]'); el.id = 'cupons-topo';
+  if (!cupons.length) el.closest('.secao').hidden = true;   // sem cupom real: a seção some (a campanha é o cashback)
   el.innerHTML = cupons.length ? cupons.map((c) => `
     <div class="cupom-card">
       <div class="cupom-valor">${c.tipo === 'percentual' ? `${esc(Number(c.valor))}%` : `<span><span class="rs">R$</span>${esc(Number(c.valor) % 1 ? Number(c.valor).toFixed(2).replace('.', ',') : Number(c.valor))}</span>`}<small>off</small></div>
@@ -192,7 +193,7 @@ function promocoes() {
     const F = cfgFidelidade(C); const b = nivelBase(F); const t = nivelTopo(F);
     wrap.innerHTML = `<div class="clube-banner">
       <div class="ic">${icone('presente')}</div>
-      <div style="min-width:0"><b>Clube Sesconetto's: <em>${esc(b.pct)}% a ${esc(t.pct)}% de cashback</em></b><small>Sem cadastro e sem app: o celular do pedido é a sua conta. Quanto mais você pede, maior o nível.</small></div>
+      <div style="min-width:0"><b>Clube Sesconetto's: <em>${b.pct === t.pct ? esc(b.pct) + '%' : esc(b.pct) + '% a ' + esc(t.pct) + '%'} de cashback</em></b><small>Sem cadastro e sem app: o celular do pedido é a sua conta.${b.pct === t.pct ? '' : ' Quanto mais você pede, maior o nível.'}</small></div>
       <div class="acoes"><button type="button" class="btn btn-sm btn-light" data-regras>Como funciona</button><a class="btn btn-sm btn-ghost" href="conta.html">${icone('moeda')} ${telefoneSalvo() ? 'Ver meu saldo' : 'Minha conta'}</a></div>
     </div>`;
     qs('[data-regras]', wrap).addEventListener('click', () => abrirRegulamento(F));

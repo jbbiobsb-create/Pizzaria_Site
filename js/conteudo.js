@@ -201,6 +201,7 @@ export const IMAGENS_SITE = [
   ['hero-home', 'Home: foto do 1º banner', 'img/hero-pizza.jpg'],
   ['home-familia', 'Home: foto da família / chef', 'img/chef.jpg'],
   ['eventos-casamento', 'Eventos: foto de casamentos', 'img/pizza-forno.jpg'],
+  ['eventos-grandes', 'Eventos: foto dos grandes eventos (80+ pessoas)', 'img/pizza-forno.jpg'],
   ['casa-vicente-pires', 'Loja Vicente Pires', 'img/pizza-forno.jpg'],
   ['casa-asa-sul', 'Loja Asa Sul', 'img/pizza-calabresa.jpg'],
   ['casa-sig', 'Loja SIG', 'img/chef.jpg'],
