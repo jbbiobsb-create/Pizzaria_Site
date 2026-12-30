@@ -34,7 +34,7 @@ qsa('[data-reservar-hero]').forEach((a) => a.addEventListener('click', () => tra
   // TagMe configurada: os botões "Reservar" da home já levam direto para a reserva
   const r = linkReservas(c);
   if (!r.wa && r.externo) qsa('[data-reservar-hero]').forEach((a) => { a.href = r.href; a.target = '_blank'; a.rel = 'noopener'; });
-  if (programaAtivo(c)) { const F = cfgFidelidade(c); qs('[data-clube-pct]').textContent = `${nivelBase(F).pct}% a ${nivelTopo(F).pct}% de cashback em todo pedido`; }
+  if (programaAtivo(c)) { const F = cfgFidelidade(c); qs('[data-clube-pct]').textContent = (nivelBase(F).pct === nivelTopo(F).pct ? `${nivelBase(F).pct}%` : `${nivelBase(F).pct}% a ${nivelTopo(F).pct}%`) + ' de cashback em todo pedido'; }
 })();
 
 // vitrine: até 4 pizzas "mais pedidas" com foto, levando ao configurador do delivery

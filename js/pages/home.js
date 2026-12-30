@@ -17,7 +17,7 @@ function montarClube(c) {
   const tel = telefoneSalvo();
   qs('[data-clube-banner]').innerHTML = `
     <div class="ic">${icone('presente')}</div>
-    <div style="min-width:0"><b>Ganhe <em>${esc(b.pct)}% a ${esc(t.pct)}% de cashback</em> em todo pedido</b><small>Clube Sesconetto's: sem cadastro, sem app. Parte do que você paga volta para a próxima pizza.</small></div>
+    <div style="min-width:0"><b>Ganhe <em>${b.pct === t.pct ? esc(b.pct) + '%' : esc(b.pct) + '% a ' + esc(t.pct) + '%'} de cashback</em> em todo pedido</b><small>Clube Sesconetto's: sem cadastro, sem app. Parte do que você paga volta para a próxima pizza.</small></div>
     <div class="acoes">
       <button type="button" class="btn btn-sm btn-light" data-clube-regras>Saiba mais</button>
       ${tel ? `<a class="btn btn-sm btn-ghost" href="conta.html">${icone('moeda')} Ver meu saldo</a>` : ''}
