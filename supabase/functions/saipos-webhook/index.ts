@@ -22,11 +22,22 @@ function novoStatus(evento: string, pedido: { status: string; tipo_entrega: stri
   }
 }
 
+// comparação em tempo constante (mesma das outras funções)
+async function chaveConfere(recebida: string | null, esperada: string): Promise<boolean> {
+  if (!recebida || !esperada) return false;
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([crypto.subtle.digest("SHA-256", enc.encode(recebida)), crypto.subtle.digest("SHA-256", enc.encode(esperada))]);
+  const x = new Uint8Array(a), y = new Uint8Array(b);
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ ok: true });
   const { data: s } = await db.rpc("integracao_segredos");
   const key = new URL(req.url).searchParams.get("key");
-  if (!s?.SAIPOS_WEBHOOK_KEY || key !== s.SAIPOS_WEBHOOK_KEY) return json({ erro: "não autorizado" }, 401);
+  if (!s?.SAIPOS_WEBHOOK_KEY || !(await chaveConfere(key, s.SAIPOS_WEBHOOK_KEY))) return json({ erro: "não autorizado" }, 401);
 
   const payload = await req.json().catch(() => null);
   const { data: lojas } = await db.from("lojas").select("saipos_cod_store");

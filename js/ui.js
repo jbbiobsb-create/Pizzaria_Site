@@ -686,7 +686,25 @@ export function montarEntrega(raiz, opts = {}) {
       const geo = await geocodificar(end);
       let calc;
       if (geo) { end.lat = geo.lat; end.lng = geo.lng; end.aprox = !!geo.aprox; calc = await calcularEntrega(geo.lat, geo.lng); if (geo.aprox) calc.a_confirmar = true; }
-      else { calc = await calcularEntrega(null, null); }
+      else {
+        // o mapa não achou o endereço (comum em chácaras e quadras): o cliente diz qual casa fica mais perto,
+        // o pedido vai para ela e a taxa fica "a confirmar" pela equipe
+        const c = await config(); const lojas = (c.lojas || []).filter((l) => l.aceita_entrega !== false);
+        erro.innerHTML = `Não achamos esse endereço no mapa. Confira rua, número e bairro ou escolha a casa mais perto de você (a taxa a equipe confirma pelo WhatsApp):<span class="lojas-perto">${lojas.map((l) => `<button type="button" class="btn btn-sm btn-outline" data-loja-perto="${esc(l.slug)}">${esc(l.nome)}</button>`).join('')}</span>`;
+        erro.hidden = false;
+        qsa('[data-loja-perto]', erro).forEach((b) => b.addEventListener('click', async () => {
+          const l = lojas.find((x) => x.slug === b.dataset.lojaPerto); if (!l) return;
+          const base = await calcularEntrega(null, null).catch(() => null);
+          end.loja_escolhida = l.slug;
+          const e = { tipo: 'entrega', endereco: end, taxa: Number(base?.taxa ?? c.taxa_padrao ?? 0), a_confirmar: true, distancia_km: null, loja: l.slug, loja_nome: l.nome };
+          cart.salvarEntrega(e); erro.hidden = true;
+          gravarLS(LS.enderecoLembrado, { ...end, taxa: e.taxa, a_confirmar: true, loja: l.slug, loja_nome: l.nome });
+          S.ultimaChave = chaveForm(); track('endereco_ok', { tipo: 'entrega', sem_mapa: true, loja: l.slug });
+          pintar(); opts.aoSalvar?.(e);
+        }));
+        if (cart.entrega()?.tipo === 'entrega') { cart.limparEntrega(); opts.aoSalvar?.(null); }
+        return;
+      }
       if (!calc.ok && calc.motivo === 'sem_loja') { erro.textContent = 'Hoje nenhuma loja está entregando. Dá para retirar na loja ou falar com a gente no WhatsApp.'; erro.hidden = false; return; }
       if (!calc.ok) {
         // o endereço salvo antes não vale mais: o cliente trocou por um fora da área

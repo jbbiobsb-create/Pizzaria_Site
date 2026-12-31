@@ -285,6 +285,8 @@ async function confirmarPagamento(id) {
   if (qs('#modal-pedido').classList.contains('aberto')) abrirDetalhe(id);
 }
 async function reenviarSaipos(id) {
+  // passa por 'erro' antes: preso em 'enviando', só voltar a null não dispararia o envio de novo
+  await supabase.from('pedidos').update({ saipos_status: 'erro', saipos_tentativas: 0 }).eq('id', id);
   const { error } = await supabase.from('pedidos').update({ saipos_status: null }).eq('id', id);
   if (error) { toast('Erro: ' + error.message, 'erro'); return; }
   toast('Reenviando à Saipos…');

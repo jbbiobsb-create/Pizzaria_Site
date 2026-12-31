@@ -1923,3 +1923,5 @@ h2 { font-size: 28px; line-height: 1.15; }
 /* aviso de cookies: em páginas com barra de ação fixa (sacola, fechar pedido) ele vai para o topo e não tampa o botão */
 body:has(.barra-fixa:not([hidden])) .aviso-cookies { top: calc(var(--header-h) + 10px); bottom: auto !important; }
 body.tem-sub:has(.barra-fixa:not([hidden])) .aviso-cookies { top: calc(var(--header-h) + var(--sub-h) + var(--faixa-h) + 10px); }
+
+.lojas-perto { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }

@@ -25,6 +25,7 @@ async function novoToken(s: Segredos) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ idPartner: s.SAIPOS_ID_PARTNER, secret: s.SAIPOS_SECRET }),
+    signal: AbortSignal.timeout(15000),
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.token) throw new Error(`Falha no login Saipos (${r.status}): ${JSON.stringify(j)}`);
@@ -41,6 +42,8 @@ async function saiposPost(s: Segredos, caminho: string, corpo: unknown) {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: t },
       body: JSON.stringify(corpo),
+      // sem resposta em 15 s: conta como erro e o reenvio automático tenta de novo mais tarde
+      signal: AbortSignal.timeout(15000),
     });
     const j = await r.json().catch(() => ({}));
     if (r.status !== 401 || tentativa >= 3) return { r, j };
@@ -215,6 +218,11 @@ Deno.serve(async (req) => {
   if (error || !p) return json({ erro: "pedido não encontrado" }, 404);
   if (acao === "cancelar") return cancelar(p, s);
   if (p.saipos_status === "enviado") return json({ ok: true, ja_enviado: true });
+  // cancelado antes de ir para o PDV: não envia
+  if (p.status === "cancelado") {
+    await db.from("pedidos").update({ saipos_erro: "Pedido cancelado antes do envio à Saipos (não foi enviado)." }).eq("id", p.id);
+    return json({ ok: true, nao_enviado: "cancelado" });
+  }
 
   const tentativas = (p.saipos_tentativas || 0) + 1;
   let corpo: unknown = null;
@@ -232,6 +240,9 @@ Deno.serve(async (req) => {
     // rastro do envio (sem dados pessoais): pedido, valor e desconto enviados ao PDV
     const c = corpo as Record<string, unknown>;
     console.info("saipos-enviar ok", JSON.stringify({ pedido: p.numero, sale_number: j.sale_number ?? null, total_amount: c.total_amount, total_discount: c.total_discount }));
+    // cancelado enquanto o envio estava em andamento: cancela também no PDV
+    const { data: agora } = await db.from("pedidos").select("*, lojas(nome, saipos_cod_store)").eq("id", p.id).single();
+    if (agora?.status === "cancelado") { console.info("saipos-enviar cancelado durante o envio", p.numero); return cancelar(agora, s); }
     return json({ ok: true, saipos: j });
   } catch (err) {
     const msg = String((err as Error)?.message || err).slice(0, 1000);
