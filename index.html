@@ -5,9 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sesconetto's Pizzeria | Pizza napoletana em Brasília</title>
 <meta name="description" content="Pizza napoletana com massa aberta à mão e forno a lenha. Três casas em Brasília: SIG, 105 Sul e Vicente Pires. Delivery próprio e reservas, todos os dias das 18h às 23h30.">
-<meta property="og:image" content="/img/hero-pizza-1200.webp">
+<meta property="og:image" content="/img/fotos/forno-a-lenha-aceso-bandeira-italia-1920.webp">
 <meta name="theme-color" content="#FAF8F4">
 <link rel="canonical" href="/">
+<meta property="og:site_name" content="Sesconetto's Pizzeria">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:description" content="Pizza napoletana com massa aberta à mão e forno a lenha. Três casas em Brasília: SIG, 105 Sul e Vicente Pires. Delivery próprio e reservas, todos os dias das 18h às 23h30.">
+<meta property="og:url" content="/">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1277">
+<meta property="og:image:alt" content="Forno a lenha com fogo aceso e bandeira da Itália na parede de azulejos">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sesconetto's Pizzeria | Pizza napoletana em Brasília">
+<meta name="twitter:description" content="Pizza napoletana com massa aberta à mão e forno a lenha. Três casas em Brasília: SIG, 105 Sul e Vicente Pires. Delivery próprio e reservas, todos os dias das 18h às 23h30.">
+<meta name="twitter:image" content="/img/fotos/forno-a-lenha-aceso-bandeira-italia-1920.webp">
+<meta name="twitter:image:alt" content="Forno a lenha com fogo aceso e bandeira da Itália na parede de azulejos">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png">
@@ -306,6 +319,75 @@ body.travado{overflow:hidden}
   .desce{display:none}
 }
 </style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "Restaurant",
+ "name": "Sesconetto's Pizzeria",
+ "servesCuisine": "Pizza napoletana",
+ "priceRange": "$$",
+ "image": [
+  "/img/fotos/forno-a-lenha-aceso-bandeira-italia-1920.webp",
+  "/img/fotos/pizza-margherita-com-mussarela-de-bufala-1920.webp",
+  "/img/fotos/fachada-sesconettos-105-sul-asa-sul-1600.webp"
+ ],
+ "telephone": "+55 61 98220-5432",
+ "openingHours": "Mo-Su 18:00-23:30",
+ "sameAs": [
+  "https://instagram.com/sesconettospizzeria"
+ ],
+ "hasMenu": "/cardapio",
+ "url": "/",
+ "department": [
+  {
+   "@type": "Restaurant",
+   "name": "Sesconetto's Pizzeria SIG",
+   "servesCuisine": "Pizza napoletana",
+   "openingHours": "Mo-Su 18:00-23:30",
+   "telephone": "+55 61 98220-5432",
+   "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "SIG Quadra 8, Lotes 2265/2275",
+    "addressLocality": "Brasília",
+    "addressRegion": "DF",
+    "postalCode": "70610-480",
+    "addressCountry": "BR"
+   }
+  },
+  {
+   "@type": "Restaurant",
+   "name": "Sesconetto's Pizzeria Asa Sul",
+   "servesCuisine": "Pizza napoletana",
+   "openingHours": "Mo-Su 18:00-23:30",
+   "telephone": "+55 61 98220-5432",
+   "image": "/img/fotos/fachada-sesconettos-105-sul-asa-sul-1600.webp",
+   "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "CLS 105 Bloco B",
+    "addressLocality": "Brasília",
+    "addressRegion": "DF",
+    "postalCode": "70344-520",
+    "addressCountry": "BR"
+   }
+  },
+  {
+   "@type": "Restaurant",
+   "name": "Sesconetto's Pizzeria Vicente Pires",
+   "servesCuisine": "Pizza napoletana",
+   "openingHours": "Mo-Su 18:00-23:30",
+   "telephone": "+55 61 98220-5432",
+   "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Chácara 152, Conjunto 1, 12, Loja 1, Vicente Pires",
+    "addressLocality": "Brasília",
+    "addressRegion": "DF",
+    "postalCode": "72007-655",
+    "addressCountry": "BR"
+   }
+  }
+ ]
+}
+</script>
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -331,8 +413,8 @@ body.travado{overflow:hidden}
 <header class="topo" id="topo">
   <div class="topo-in">
     <a class="marca" href="/" aria-label="Sesconetto's Pizzeria, início">
-      <img class="clara" src="/img/logo-branco.png" alt="Sesconetto's Pizzeria" width="447" height="447">
-      <img class="escura" src="/img/logo.jpg" alt="" width="447" height="447" style="mix-blend-mode:multiply">
+      <img class="clara" src="/img/logo-branco.png" alt="Sesconetto's Pizzeria" width="447" height="447" decoding="async">
+      <img class="escura" src="/img/logo.jpg" alt="" width="447" height="447" style="mix-blend-mode:multiply" decoding="async">
     </a>
     <nav class="nav" aria-label="Principal">
       <a href="/cardapio">Cardápio</a>
@@ -352,7 +434,7 @@ body.travado{overflow:hidden}
 
 <div class="gaveta" id="gaveta" role="dialog" aria-modal="true" aria-label="Menu" hidden>
   <div class="gaveta-topo">
-    <a class="marca" href="/"><img src="/img/logo.jpg" alt="Sesconetto's Pizzeria" width="447" height="447" style="mix-blend-mode:multiply"></a>
+    <a class="marca" href="/"><img src="/img/logo.jpg" alt="Sesconetto's Pizzeria" width="447" height="447" style="mix-blend-mode:multiply" decoding="async"></a>
     <button class="fechar" type="button" aria-label="Fechar menu"><svg><use href="#i-x"/></svg></button>
   </div>
   <nav aria-label="Menu do celular">
@@ -373,8 +455,8 @@ body.travado{overflow:hidden}
 <main id="conteudo">
   <section class="abertura" aria-label="Abertura">
     <picture>
-      <source media="(max-width: 640px)" srcset="/img/fotos/forno-a-lenha-mosaico-dourado-sesconettos-800.webp">
-      <img src="/img/fotos/forno-a-lenha-aceso-bandeira-italia-1600.webp" srcset="/img/fotos/forno-a-lenha-aceso-bandeira-italia-1600.webp 1600w, /img/fotos/forno-a-lenha-aceso-bandeira-italia-1920.webp 1920w" sizes="100vw" alt="" width="1920" height="1280" fetchpriority="high" class="abertura-foto">
+      <source media="(max-width: 640px)" srcset="/img/fotos/forno-a-lenha-mosaico-dourado-sesconettos-800.webp" width="800" height="1200">
+      <img src="/img/fotos/forno-a-lenha-aceso-bandeira-italia-1600.webp" srcset="/img/fotos/forno-a-lenha-aceso-bandeira-italia-1600.webp 1600w, /img/fotos/forno-a-lenha-aceso-bandeira-italia-1920.webp 1920w" sizes="100vw" alt="" width="1920" height="1277" fetchpriority="high" class="abertura-foto" decoding="async">
     </picture>
     <video class="abertura-video" muted loop playsinline preload="none" aria-hidden="true" data-src-h="/img/fotos/forno-a-lenha-sesconettos-video-1280.mp4" data-src-v="/img/fotos/forno-a-lenha-sesconettos-video-vertical-720.mp4"></video>
     <div class="abertura-txt">
@@ -402,7 +484,7 @@ body.travado{overflow:hidden}
   <section class="secao" id="a-casa" aria-labelledby="t-casa">
     <div class="wrap casa">
       <figure class="casa-foto" data-rv style="margin:0">
-        <img src="/img/chef.jpg" alt="O chef João Sesconetto segurando uma pizza" width="1058" height="887" loading="lazy">
+        <img src="/img/chef.jpg" alt="O chef João Sesconetto segurando uma pizza" width="1058" height="887" loading="lazy" decoding="async" srcset="/img/chef-480.webp 480w, /img/chef-800.webp 800w, /img/chef.jpg 1058w" sizes="(min-width: 900px) 45vw, 100vw">
         <figcaption>João Sesconetto, chef e fundador</figcaption>
       </figure>
       <div class="casa-txt" data-rv>
@@ -429,32 +511,32 @@ body.travado{overflow:hidden}
       </div>
       <div class="grade-pizzas">
         <article class="pizza" data-rv>
-          <div class="pizza-foto"><img src="/img/cardapio/florenca-600.webp" alt="Pizza Florença" width="600" height="600" loading="lazy"></div>
+          <div class="pizza-foto"><img src="/img/cardapio/florenca-600.webp" alt="Pizza Florença" width="600" height="600" loading="lazy" decoding="async" srcset="/img/cardapio/florenca-240.webp 240w, /img/cardapio/florenca-480.webp 480w, /img/cardapio/florenca-600.webp 600w" sizes="(max-width: 760px) 70vw, (max-width: 1100px) 50vw, 33vw"></div>
           <div class="pizza-txt"><h3>Florença <small>Marguerita especial</small></h3><p>Molho de tomate caseiro, tomate cereja, mozzarella de búfala e pesto de manjericão.</p>
             <div class="pizza-pe"><span class="preco">R$ 101,99<small>Bambina R$ 81,99</small></span><a href="/delivery">Pedir</a></div></div>
         </article>
         <article class="pizza" data-rv>
-          <div class="pizza-foto"><img src="/img/cardapio/ferrara-600.webp" alt="Pizza Ferrara" width="600" height="600" loading="lazy"></div>
+          <div class="pizza-foto"><img src="/img/cardapio/ferrara-600.webp" alt="Pizza Ferrara" width="600" height="600" loading="lazy" decoding="async" srcset="/img/cardapio/ferrara-240.webp 240w, /img/cardapio/ferrara-480.webp 480w, /img/cardapio/ferrara-600.webp 600w" sizes="(max-width: 760px) 70vw, (max-width: 1100px) 50vw, 33vw"></div>
           <div class="pizza-txt"><h3>Ferrara <small>Burrata</small></h3><p>Parmesão, uma burrata de 200 g, tomate cereja, pesto de manjericão e manjericão.</p>
             <div class="pizza-pe"><span class="preco">R$ 111,99<small>Bambina R$ 91,99</small></span><a href="/delivery">Pedir</a></div></div>
         </article>
         <article class="pizza" data-rv>
-          <div class="pizza-foto"><img src="/img/cardapio/parma-600.webp" alt="Pizza Parma" width="600" height="600" loading="lazy"></div>
+          <div class="pizza-foto"><img src="/img/cardapio/parma-600.webp" alt="Pizza Parma" width="600" height="600" loading="lazy" decoding="async" srcset="/img/cardapio/parma-240.webp 240w, /img/cardapio/parma-480.webp 480w, /img/cardapio/parma-600.webp 600w" sizes="(max-width: 760px) 70vw, (max-width: 1100px) 50vw, 33vw"></div>
           <div class="pizza-txt"><h3>Parma</h3><p>Pomodoro pelatti, palmito, tomate seco, búfala, rúcula, presunto de Parma e grana padano.</p>
             <div class="pizza-pe"><span class="preco">R$ 111,99<small>Bambina R$ 91,99</small></span><a href="/delivery">Pedir</a></div></div>
         </article>
         <article class="pizza" data-rv>
-          <div class="pizza-foto"><img src="/img/cardapio/napolitana-600.webp" alt="Pizza Nápoles" width="600" height="600" loading="lazy"></div>
+          <div class="pizza-foto"><img src="/img/cardapio/napolitana-600.webp" alt="Pizza Nápoles" width="600" height="600" loading="lazy" decoding="async" srcset="/img/cardapio/napolitana-240.webp 240w, /img/cardapio/napolitana-480.webp 480w, /img/cardapio/napolitana-600.webp 600w" sizes="(max-width: 760px) 70vw, (max-width: 1100px) 50vw, 33vw"></div>
           <div class="pizza-txt"><h3>Nápoles <small>Napolitana</small></h3><p>Molho de tomate caseiro, mozzarella, manjericão basílico e parmesão.</p>
             <div class="pizza-pe"><span class="preco">R$ 97,99<small>Bambina R$ 77,99</small></span><a href="/delivery">Pedir</a></div></div>
         </article>
         <article class="pizza" data-rv>
-          <div class="pizza-foto"><img src="/img/cardapio/bari-600.webp" alt="Pizza Bari" width="600" height="600" loading="lazy"></div>
+          <div class="pizza-foto"><img src="/img/cardapio/bari-600.webp" alt="Pizza Bari" width="600" height="600" loading="lazy" decoding="async" srcset="/img/cardapio/bari-240.webp 240w, /img/cardapio/bari-480.webp 480w, /img/cardapio/bari-600.webp 600w" sizes="(max-width: 760px) 70vw, (max-width: 1100px) 50vw, 33vw"></div>
           <div class="pizza-txt"><h3>Bari <small>Quatro queijos</small></h3><p>Fio de azeite, creme de leite, búfala, parmesão, provolone, gorgonzola e manjericão.</p>
             <div class="pizza-pe"><span class="preco">R$ 111,99<small>Bambina R$ 91,99</small></span><a href="/delivery">Pedir</a></div></div>
         </article>
         <article class="pizza" data-rv>
-          <div class="pizza-foto"><img src="/img/cardapio/siena-600.webp" alt="Pizza Siena" width="600" height="600" loading="lazy"><span class="etiqueta ouro">Doce</span></div>
+          <div class="pizza-foto"><img src="/img/cardapio/siena-600.webp" alt="Pizza Siena" width="600" height="600" loading="lazy" decoding="async" srcset="/img/cardapio/siena-240.webp 240w, /img/cardapio/siena-480.webp 480w, /img/cardapio/siena-600.webp 600w" sizes="(max-width: 760px) 70vw, (max-width: 1100px) 50vw, 33vw"><span class="etiqueta ouro">Doce</span></div>
           <div class="pizza-txt"><h3>Siena <small>Pistache com frutas vermelhas</small></h3><p>Cream cheese, amora e framboesa, creme de pistache e pistaches.</p>
             <div class="pizza-pe"><span class="preco">R$ 111,99<small>Bambina R$ 91,99</small></span><a href="/delivery">Pedir</a></div></div>
         </article>
@@ -470,14 +552,14 @@ body.travado{overflow:hidden}
         <h2 class="titulo" id="t-galeria">O forno, a mesa e a nossa equipe</h2>
       </div>
       <div class="galeria-grade">
-        <figure><img src="/img/fotos/pizza-com-queijo-derretido-sob-luzes-800.webp" alt="Fatia de pizza de carne com queijo puxando sob o varal de luzes do toldo" width="800" height="800" loading="lazy" style="object-position:50% 50%"></figure>
-        <figure><img src="/img/fotos/tiramisu-na-taca-800.webp" alt="Colherada de tiramisù erguida acima da taça, fundo escuro" width="800" height="800" loading="lazy" style="object-position:50% 50%"></figure>
-        <figure><img src="/img/fotos/spritz-e-drink-na-bandeja-800.webp" alt="Garçom segura bandeja com spritz e drink vermelho contra parede amarela" width="800" height="800" loading="lazy" style="object-position:50% 45%"></figure>
-        <figure><img src="/img/fotos/salao-de-tijolos-mesa-posta-800.webp" alt="Funcionário de boina sorri atrás de mesa posta com taças no salão de tijolos" width="800" height="800" loading="lazy" style="object-position:50% 50%"></figure>
-        <figure><img src="/img/fotos/pizzaiolos-em-frente-ao-forno-800.webp" alt="Dois pizzaiolos conversando em frente ao forno a lenha" width="800" height="800" loading="lazy" style="object-position:50% 60%"></figure>
-        <figure><img src="/img/fotos/cannoli-com-acucar-800.webp" alt="Cinco cannoli com açúcar em travessa dourada sobre guardanapo xadrez" width="800" height="800" loading="lazy" style="object-position:50% 50%"></figure>
-        <figure><img src="/img/fotos/pizzaiolo-esticando-massa-farinha-800.webp" alt="Pizzaiolo de dólmã Sesconetto's esticando a massa com farinha no ar" width="800" height="800" loading="lazy" style="object-position:55% 45%"></figure>
-        <figure><img src="/img/fotos/pizza-doce-de-uva-com-brownie-800.webp" alt="Garçom ergue pizza doce com uvas, marshmallow e brownie, luzes ao fundo" width="800" height="800" loading="lazy" style="object-position:50% 50%"></figure>
+        <figure><img src="/img/fotos/pizza-com-queijo-derretido-sob-luzes-800.webp" alt="Fatia de pizza de carne com queijo puxando sob o varal de luzes do toldo" width="800" height="1200" loading="lazy" style="object-position:50% 50%" decoding="async" srcset="/img/fotos/pizza-com-queijo-derretido-sob-luzes-800.webp 800w, /img/fotos/pizza-com-queijo-derretido-sob-luzes-1280.webp 1280w" sizes="(max-width: 760px) 50vw, 25vw"></figure>
+        <figure><img src="/img/fotos/tiramisu-na-taca-800.webp" alt="Colherada de tiramisù erguida acima da taça, fundo escuro" width="800" height="1200" loading="lazy" style="object-position:50% 50%" decoding="async" srcset="/img/fotos/tiramisu-na-taca-800.webp 800w, /img/fotos/tiramisu-na-taca-1280.webp 1280w" sizes="(max-width: 760px) 50vw, 25vw"></figure>
+        <figure><img src="/img/fotos/spritz-e-drink-na-bandeja-800.webp" alt="Garçom segura bandeja com spritz e drink vermelho contra parede amarela" width="800" height="1200" loading="lazy" style="object-position:50% 45%" decoding="async" srcset="/img/fotos/spritz-e-drink-na-bandeja-800.webp 800w, /img/fotos/spritz-e-drink-na-bandeja-1280.webp 1280w" sizes="(max-width: 760px) 50vw, 25vw"></figure>
+        <figure><img src="/img/fotos/salao-de-tijolos-mesa-posta-800.webp" alt="Funcionário de boina sorri atrás de mesa posta com taças no salão de tijolos da Sesconetto's" width="800" height="1200" loading="lazy" style="object-position:50% 50%" decoding="async" srcset="/img/fotos/salao-de-tijolos-mesa-posta-800.webp 800w, /img/fotos/salao-de-tijolos-mesa-posta-1280.webp 1280w" sizes="(max-width: 760px) 50vw, 25vw"></figure>
+        <figure><img src="/img/fotos/pizzaiolos-em-frente-ao-forno-800.webp" alt="Dois pizzaiolos conversando em frente ao forno a lenha" width="800" height="1200" loading="lazy" style="object-position:50% 60%" decoding="async" srcset="/img/fotos/pizzaiolos-em-frente-ao-forno-800.webp 800w, /img/fotos/pizzaiolos-em-frente-ao-forno-1280.webp 1280w" sizes="(max-width: 760px) 50vw, 25vw"></figure>
+        <figure><img src="/img/fotos/cannoli-com-acucar-800.webp" alt="Cinco cannoli com açúcar em travessa dourada sobre guardanapo xadrez" width="800" height="533" loading="lazy" style="object-position:50% 50%" decoding="async" srcset="/img/fotos/cannoli-com-acucar-800.webp 800w, /img/fotos/cannoli-com-acucar-1600.webp 1600w" sizes="(max-width: 760px) 50vw, 25vw"></figure>
+        <figure><img src="/img/fotos/pizzaiolo-esticando-massa-farinha-800.webp" alt="Pizzaiolo de dólmã Sesconetto's esticando a massa com farinha no ar" width="800" height="640" loading="lazy" style="object-position:55% 45%" decoding="async" srcset="/img/fotos/pizzaiolo-esticando-massa-farinha-800.webp 800w, /img/fotos/pizzaiolo-esticando-massa-farinha-1080.webp 1080w" sizes="(max-width: 760px) 50vw, 25vw"></figure>
+        <figure><img src="/img/fotos/pizza-doce-de-uva-com-brownie-800.webp" alt="Garçom ergue pizza doce com uvas, marshmallow e brownie, luzes ao fundo" width="800" height="1200" loading="lazy" style="object-position:50% 50%" decoding="async" srcset="/img/fotos/pizza-doce-de-uva-com-brownie-800.webp 800w, /img/fotos/pizza-doce-de-uva-com-brownie-1280.webp 1280w" sizes="(max-width: 760px) 50vw, 25vw"></figure>
       </div>
       <div class="centro"><a class="btn btn-linha" href="https://instagram.com/sesconettospizzeria">Ver mais no Instagram</a></div>
     </div>
@@ -512,7 +594,7 @@ body.travado{overflow:hidden}
         </div>
         <p class="nota-ge">Casamentos e eventos corporativos a partir de 80 pessoas têm horário especial, das 10h às 18h.</p>
       </div>
-      <figure class="eventos-foto" data-rv style="margin:0"><img src="/img/fotos/casal-brindando-violinista-sesconettos-1600.webp" srcset="/img/fotos/casal-brindando-violinista-sesconettos-800.webp 800w, /img/fotos/casal-brindando-violinista-sesconettos-1600.webp 1600w" sizes="(min-width: 900px) 45vw, 100vw" alt="Casal brinda com vinho tinto à mesa com pizza enquanto um violinista toca, adega ao fundo" width="1600" height="1067" loading="lazy"></figure>
+      <figure class="eventos-foto" data-rv style="margin:0"><img src="/img/fotos/casal-brindando-violinista-sesconettos-1600.webp" srcset="/img/fotos/casal-brindando-violinista-sesconettos-800.webp 800w, /img/fotos/casal-brindando-violinista-sesconettos-1600.webp 1600w" sizes="(min-width: 900px) 45vw, 100vw" alt="Casal brinda com vinho tinto à mesa com pizza enquanto um violinista toca, adega ao fundo" width="1600" height="1067" loading="lazy" decoding="async"></figure>
     </div>
   </section>
 
@@ -610,7 +692,7 @@ body.travado{overflow:hidden}
   <div class="wrap">
     <div class="rodape-grade">
       <div>
-        <a class="marca" href="/"><img src="/img/logo-branco.png" alt="Sesconetto's Pizzeria" width="447" height="447" loading="lazy"></a>
+        <a class="marca" href="/"><img src="/img/logo-branco.png" alt="Sesconetto's Pizzeria" width="447" height="447" loading="lazy" decoding="async"></a>
         <p class="sobre">Pizza napoletana em Brasília desde 2022. Família servindo amigos, em três casas.</p>
       </div>
       <div>

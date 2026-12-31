@@ -8,19 +8,19 @@ export const SLOGAN = 'Família servindo amigos. Sabor, tradição e bons encont
 export const LINHA_DO_TEMPO = [
   { quando: 'Na pandemia', titulo: 'Um forninho a lenha em casa',
     texto: 'Para passar o tempo, a família compra um pequeno forno a lenha. As pizzas do João e do filho João Lucas começam a circular em fotos para parentes e amigos.',
-    img: 'img/pizza-forno.jpg' },
+    img: 'img/pizza-forno.jpg', alt: 'Fatia de pizza com tomatinhos e mussarela de búfala erguida da travessa, queijo puxando' },
   { quando: 'Depois', titulo: 'As primeiras "pizzadas"',
     texto: 'Quando os encontros voltam a ser possíveis, chegam as noites de forno aceso para os amigos. Os elogios viram convite, e o convite vira negócio.' },
   { quando: 'Fevereiro de 2022', titulo: 'Nasce a Sesconetto\'s em Vicente Pires',
     texto: 'A primeira casa abre num espaço cedido pelos pais da Patrícia: oito lugares, mesas, cadeiras e cristaleira trazidas da casa da família e louças herdadas da avó. Essas peças fazem parte da nossa identidade até hoje.',
-    img: 'img/chef.jpg' },
+    img: 'img/chef.jpg', alt: 'Chef de boina e dólmã da Sesconetto\'s segurando uma pizza na tábua' },
   { quando: 'Os anos seguintes', titulo: 'De 8 para 150 lugares',
     texto: 'A casa de Vicente Pires cresce junto com os clientes e chega a 150 lugares. O cardápio ganha receitas autorais que contam a nossa história, como a San Polo di Piave, em homenagem ao bisavô Giovane.' },
   { quando: '2º semestre de 2025', titulo: 'SIG / Sudoeste',
     texto: 'Abre a segunda casa, no SIG Quadra 8, ao lado da Escola Canadense. É lá que acontece a Vivência Sesconetto\'s, o nosso curso de pizza.' },
   { quando: 'Dezembro de 2025', titulo: 'Asa Sul, na 105 Sul',
     texto: 'A terceira casa chega à CLS 105, no antigo endereço da casa de chá Flor do Abaeté: mais de 100 lugares, salão amplo e bem iluminado e área externa.',
-    img: 'img/pizza-calabresa.jpg' },
+    img: 'img/pizza-calabresa.jpg', alt: 'Pizza com calabresa, cebola roxa e azeitonas pretas em travessa de cobre' },
   { quando: 'Hoje', titulo: 'Três casas, a mesma família',
     texto: 'Ingrediente bom, técnica e acolhimento, do jeito que começou: com a família circulando pelo salão e o forno aceso.' },
 ];
@@ -90,17 +90,20 @@ export const IMPRENSA = [
 // ------------------------------------------------------------------ cada casa (página da unidade, como /unidades/… da Coco Bambu)
 export const CASAS = {
   'asa-sul': {
-    titulo: 'Sesconetto\'s Asa Sul', desde: 'Dezembro de 2025', img: 'img/pizza-calabresa.jpg',
+    titulo: 'Sesconetto\'s Asa Sul', desde: 'Dezembro de 2025', img: 'img/fotos/fachada-sesconettos-105-sul-asa-sul-1600.webp',
+    alt: 'Fachada amarela da Sesconetto\'s na 105 Sul, Asa Sul, com letreiro, arco de tijolos e flores',
     texto: 'A nossa casa mais nova fica na CLS 105, no antigo endereço da casa de chá Flor do Abaeté. Salão amplo e bem iluminado, com mais de 100 lugares, área externa e acesso para cadeirantes.',
     diferenciais: [['usuario', 'Mais de 100 lugares'], ['folha', 'Área externa'], ['check-circulo', 'Acessível para cadeirantes'], ['brinde', 'Pacote para grupos de 15 a 30 pessoas']],
   },
   sig: {
     titulo: 'Sesconetto\'s SIG / Sudoeste', desde: '2º semestre de 2025', img: 'img/chef.jpg',
+    alt: 'Chef de boina e dólmã da Sesconetto\'s segurando uma pizza na tábua',
     texto: 'No SIG Quadra 8, ao lado da Escola Canadense. É a casa da Vivência Sesconetto\'s, o curso em que o chef ensina a massa e o forno.',
     diferenciais: [['chef', 'Sede da Vivência Sesconetto\'s'], ['brinde', 'Pacote para grupos de 15 a 30 pessoas']],
   },
   'vicente-pires': {
     titulo: 'Sesconetto\'s Vicente Pires', desde: 'Fevereiro de 2022', img: 'img/pizza-forno.jpg',
+    alt: 'Fatia de pizza com tomatinhos e mussarela de búfala erguida da travessa, queijo puxando',
     texto: 'A primeira casa, onde tudo começou com oito lugares e móveis da família. Cresceu com os clientes e hoje também é a base do nosso delivery.',
     diferenciais: [['casa', 'A primeira Sesconetto\'s'], ['moto', 'Base do delivery'], ['pin', 'Estacionamento na rua'], ['brinde', 'Pacote para grupos de 15 a 40 pessoas']],
   },

@@ -53,7 +53,7 @@ export function tamanhosDoSabor(s) {
 export function cardSabor(s, i = 99) {
   const tags = s.tags || [];
   const href = `produto.html?sabor=${esc(s.slug)}`;
-  const foto = s.imagem_url ? fotoHTML(s.imagem_url, { eager: i < 3 }) : `<div class="foto vazia">${icone(s.tipo === 'calzone' ? 'calzone' : 'pizza')}</div>`;
+  const foto = s.imagem_url ? fotoHTML(s.imagem_url, { eager: i < 3, alt: /^(pizza|calzone)\b/i.test(nomeCurto(s.nome)) ? nomeCurto(s.nome) : `${s.tipo === 'calzone' ? 'Calzone' : 'Pizza'} ${nomeCurto(s.nome)}` }) : `<div class="foto vazia">${icone(s.tipo === 'calzone' ? 'calzone' : 'pizza')}</div>`;
   const tam = tamanhosDoSabor(s);
   // chips: cada um adiciona a pizza inteira em 1 toque; o corpo do card abre o configurador (meio a meio / observações)
   const chips = s.disponivel && tam.length
@@ -80,7 +80,7 @@ export function cardProduto(p, i = 99) {
   const simples = !(Array.isArray(p.passos) && p.passos.length);
   // latas, garrafas, combos: recorte em fundo branco → multiply sobre o papel (DESIGN.md §8)
   const recorte = ['bebidas', 'cervejas', 'vinhos', 'combos', 'drinks'].includes(p.categoria) ? ' foto--recorte' : '';
-  const foto = p.imagem_url ? fotoHTML(p.imagem_url, { cls: 'foto' + recorte, eager: i < 3 }) : `<div class="foto vazia">${icone(ic)}</div>`;
+  const foto = p.imagem_url ? fotoHTML(p.imagem_url, { cls: 'foto' + recorte, eager: i < 3, alt: nomeExibir(p.nome) }) : `<div class="foto vazia">${icone(ic)}</div>`;
   const acao = simples
     ? `<span data-rapido="${esc(p.slug)}"><button type="button" class="add" data-add-rapido="${esc(p.slug)}" aria-label="Adicionar ${esc(p.nome)}">${icone('mais')}</button></span>`
     : `<a class="add" href="${href}" aria-label="Montar ${esc(p.nome)}">${icone('mais')}</a>`;

@@ -26,7 +26,7 @@ function historia() {
       <div class="marco-card">
         <h3>${esc(m.titulo)}</h3>
         <p>${esc(m.texto)}</p>
-        ${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy" decoding="async">` : ''}
+        ${m.img ? `<img src="${esc(m.img)}" alt="${esc(m.alt || '')}" loading="lazy" decoding="async">` : ''}
       </div>
     </li>`).join('');
   qs('[data-familia]').innerHTML = FAMILIA.map((f) => `<div class="familia-card"><span class="familia-ini" aria-hidden="true">${esc(f.nome[0])}</span><b>${esc(f.nome)}</b><small>${esc(f.papel)}</small></div>`).join('');
@@ -109,7 +109,7 @@ async function loja() {
     : `https://maps.google.com/maps?q=${encodeURIComponent(`${e.rua || ''} ${e.numero || ''} - ${e.bairro || ''}, ${e.cidade || ''}`)}&z=16&output=embed`;
   box.innerHTML = `
     <div class="casa-topo">
-      <img class="casa-foto" data-img-slot="casa-${esc(l.slug)}" src="${esc(info.img)}" alt="Pizza napolitana da ${esc(info.titulo)}" decoding="async">
+      <img class="casa-foto" data-img-slot="casa-${esc(l.slug)}" src="${esc(info.img)}" alt="${esc(info.alt || info.titulo)}" decoding="async" fetchpriority="high">
       <div class="casa-principal">
         <p class="forno-linha" data-forno></p>
         <p class="casa-endereco">${esc(enderecoLoja(l))}</p>
@@ -157,7 +157,7 @@ async function lojas() {
     const k = linksLoja(c, l);
     const reserva = k.reserva || geral.href;
     return `<article class="loja-foto">
-      <a class="loja-foto-img" href="loja.html?l=${esc(l.slug)}" data-img-slot="casa-${esc(l.slug)}"><img src="${esc(info.img)}" alt="Sesconetto's ${esc(l.nome)}" loading="lazy" decoding="async" width="640" height="420"></a>
+      <a class="loja-foto-img" href="loja.html?l=${esc(l.slug)}" data-img-slot="casa-${esc(l.slug)}"><img src="${esc(info.img)}" alt="${esc(info.alt || `Sesconetto's ${l.nome}`)}" loading="lazy" decoding="async" width="640" height="420"></a>
       <div class="loja-foto-txt">
         <h2><a href="loja.html?l=${esc(l.slug)}">${esc(info.titulo)}</a></h2>
         ${fornoTexto(c) ? `<p class="forno-linha${c.aberta ? ' aceso' : ''}" data-forno-pronto="1">${esc(fornoTexto(c))}</p>` : ''}
