@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#FFF7EA">
+<title>Sesconetto's Pizzeria · Napoletana em Brasília (v08 pop italiano)</title>
+<meta property="og:image" content="/img/hero-pizza-1200.webp">
+<link rel="icon" href="/img/logo-96.webp">
+<meta name="description" content="Pizza napoletana contemporânea em Brasília: massa aberta à mão, forno a lenha. SIG/Sudoeste, 105 Sul e Vicente Pires. Delivery e reservas.">
+<link rel="preload" href="/prototipos/v6/fonts/08-fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Fraunces";src:url(/prototipos/v6/fonts/08-fraunces.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(/prototipos/v6/fonts/08-fraunces-italic.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(/fonts/instrument-sans-var.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Parisienne";src:url(/prototipos/v2/fonts/parisienne-400.woff2) format("woff2");font-display:swap}
+:root{
+ --creme:#FFF7EA;--creme-2:#FCEBD3;--branco:#fff;--tinta:#2A1810;--tinta-2:#6B4E3D;
+ --pomodoro:#C8321F;--pomodoro-2:#A82614;--limone:#FFD447;--limone-t:#FFF0B3;
+ --pistacchio-t:#DCEFC8;--basilico:#2F6B3F;--rosa-t:#FFDCE1;--rosa:#EE7F96;--cielo-t:#D5E8F8;--mare:#1C4A82;
+ --linha:rgba(42,24,16,.08);
+ --r-s:12px;--r-m:20px;--r-l:28px;--r-xl:40px;
+ --sombra:0 1px 2px rgba(120,50,20,.06),0 18px 40px -16px rgba(120,50,20,.24);
+ --sombra-2:0 2px 4px rgba(120,50,20,.06),0 30px 60px -20px rgba(120,50,20,.32);
+ --display:"Fraunces",Georgia,serif;--sans:"Instrument Sans",system-ui,sans-serif;--script:"Parisienne",cursive;
+ --mola:cubic-bezier(.22,1,.36,1);
+ --sec:clamp(88px,11vw,144px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:96px}
+body{margin:0;background:var(--creme);color:var(--tinta);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);font-variation-settings:"SOFT" 100,"WONK" 1;font-weight:800;line-height:1.02;margin:0;letter-spacing:-.015em}
+h2{font-size:clamp(40px,6vw,72px)}
+h3{font-size:28px;font-weight:700}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+em.it{font-style:italic;color:var(--pomodoro);font-weight:700}
+.conf{display:inline-block;font:600 12px/1.3 var(--sans);letter-spacing:.02em;color:#7A4A00;background:var(--limone-t);border-radius:999px;padding:3px 9px;vertical-align:middle;box-shadow:inset 0 0 0 1px rgba(122,74,0,.18)}
+:focus-visible{outline:3px solid var(--mare);outline-offset:3px;border-radius:12px}
+.skip{position:absolute;left:12px;top:-60px;z-index:99;background:var(--tinta);color:#fff;padding:12px 18px;border-radius:999px}
+.skip:focus{top:12px}
+
+/* botões */
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;font:600 16px/1 var(--sans);text-decoration:none;border:0;cursor:pointer;transition:transform .4s var(--mola),box-shadow .4s var(--mola),background .3s}
+.bt svg{width:20px;height:20px;flex:none}
+.bt-p{background:var(--pomodoro);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 14px 28px -12px rgba(200,50,31,.65)}
+.bt-p:hover{background:var(--pomodoro-2);transform:translateY(-2px)}
+.bt-s{background:var(--branco);color:var(--tinta);box-shadow:var(--sombra)}
+.bt-s:hover{transform:translateY(-2px);box-shadow:var(--sombra-2)}
+.bt:active{transform:scale(.97)}
+.q{font-weight:600;color:var(--pomodoro);text-decoration:underline wavy rgba(200,50,31,.45);text-underline-offset:6px;text-decoration-thickness:1.5px}
+.q:hover{text-decoration-color:var(--pomodoro)}
+
+/* menu flutuante */
+.top{position:fixed;z-index:50;top:12px;left:50%;transform:translateX(-50%);width:min(1140px,calc(100% - 20px))}
+.barra{display:flex;align-items:center;gap:6px;padding:7px 7px 7px 10px;border-radius:999px;background:rgba(255,247,234,.8);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 12px 34px -14px rgba(120,50,20,.35)}
+.marca{display:flex;align-items:center;gap:10px;margin-right:auto;text-decoration:none;min-height:44px}
+.marca img{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 4px 10px -4px rgba(0,0,0,.3)}
+.marca b{font:800 19px/1 var(--display);font-variation-settings:"SOFT" 100,"WONK" 1;letter-spacing:-.01em}
+.marca b span{color:var(--pomodoro)}
+.links{display:none;gap:2px}
+.links a{padding:12px 16px;border-radius:999px;font-weight:500;font-size:15px;text-decoration:none;transition:background .3s}
+.links a:hover{background:rgba(42,24,16,.06)}
+.barra .bt{min-height:46px;padding:0 18px;font-size:15px}
+.menu-bt{width:46px;height:46px;border-radius:50%;border:0;background:var(--branco);box-shadow:var(--sombra);display:grid;place-items:center;cursor:pointer;color:var(--tinta)}
+.menu-bt svg{width:22px;height:22px}
+.menu-bt .x{display:none}
+.top.aberto .menu-bt .x{display:block}.top.aberto .menu-bt .h{display:none}
+.gaveta{position:absolute;left:0;right:0;top:calc(100% + 10px);background:var(--branco);border-radius:var(--r-l);box-shadow:var(--sombra-2);padding:10px;display:grid;gap:4px;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.98);transform-origin:top center;transition:opacity .35s var(--mola),transform .45s var(--mola),visibility 0s .45s}
+.top.aberto .gaveta{opacity:1;visibility:visible;transform:none;transition:opacity .35s var(--mola),transform .45s var(--mola)}
+.gaveta a{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 18px;border-radius:var(--r-m);font:700 22px/1 var(--display);font-variation-settings:"SOFT" 100,"WONK" 1;text-decoration:none}
+.gaveta a:hover{background:var(--creme)}
+.gaveta a i{width:12px;height:12px;border-radius:50%}
+.gaveta .bt{font:600 16px/1 var(--sans);justify-content:center;margin-top:6px}
+.barra .bt{white-space:nowrap}@media(max-width:430px){.barra .bt-p span.l{display:none}}
+@media(min-width:1000px){.links{display:flex}.menu-bt,.gaveta{display:none}}
+
+/* hero */
+.hero{padding:104px 0 var(--sec);position:relative}
+.hero .wrap{display:grid;gap:44px}
+.ola{display:inline-flex;align-items:center;gap:10px;font:400 30px/1 var(--script);color:var(--pomodoro);margin-bottom:16px}
+.ola::before{content:"";width:28px;height:2px;border-radius:2px;background:currentColor;opacity:.5}
+.hero h1{font-size:clamp(50px,8.4vw,108px);line-height:.96;font-weight:900}
+.hero h1 .l2{display:block}
+.hero .lead{font-size:clamp(17px,1.4vw,20px);color:var(--tinta-2);max-width:44ch;margin:24px 0 30px}
+.acoes{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.acoes .conf{margin-left:2px}
+.notas{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px;padding:0;list-style:none}
+.notas li{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:var(--branco);box-shadow:var(--sombra);font-size:14px;font-weight:500}
+.notas li i{width:9px;height:9px;border-radius:50%}
+
+/* vitrine com toldo */
+.vitrine{position:relative;border-radius:var(--r-xl);background:radial-gradient(120% 90% at 50% 100%,#FFC52E 0,var(--limone) 55%,#FFE07A 100%);box-shadow:var(--sombra-2),inset 0 -20px 60px rgba(255,160,0,.25);aspect-ratio:1/1.08;overflow:hidden;isolation:isolate}
+.toldo{position:absolute;inset:0 0 auto;height:74px;z-index:2;filter:drop-shadow(0 10px 10px rgba(140,40,10,.22))}
+.toldo span{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--pomodoro) 0 34px,#FFF4EC 34px 68px);-webkit-mask:linear-gradient(#000 0 0) top/100% 57px no-repeat,radial-gradient(circle at 17px 57px,#000 16.5px,transparent 17px) 0 0/34px 74px repeat-x;mask:linear-gradient(#000 0 0) top/100% 57px no-repeat,radial-gradient(circle at 17px 57px,#000 16.5px,transparent 17px) 0 0/34px 74px repeat-x}
+.prato{position:absolute;left:50%;top:56%;width:76%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:#fff;padding:4.5%;box-shadow:0 40px 60px -24px rgba(140,60,0,.55),0 0 0 10px rgba(255,255,255,.35)}
+.prato img{width:100%;height:100%;object-fit:cover;object-position:50% 72%;border-radius:50%;will-change:transform}
+.adesivo{position:absolute;z-index:3;display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border-radius:999px;background:#fff;box-shadow:0 14px 26px -12px rgba(120,50,20,.45);font:600 14px/1.1 var(--sans);white-space:nowrap}
+.adesivo b{font:800 17px/1 var(--display);font-variation-settings:"SOFT" 100,"WONK" 1}
+.adesivo i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px}
+.a1{left:5%;top:23%;rotate:-6deg}.a1 i{background:var(--rosa-t);color:var(--pomodoro)}
+.a2{right:5%;top:37%;rotate:5deg}.a2 i{background:var(--pistacchio-t);color:var(--basilico)}
+.a3{left:7%;bottom:8%;rotate:4deg}.a3 i{background:#FFE3C8;color:#B4521C}
+.a4{right:6%;bottom:16%;rotate:-4deg;background:var(--mare);color:#fff}.a4 i{background:rgba(255,255,255,.16)}
+.selo{position:absolute;z-index:3;right:-6px;top:84px;width:92px;height:92px}
+@media(min-width:1000px){
+ .hero{padding-top:132px}
+ .hero .wrap{grid-template-columns:1.05fr 1fr;align-items:center;gap:64px}
+ .vitrine{aspect-ratio:1/1.05}
+}
+
+/* seções */
+.sec{padding:var(--sec) 0}
+.olho{display:inline-flex;align-items:center;gap:10px;font:600 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--tinta-2);margin-bottom:18px}
+.olho i{width:10px;height:10px;border-radius:50%;background:var(--pomodoro)}
+.cab{display:grid;gap:18px;margin-bottom:48px}
+.cab p{color:var(--tinta-2);max-width:52ch;font-size:18px}
+@media(min-width:900px){.cab{grid-template-columns:1.2fr 1fr;align-items:end;gap:48px}}
+
+/* história */
+.hist{display:grid;gap:40px}
+.arco{position:relative;border-radius:999px 999px var(--r-l) var(--r-l);background:var(--rosa-t);padding:12px;box-shadow:var(--sombra);max-width:300px}
+@media(min-width:960px){.arco{max-width:440px;padding:14px}}
+.arco img{border-radius:999px 999px 18px 18px;aspect-ratio:4/5;object-fit:cover;width:100%}
+.arco .nome{position:absolute;left:50%;bottom:-20px;translate:-50% 0;background:#fff;border-radius:999px;padding:12px 20px;box-shadow:var(--sombra);white-space:nowrap;font-size:14px;color:var(--tinta-2)}
+.arco .nome b{color:var(--tinta);font:700 18px/1 var(--display);font-variation-settings:"SOFT" 100,"WONK" 1;margin-right:6px}
+.hist .txt p{font-size:18px;color:var(--tinta-2);max-width:56ch}
+.hist .txt p+p{margin-top:16px}
+.hist .txt h2{margin-bottom:26px}
+.linha-t{list-style:none;margin:34px 0 0;padding:0;display:grid;gap:12px}
+.linha-t li{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:#fff;border-radius:var(--r-m);padding:14px 18px 14px 14px;box-shadow:var(--sombra)}
+.linha-t .d{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;text-align:center;font:800 15px/1.05 var(--display);font-variation-settings:"SOFT" 100,"WONK" 1}
+.linha-t li:nth-child(1) .d{background:var(--pistacchio-t);color:var(--basilico)}
+.linha-t li:nth-child(2) .d{background:var(--rosa-t);color:var(--pomodoro-2)}
+.linha-t li:nth-child(3) .d{background:var(--cielo-t);color:var(--mare)}
+.linha-t b{display:block;font-size:17px}.linha-t span{font-size:15px;color:var(--tinta-2)}
+@media(min-width:960px){.hist{grid-template-columns:.85fr 1fr;gap:80px;align-items:center}}
+
+/* massa */
+.massa{margin-top:var(--sec);border-radius:var(--r-xl);background:var(--pistacchio-t);padding:clamp(22px,5vw,64px);position:relative;overflow:hidden;display:grid;gap:36px}
+.massa::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.7),transparent 70%);right:-120px;top:-140px}
+.massa h2{color:var(--basilico);position:relative}
+.massa .cita{font:italic 600 clamp(20px,2vw,24px)/1.4 var(--display);color:var(--tinta);max-width:40ch;margin-top:20px;position:relative}
+.passos{list-style:none;margin:0;padding:0;display:grid;gap:12px;position:relative;counter-reset:p}
+.passos li{counter-increment:p;display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;background:rgba(255,255,255,.75);border-radius:var(--r-m);padding:18px;box-shadow:0 10px 24px -16px rgba(47,107,63,.5)}
+.passos li::before{content:counter(p);width:44px;height:44px;border-radius:50%;background:var(--basilico);color:#fff;display:grid;place-items:center;font:800 22px/1 var(--display);font-variation-settings:"SOFT" 100,"WONK" 1}
+.passos b{display:block;font-size:18px;margin-bottom:2px}.passos span{color:var(--tinta-2);font-size:15.5px}
+.bola{position:relative;justify-self:center;width:min(300px,78%);aspect-ratio:1;border-radius:50%;padding:10px;background:#fff;box-shadow:var(--sombra-2)}
+.bola img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;border-radius:50%}
+.bola .tag{position:absolute;bottom:4%;left:-6%;rotate:-6deg;background:var(--limone);border-radius:999px;padding:10px 16px;font:700 15px/1.1 var(--sans);box-shadow:var(--sombra)}
+.aviso{margin-top:24px;display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:var(--r-m);padding:16px 18px;font-size:15.5px;color:var(--tinta-2);position:relative}
+.aviso svg{width:22px;height:22px;flex:none;color:var(--basilico);margin-top:2px}
+@media(min-width:960px){.massa{grid-template-columns:1fr 1.1fr .7fr;align-items:center;gap:48px}.bola{width:100%}}
+
+/* pizzas */
+.pz-sec{background:linear-gradient(var(--creme),var(--creme-2) 40%,var(--creme))}
+.trilho{display:grid;grid-auto-flow:column;grid-auto-columns:min(82%,330px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:76px clamp(18px,4vw,40px) 34px;margin:-56px calc(clamp(18px,4vw,40px)*-1) 0;scrollbar-width:none}
+.trilho::-webkit-scrollbar{display:none}
+.pz{scroll-snap-align:center;position:relative;border-radius:var(--r-l);padding:0 22px 22px;display:flex;flex-direction:column;box-shadow:var(--sombra);transition:transform .5s var(--mola),box-shadow .5s var(--mola)}
+.pz:hover{transform:translateY(-6px);box-shadow:var(--sombra-2)}
+.pz:nth-child(4n+1){background:var(--limone-t)}.pz:nth-child(4n+2){background:var(--rosa-t)}.pz:nth-child(4n+3){background:var(--pistacchio-t)}.pz:nth-child(4n+4){background:var(--cielo-t)}
+.pz .foto{width:74%;aspect-ratio:1;margin:-56px auto 14px;border-radius:50%;background:#fff;padding:7px;box-shadow:0 24px 34px -18px rgba(90,40,10,.55);transition:rotate .9s var(--mola)}
+.pz:hover .foto{rotate:14deg}
+.pz .foto img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.pz .ap{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-2)}
+.pz h3{margin:4px 0 8px}
+.pz p{font-size:15px;color:var(--tinta-2);flex:1}
+.precos{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 14px}
+.precos span{background:rgba(255,255,255,.8);border-radius:999px;padding:7px 12px;font-size:14px;color:var(--tinta-2)}
+.precos b{color:var(--tinta);font-weight:700}
+.pz .q{align-self:flex-start;min-height:44px;display:inline-flex;align-items:center}
+.pz-pe{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:8px}
+.setas{display:none;gap:8px}
+.setas button{width:52px;height:52px;border-radius:50%;border:0;background:#fff;box-shadow:var(--sombra);cursor:pointer;display:grid;place-items:center;color:var(--tinta)}
+.setas svg{width:20px;height:20px}
+@media(min-width:900px){.setas{display:flex}.trilho{grid-auto-columns:300px;margin-right:calc((100vw - 100%) / -2);padding-right:clamp(18px,4vw,40px)}}
+
+/* unidades */
+.abas{display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--creme-2);overflow-x:auto;scrollbar-width:none;margin-bottom:22px;width:max-content;max-width:100%}
+.abas button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border:0;border-radius:999px;background:transparent;font:600 15px/1 var(--sans);color:var(--tinta-2);cursor:pointer;transition:background .3s,color .3s,box-shadow .3s}
+.abas button i{width:10px;height:10px;border-radius:50%}
+@media(max-width:430px){.abas{width:100%}.abas button{flex:1 1 auto;justify-content:center;padding:0 10px;font-size:14px}.abas button i{display:none}}
+.abas button[aria-selected="true"]{background:#fff;color:var(--tinta);box-shadow:var(--sombra)}
+.un{display:grid;gap:14px;border-radius:var(--r-xl);background:#fff;padding:12px;box-shadow:var(--sombra-2)}
+.un+.un{margin-top:24px}
+.js .un+.un{margin-top:0}
+.js .un[hidden]{display:none}
+.un .mapa{border-radius:var(--r-l);overflow:hidden;min-height:300px;background:var(--cielo-t);position:relative}
+.mapa>span{position:absolute;inset:auto 0 50%;text-align:center;font-size:14px;font-weight:600;color:var(--mare)}
+.un iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.un .info{padding:18px 14px 14px;display:flex;flex-direction:column;gap:16px}
+.un .tit{display:flex;align-items:center;gap:12px}
+.un .tit i{width:14px;height:14px;border-radius:50%;flex:none}
+.un h3{font-size:clamp(30px,3vw,40px)}
+.un dl{margin:0;display:grid;gap:12px}
+.un dl div{display:grid;grid-template-columns:96px 1fr;gap:10px;font-size:15.5px}
+.un dt{color:var(--tinta-2)}.un dd{margin:0;font-weight:500}
+.un .bts{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}.un .bts .bt{flex:1 1 auto}
+.un .bts .bt{min-height:48px;font-size:15px}
+.vazio{position:relative;border-radius:var(--r-m);min-height:150px;display:grid;place-items:center;text-align:center;padding:18px;background:repeating-linear-gradient(135deg,var(--c1) 0 14px,var(--c2) 14px 28px)}
+.vazio span{background:#fff;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;box-shadow:var(--sombra)}
+@media(min-width:960px){.un{grid-template-columns:1.25fr 1fr;padding:14px}.un .mapa{min-height:520px}.un .info{padding:26px 22px 18px}}
+
+/* eventos */
+.ev{position:relative;border-radius:var(--r-xl);background:radial-gradient(130% 120% at 0% 0%,#2A63A8 0,var(--mare) 55%,#163B69 100%);color:#fff;padding:clamp(32px,6vw,80px);overflow:hidden;isolation:isolate;box-shadow:var(--sombra-2)}
+.ev .conf{color:#5A3A00}
+.ev .confete{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.ev .confete i{position:absolute;border-radius:50%;opacity:.9}
+.ev .olho{color:#C9DBF2}.ev .olho i{background:var(--limone)}
+.ev h2 em.it{color:var(--limone)}
+.ev .g{display:grid;gap:36px}
+.ev .lead{font-size:18px;color:#DCE7F6;max-width:46ch;margin:22px 0 28px}
+.pacote{background:#fff;color:var(--tinta);border-radius:var(--r-l);padding:26px;box-shadow:0 40px 70px -30px rgba(0,0,0,.55);rotate:1.2deg}
+.pacote .pr{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pacote .pr b{font:900 clamp(48px,5vw,64px)/1 var(--display);font-variation-settings:"SOFT" 100,"WONK" 1;color:var(--pomodoro)}
+.pacote .pr span{color:var(--tinta-2)}
+.pacote ul{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.pacote li{display:flex;gap:12px;align-items:flex-start;font-size:15.5px;padding:12px 14px;border-radius:14px;background:var(--creme)}
+.pacote li svg{width:20px;height:20px;flex:none;color:var(--basilico);margin-top:2px}
+.casam{margin-top:16px;display:flex;align-items:center;gap:14px;background:var(--rosa-t);border-radius:var(--r-m);padding:16px;color:var(--tinta)}
+.casam b{display:block;font:700 19px/1.1 var(--display);font-variation-settings:"SOFT" 100,"WONK" 1}
+.casam span{font-size:14.5px;color:var(--tinta-2)}
+.casam a{margin-left:auto;flex:none;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:var(--sombra)}
+.casam svg{width:20px;height:20px}
+.ev .bt-s{background:#fff}
+.ev .q{color:#fff;text-decoration-color:rgba(255,255,255,.5)}
+@media(min-width:960px){.ev .g{grid-template-columns:1.1fr .9fr;align-items:center;gap:72px}}
+
+/* avaliações */
+.bolhas{display:grid;gap:18px}
+.bolha{position:relative;border-radius:var(--r-l);padding:28px 26px;min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:10px;border:2px dashed rgba(42,24,16,.18)}
+.bolha::after{content:"";position:absolute;bottom:-12px;left:42px;width:24px;height:24px;background:inherit;border-right:2px dashed rgba(42,24,16,.18);border-bottom:2px dashed rgba(42,24,16,.18);rotate:45deg;border-radius:0 0 6px 0}
+.bolha:nth-child(1){background:var(--limone-t)}.bolha:nth-child(2){background:var(--rosa-t)}.bolha:nth-child(3){background:var(--cielo-t)}
+.bolha p{font:italic 600 20px/1.35 var(--display);color:var(--tinta-2)}
+.bolha small{font-size:14px;color:var(--tinta-2)}
+.av-pe{margin-top:40px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+@media(min-width:900px){.bolhas{grid-template-columns:1.2fr 1fr 1fr;align-items:end}.bolha:nth-child(1){min-height:240px}.bolha:nth-child(2){rotate:-1.5deg}.bolha:nth-child(3){rotate:1.5deg;min-height:200px}}
+
+/* rodapé */
+.rod{position:relative;margin-top:24px;background:var(--pomodoro);color:#fff;padding:96px 0 120px}
+.rod::before{content:"";position:absolute;left:0;right:0;top:-23px;height:24px;background:radial-gradient(circle at 17px 24px,var(--pomodoro) 16.5px,transparent 17px) 0 0/34px 24px repeat-x}
+.rod .slogan{font:400 clamp(48px,8vw,104px)/1 var(--script);color:#FFE7D9}
+.rod .slogan span{display:block;font:800 clamp(20px,2vw,24px)/1.2 var(--display);font-variation-settings:"SOFT" 100,"WONK" 1;color:#fff;margin-bottom:12px;letter-spacing:0}
+.rod .g{display:grid;grid-template-columns:1fr 1fr;gap:36px 20px;margin-top:56px}.rod .g>div:first-child,.rod .g>div:nth-child(2){grid-column:1/-1}
+.rod h3{font-size:20px;margin-bottom:14px;color:var(--limone)}
+.rod ul{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:15.5px}
+.rod li{color:#FFE1D6}
+.rod a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;min-height:36px}
+.rod a:hover{text-decoration:underline}
+.rod .fim{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,255,.22);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-size:14px;color:#FFD6C8}
+.rod .bt-s{color:var(--pomodoro-2)}
+.rod :focus-visible{outline-color:#fff}
+@media(min-width:900px){.rod .g{grid-template-columns:1.3fr 1fr 1fr 1fr}.rod .g>div:first-child,.rod .g>div:nth-child(2){grid-column:auto}.rod{padding-bottom:64px}}
+
+/* barra fixa celular */
+.fixa{position:fixed;z-index:45;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:7px;border-radius:999px;background:rgba(255,247,234,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 16px 36px -12px rgba(120,50,20,.45);transform:translateY(140%);transition:transform .6s var(--mola)}
+.fixa.ver{transform:none}
+.fixa .bt-p{flex:1}
+.fixa .bt-s{padding:0 18px}
+@media(min-width:1000px){.fixa{display:none}}
+
+/* movimento */
+.js [data-rv]{opacity:0;transform:translateY(28px);transition:opacity .9s var(--mola),transform 1s var(--mola)}
+.js [data-rv].in{opacity:1;transform:none}
+.js [data-rv="2"]{transition-delay:.1s}.js [data-rv="3"]{transition-delay:.2s}
+.flutua{animation:flutua 6s ease-in-out infinite}
+.a2.flutua{animation-delay:-2s}.a3.flutua{animation-delay:-4s}.a4.flutua{animation-delay:-1s}
+@keyframes flutua{50%{translate:0 -8px}}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .js [data-rv]{opacity:1;transform:none;transition:none}
+ .flutua{animation:none}
+ .pz,.pz .foto,.bt{transition:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="top" id="topo">
+ <div class="barra">
+  <a class="marca" href="/prototipos/v6/08-pop" aria-label="Sesconetto's Pizzeria, início">
+   <img src="/img/logo-96.webp" alt="" width="40" height="40">
+   <b>Sesconetto<span>'s</span></b>
+  </a>
+  <nav class="links" aria-label="Principal">
+   <a href="#historia">A casa</a><a href="#pizzas">Pizzas</a><a href="#unidades">Unidades</a><a href="#eventos">Eventos</a>
+  </nav>
+  <a class="bt bt-p" href="/delivery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0Zm10 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM9 18h6M3 6h10v9M13 9h4l3 4v5h-1"/></svg><span>Pedir<span class="l"> delivery</span></span></a>
+  <button class="menu-bt" type="button" aria-expanded="false" aria-controls="gaveta" aria-label="Abrir menu">
+   <svg class="h" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+   <svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+ </div>
+ <nav class="gaveta" id="gaveta" aria-label="Menu">
+  <a href="#historia">A casa <i style="background:var(--rosa)"></i></a>
+  <a href="#pizzas">Pizzas <i style="background:var(--limone)"></i></a>
+  <a href="#unidades">Unidades <i style="background:#8CC56F"></i></a>
+  <a href="#eventos">Grupos e eventos <i style="background:#5B8FD1"></i></a>
+  <a class="bt bt-s" href="https://usetag.me/sesconettosig">Reservar mesa</a>
+ </nav>
+</header>
+
+<main id="conteudo">
+<section class="hero" aria-labelledby="h-hero">
+ <div class="wrap">
+  <div>
+   <p class="ola" data-rv>Família servindo amigos</p>
+   <h1 id="h-hero" data-rv="2">Pizza napoletana <span class="l2">com cara de <em class="it">festa.</em></span></h1>
+   <p class="lead" data-rv="2">Massa aberta à mão, tomate San Marzano e forno a lenha, em três casas de Brasília. Peça para chegar quentinha ou venha sentar com a gente.</p>
+   <div class="acoes" data-rv="3">
+    <a class="bt bt-p" href="/delivery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0Zm10 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM9 18h6M3 6h10v9M13 9h4l3 4v5h-1"/></svg>Pedir delivery</a>
+    <a class="bt bt-s" href="#unidades">Reservar mesa</a>
+    <span class="conf">[CONFIRMAR] link final do delivery</span>
+   </div>
+   <ul class="notas" data-rv="3">
+    <li><i style="background:var(--basilico)"></i>Todos os dias, 18h às 23h30</li>
+    <li><i style="background:var(--pomodoro)"></i>Entrega em 40 a 60 min</li>
+    <li><i style="background:var(--mare)"></i>SIG, 105 Sul e Vicente Pires</li>
+   </ul>
+  </div>
+  <div class="vitrine" data-rv="2" aria-label="Pizza Nápoles saindo do forno">
+   <div class="toldo" aria-hidden="true"><span></span></div>
+   <svg class="selo" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="c08" d="M50 50m-36 0a36 36 0 1 1 72 0a36 36 0 1 1-72 0"/></defs><circle cx="50" cy="50" r="48" fill="#1C4A82"/><text font-family="Instrument Sans,sans-serif" font-size="11.5" font-weight="700" letter-spacing="2.6" fill="#fff"><textPath href="#c08">EST 2022 · BRASÍLIA · EST 2022 ·</textPath></text><circle cx="50" cy="50" r="17" fill="#FFD447"/><path d="M42 52c3-8 13-8 16 0" stroke="#1C4A82" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+   <div class="prato"><img id="pratoImg" src="/img/hero-pizza-800.webp" srcset="/img/hero-pizza-480.webp 480w,/img/hero-pizza-800.webp 800w,/img/hero-pizza-1200.webp 1200w" sizes="(min-width:1000px) 480px,80vw" alt="Pizza napoletana sobre toalha xadrez vermelha" width="800" height="800" fetchpriority="high"></div>
+   <span class="adesivo a1 flutua"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V6a1.5 1.5 0 0 1 3 0v4M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4.5 13a1.5 1.5 0 0 1 2.5-1.6L8 13"/></svg></i>Aberta à mão</span>
+   <span class="adesivo a2 flutua"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7"/><path d="M12 6.5V4M9 7l3 1.5L15 7"/></svg></i>San Marzano</span>
+   <span class="adesivo a3 flutua"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-9-1 2-2 3-3.5 3.5C9 7 8 5 8 5c-1.5 2-2 4.5-2 7a6 6 0 0 0 6 9Z"/></svg></i>Forno a lenha</span>
+   <span class="adesivo a4 flutua"><b>24h</b>de fermentação</span>
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="historia" aria-labelledby="h-hist" style="padding-top:0">
+ <div class="wrap">
+  <div class="hist">
+   <figure class="arco" data-rv style="margin:0 auto 20px">
+    <img src="/img/chef-800.webp" srcset="/img/chef-480.webp 480w,/img/chef-800.webp 800w" sizes="(min-width:960px) 420px,90vw" alt="João Sesconetto, chef e fundador, segurando uma pizza" width="800" height="1000" loading="lazy">
+    <figcaption class="nome"><b>João Sesconetto</b>chef e fundador</figcaption>
+   </figure>
+   <div class="txt">
+    <p class="olho" data-rv><i></i>A nossa história</p>
+    <h2 id="h-hist" data-rv="2">Começou em <em class="it">Vicente Pires</em>, virou família.</h2>
+    <p data-rv="2">Em fevereiro de 2022 o chef João Sesconetto acendeu o primeiro forno em Vicente Pires, com uma ideia simples: servir os amigos como se serve a família. A casa cresceu de boca em boca, e em 2025 a mesa ficou maior, com o SIG e a 105 Sul. <span class="conf">[CONFIRMAR] texto do dono, 3 a 5 frases</span></p>
+    <ol class="linha-t" data-rv="3">
+     <li><span class="d">fev<br>2022</span><div><b>Vicente Pires</b><span>A primeira casa abre as portas</span></div></li>
+     <li><span class="d">2º sem<br>2025</span><div><b>SIG / Sudoeste</b><span>A segunda casa, no SIG Quadra 8</span></div></li>
+     <li><span class="d">dez<br>2025</span><div><b>105 Sul</b><span>Chegamos à Asa Sul</span></div></li>
+    </ol>
+   </div>
+  </div>
+
+  <div class="massa" id="massa" data-rv>
+   <div>
+    <p class="olho"><i style="background:var(--basilico)"></i>A massa</p>
+    <h2>Paciência, mão e <em class="it" style="color:var(--pomodoro)">lenha.</em></h2>
+    <p class="cita">“Nossa pizza é artesanal: do início do preparo até a entrega, tudo é feito à mão e na hora.”</p>
+   </div>
+   <div>
+    <ol class="passos">
+     <li><div><b>Farinha de trigo italiana</b><span>A base de toda massa da casa.</span></div></li>
+     <li><div><b>24 horas de fermentação</b><span>Tempo para a massa ficar leve e saborosa. <span class="conf">[CONFIRMAR] 24h ou até 48h</span></span></div></li>
+     <li><div><b>Aberta à mão</b><span>Uma por uma, sem rolo, na hora do pedido.</span></div></li>
+     <li><div><b>Forno a lenha</b><span>Molho de San Marzano e manjericão, assada na brasa.</span></div></li>
+    </ol>
+   </div>
+   <div class="bola">
+    <img src="/img/pizza-forno.jpg" alt="Fatia de pizza sendo puxada, com o queijo esticando" width="452" height="678" loading="lazy">
+    <span class="tag">Feita na hora</span>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="sec pz-sec" id="pizzas" aria-labelledby="h-pz">
+ <div class="wrap">
+  <div class="cab">
+   <div><p class="olho" data-rv><i style="background:var(--limone)"></i>Pizzas em destaque</p>
+   <h2 id="h-pz" data-rv="2">Escolha a sua <em class="it">preferida.</em></h2></div>
+   <p data-rv="2">Cada uma com nome de cidade italiana. Preços do cardápio atual em Grande e Bambina.</p>
+  </div>
+  <div class="trilho" id="trilho" tabindex="0" aria-label="Pizzas em destaque, role para o lado">
+   <article class="pz"><div class="foto"><img src="/img/cardapio/napolitana-480.webp" alt="Pizza Nápoles" width="480" height="480" loading="lazy"></div><span class="ap">Napolitana</span><h3>Nápoles</h3><p>Massa artesanal aberta à mão, molho de tomate caseiro, mozzarella, manjericão basílico e parmesão.</p><div class="precos"><span>Grande <b>R$ 97,99</b></span><span>Bambina <b>R$ 77,99</b></span></div><a class="q" href="/delivery">Pedir esta</a></article>
+   <article class="pz"><div class="foto"><img src="/img/cardapio/ferrara-480.webp" alt="Pizza Ferrara com burrata" width="480" height="480" loading="lazy"></div><span class="ap">Burrata</span><h3>Ferrara</h3><p>Parmesão, uma burrata de 200 g, tomate cereja, pesto de manjericão e manjericão.</p><div class="precos"><span>Grande <b>R$ 111,99</b></span><span>Bambina <b>R$ 91,99</b></span></div><a class="q" href="/delivery">Pedir esta</a></article>
+   <article class="pz"><div class="foto"><img src="/img/cardapio/florenca-480.webp" alt="Pizza Florença" width="480" height="480" loading="lazy"></div><span class="ap">Marguerita Especial</span><h3>Florença</h3><p>Molho de tomate caseiro, tomate cereja, mozzarella de búfala, pesto de manjericão.</p><div class="precos"><span>Grande <b>R$ 101,99</b></span><span>Bambina <b>R$ 81,99</b></span></div><a class="q" href="/delivery">Pedir esta</a></article>
+   <article class="pz"><div class="foto"><img src="/img/cardapio/parma-480.webp" alt="Pizza Parma" width="480" height="480" loading="lazy"></div><span class="ap">Presunto de Parma</span><h3>Parma</h3><p>Pomodoro pelatti, palmito, tomate seco, búfala, rúcula, presunto de Parma e grana padano.</p><div class="precos"><span>Grande <b>R$ 111,99</b></span><span>Bambina <b>R$ 91,99</b></span></div><a class="q" href="/delivery">Pedir esta</a></article>
+   <article class="pz"><div class="foto"><img src="/img/cardapio/treviso-brie-480.webp" alt="Pizza Treviso Brie" width="480" height="480" loading="lazy"></div><span class="ap">Doce e picante</span><h3>Treviso Brie</h3><p>Geleia de abacaxi com pimenta, Brie, lombo canadense e pesto de manjericão.</p><div class="precos"><span>Grande <b>R$ 101,99</b></span><span>Bambina <b>R$ 91,99</b></span></div><a class="q" href="/delivery">Pedir esta</a></article>
+   <article class="pz"><div class="foto"><img src="/img/cardapio/marinara-480.webp" alt="Pizza Marinara" width="480" height="480" loading="lazy"></div><span class="ap">A mais simples</span><h3>Marinara</h3><p>Pomodoro pelatti italiano, lâminas de alho e orégano.</p><div class="precos"><span>Grande <b>R$ 87,99</b></span><span>Bambina <b>R$ 77,99</b></span></div><a class="q" href="/delivery">Pedir esta</a></article>
+   <article class="pz"><div class="foto"><img src="/img/cardapio/bari-480.webp" alt="Pizza Bari quatro queijos" width="480" height="480" loading="lazy"></div><span class="ap">Quatro Queijos</span><h3>Bari</h3><p>Fio de azeite, creme de leite, búfala, parmesão, provolone, gorgonzola e manjericão.</p><div class="precos"><span>Grande <b>R$ 111,99</b></span><span>Bambina <b>R$ 91,99</b></span></div><a class="q" href="/delivery">Pedir esta</a></article>
+   <article class="pz"><div class="foto"><img src="/img/cardapio/siena-480.webp" alt="Pizza Siena de pistache com frutas vermelhas" width="480" height="480" loading="lazy"></div><span class="ap">Doce · Pistache</span><h3>Siena</h3><p>Cream cheese, amora e framboesa, creme de pistache e pistaches.</p><div class="precos"><span>Grande <b>R$ 111,99</b></span><span>Bambina <b>R$ 91,99</b></span></div><a class="q" href="/delivery">Pedir esta</a></article>
+  </div>
+  <div class="pz-pe">
+   <a class="bt bt-s" href="/cardapio">Ver o cardápio completo</a>
+   <div class="setas"><button type="button" data-dir="-1" aria-label="Pizzas anteriores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-dir="1" aria-label="Próximas pizzas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="unidades" aria-labelledby="h-un">
+ <div class="wrap">
+  <div class="cab">
+   <div><p class="olho" data-rv><i style="background:var(--mare)"></i>Unidades</p>
+   <h2 id="h-un" data-rv="2">Três casas, a mesma <em class="it">mesa.</em></h2></div>
+   <p data-rv="2">Todas abrem todos os dias, das 18h às 23h30. Escolha a mais perto e reserve pelo link da casa.</p>
+  </div>
+  <div class="abas" role="tablist" aria-label="Escolha a unidade" hidden>
+   <button role="tab" id="t-sig" aria-controls="u-sig" aria-selected="true"><i style="background:var(--pomodoro)"></i>SIG / Sudoeste</button>
+   <button role="tab" id="t-105" aria-controls="u-105" aria-selected="false" tabindex="-1"><i style="background:var(--mare)"></i>105 Sul</button>
+   <button role="tab" id="t-vp" aria-controls="u-vp" aria-selected="false" tabindex="-1"><i style="background:var(--basilico)"></i>Vicente Pires</button>
+  </div>
+
+  <article class="un" id="u-sig" role="tabpanel" aria-labelledby="t-sig">
+   <div class="mapa"><span>Mapa · SIG Quadra 8</span><iframe title="Mapa da unidade SIG / Sudoeste" data-src="https://www.google.com/maps?q=-15.7953,-47.9167&amp;output=embed" src="https://www.google.com/maps?q=-15.7953,-47.9167&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+   <div class="info">
+    <div class="tit"><i style="background:var(--pomodoro)"></i><h3>SIG / Sudoeste</h3></div>
+    <dl>
+     <div><dt>Endereço</dt><dd>SIG Quadra 8, Lotes 2265/2275, Brasília/DF, CEP 70610-480</dd></div>
+     <div><dt>Horário</dt><dd>Todos os dias, 18h às 23h30</dd></div>
+     <div><dt>WhatsApp</dt><dd><a href="https://wa.me/5561983099551">(61) 98309-9551</a></dd></div>
+    </dl>
+    <div class="vazio" style="--c1:#FFE6E0;--c2:#FFF1EC"><span>[FOTO] Fachada da unidade SIG</span></div>
+    <div class="bts"><a class="bt bt-p" href="https://usetag.me/sesconettosig">Reservar no SIG</a><a class="bt bt-s" href="https://g.co/kgs/EPrA1ew">Como chegar</a></div>
+   </div>
+  </article>
+
+  <article class="un" id="u-105" role="tabpanel" aria-labelledby="t-105">
+   <div class="mapa"><span>Mapa · CLS 105 Bloco B</span><iframe title="Mapa da unidade 105 Sul" data-src="https://www.google.com/maps?q=-15.8113569,-47.8975066&amp;output=embed" src="https://www.google.com/maps?q=-15.8113569,-47.8975066&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+   <div class="info">
+    <div class="tit"><i style="background:var(--mare)"></i><h3>105 Sul · Asa Sul</h3></div>
+    <dl>
+     <div><dt>Endereço</dt><dd>CLS 105 Bloco B, Brasília/DF, CEP 70344-520</dd></div>
+     <div><dt>Horário</dt><dd>Todos os dias, 18h às 23h30</dd></div>
+     <div><dt>WhatsApp</dt><dd><a href="https://wa.me/5561983099551">(61) 98309-9551</a></dd></div>
+    </dl>
+    <div class="vazio" style="--c1:#DCEAF8;--c2:#EDF5FC"><span>[FOTO] Fachada da unidade 105 Sul</span></div>
+    <div class="bts"><a class="bt bt-p" href="https://usetag.me/sesconettosnapoletana">Reservar na 105 Sul</a><a class="bt bt-s" href="https://maps.app.goo.gl/PcRrPHm9K6wYgx8Z6">Como chegar</a></div>
+   </div>
+  </article>
+
+  <article class="un" id="u-vp" role="tabpanel" aria-labelledby="t-vp">
+   <div class="mapa"><span>Mapa · Vicente Pires, Chácara 152</span><iframe title="Mapa da unidade Vicente Pires" data-src="https://www.google.com/maps?q=-15.7944944,-48.0394024&amp;output=embed" src="https://www.google.com/maps?q=-15.7944944,-48.0394024&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+   <div class="info">
+    <div class="tit"><i style="background:var(--basilico)"></i><h3>Vicente Pires</h3></div>
+    <dl>
+     <div><dt>Endereço</dt><dd>Chácara 152, Conjunto 1, 12, Loja 1, Brasília/DF, CEP 72007-655</dd></div>
+     <div><dt>Horário</dt><dd>Todos os dias, 18h às 23h30</dd></div>
+     <div><dt>WhatsApp</dt><dd><a href="https://wa.me/5561982205432">(61) 98220-5432</a></dd></div>
+    </dl>
+    <div class="vazio" style="--c1:#E2F1D3;--c2:#F0F8E8"><span>[FOTO] Fachada da unidade Vicente Pires</span></div>
+    <div class="bts"><a class="bt bt-p" href="https://usetag.me/sesconettospizzeria">Reservar em Vicente Pires</a><a class="bt bt-s" href="https://g.co/kgs/gmQiNoH">Como chegar</a></div>
+   </div>
+  </article>
+ </div>
+</section>
+
+<section class="sec" id="eventos" aria-labelledby="h-ev" style="padding-top:0">
+ <div class="wrap">
+  <div class="ev" data-rv>
+   <div class="confete" aria-hidden="true">
+    <i style="width:14px;height:14px;background:#FFD447;left:5%;bottom:3%"></i><i style="width:8px;height:8px;background:#EE7F96;left:22%;top:80%"></i><i style="width:20px;height:20px;background:#C8321F;right:6%;top:8%"></i><i style="width:10px;height:10px;background:#9FD18A;right:40%;top:6%"></i><i style="width:12px;height:12px;background:#FFD447;left:46%;bottom:7%"></i><i style="width:7px;height:7px;background:#fff;right:3%;top:52%"></i><i style="width:160px;height:160px;background:rgba(255,255,255,.05);right:-40px;bottom:-40px"></i>
+   </div>
+   <div class="g">
+    <div>
+     <p class="olho"><i></i>Grupos e eventos</p>
+     <h2 id="h-ev">Aniversário, firma ou <em class="it">mini wedding.</em></h2>
+     <p class="lead">Reunimos a turma numa mesa só, com pizza saindo do forno a noite toda. Também recebemos recepção depois do civil e noivado.</p>
+     <div class="acoes">
+      <a class="bt bt-s" href="https://reservation-widget.tagme.com.br/reservation/schedule/690cae89cf554967ea005983/reservationWidget">Pedir orçamento do evento</a>
+      <a class="q" href="/eventos">Saiba mais</a>
+     </div>
+    </div>
+    <div>
+     <div class="pacote">
+      <div class="pr"><b>R$ 120</b><span>por pessoa · bebidas à parte</span></div>
+      <ul>
+       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg>De 15 a 30 pessoas no SIG e na 105 Sul, de 15 a 40 em Vicente Pires</li>
+       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Chegada às 18h30 ou às 21h30</li>
+       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Reserva confirmada com sinal de 50%</li>
+      </ul>
+     </div>
+     <div class="casam"><div><b>Casamentos</b><span>Mini wedding, pós civil e noivado</span></div><a href="/eventos#casamentos" aria-label="Ver casamentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="avaliacoes" aria-labelledby="h-av" style="padding-top:0">
+ <div class="wrap">
+  <div class="cab">
+   <div><p class="olho" data-rv><i style="background:var(--rosa)"></i>Quem já veio</p>
+   <h2 id="h-av" data-rv="2">O que dizem da <em class="it">casa.</em></h2></div>
+   <p data-rv="2">Este espaço recebe avaliações reais de clientes, com nome e fonte. Nada aqui foi inventado.</p>
+  </div>
+  <div class="bolhas" data-rv="3">
+   <div class="bolha"><p>[CONFIRMAR] Avaliação real do Google entra aqui</p><small>Nome do cliente e unidade · fonte</small></div>
+   <div class="bolha"><p>[CONFIRMAR] Segunda avaliação real</p><small>Nome do cliente · fonte</small></div>
+   <div class="bolha"><p>[CONFIRMAR] Terceira avaliação real</p><small>Nome do cliente · fonte</small></div>
+  </div>
+  <div class="av-pe"><a class="bt bt-s" href="https://instagram.com/sesconettospizzeria">Ver no Instagram @sesconettospizzeria</a><span class="conf">[CONFIRMAR] link do perfil no Google</span></div>
+ </div>
+</section>
+</main>
+
+<footer class="rod">
+ <div class="wrap">
+  <p class="slogan"><span>Sesconetto's Pizzaria Napolitana</span>Família servindo amigos</p>
+  <div class="g">
+   <div>
+    <h3>Bateu a fome?</h3>
+    <div class="acoes"><a class="bt bt-s" href="/delivery">Pedir delivery</a></div>
+    <ul style="margin-top:16px"><li>Entrega em 40 a 60 min, raio de 8 km</li><li>Retirada em 30 a 50 min</li><li>Pix e cartão na entrega</li></ul>
+   </div>
+   <div><h3>Casas</h3><ul><li><a href="https://usetag.me/sesconettosig">SIG / Sudoeste</a></li><li><a href="https://usetag.me/sesconettosnapoletana">105 Sul · Asa Sul</a></li><li><a href="https://usetag.me/sesconettospizzeria">Vicente Pires</a></li><li>Todos os dias, 18h às 23h30</li></ul></div>
+   <div><h3>Navegar</h3><ul><li><a href="/cardapio">Cardápio</a></li><li><a href="/eventos">Eventos</a></li><li><a href="/eventos#casamentos">Casamentos</a></li><li><a href="/delivery">Delivery</a></li></ul></div>
+   <div><h3>Siga</h3><ul><li><a href="https://instagram.com/sesconettospizzeria">Instagram</a></li><li><a href="https://linktr.ee/Sesconettospizzeria">Linktree</a></li><li><a href="https://wa.me/5561983099551">WhatsApp SIG e 105 Sul</a></li><li><a href="https://wa.me/5561982205432">WhatsApp Vicente Pires</a></li></ul></div>
+  </div>
+  <div class="fim"><span>Sesconetto's Pizzeria · Est 2022 · Brasília/DF</span><span>Versão 08 · pop italiano</span></div>
+ </div>
+</footer>
+
+<div class="fixa" id="fixa">
+ <a class="bt bt-p" href="/delivery">Pedir delivery</a>
+ <a class="bt bt-s" href="#unidades">Reservar</a>
+</div>
+
+<script src="/prototipos/v6/js/08-pop.js" defer></script>
+</body>
+</html>

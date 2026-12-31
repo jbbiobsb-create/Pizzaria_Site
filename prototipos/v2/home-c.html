@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>C · Xadrez · home Sesconetto's</title><link rel="stylesheet" href="/prototipos/v2/base.css"><style>.ft{background:var(--carvao);color:#B8B0A6;padding:56px 0 100px;font-size:15px}.ft b{color:#fff;font-weight:600}.ft-logo{color:#fff;font-size:34px;line-height:1;margin-bottom:10px}
+.ft-g{display:grid;gap:24px}@media(min-width:900px){.ft-g{grid-template-columns:2fr 1fr 1fr 1fr}}
+:root{--xadrez:repeating-linear-gradient(0deg,rgba(200,50,31,.55) 0 22px,transparent 22px 44px),repeating-linear-gradient(90deg,rgba(200,50,31,.55) 0 22px,transparent 22px 44px)}
+body{background:var(--papel)}
+.top{background:var(--carvao);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:26px;min-height:68px}
+.top nav{display:none;gap:24px;font-size:15px;color:#d9d2c8}
+@media(min-width:900px){.top nav{display:flex}}
+.top .btn{margin-left:auto;min-height:42px;padding:0 18px}
+.mini-logo{font-family:var(--cond);font-weight:700;font-size:24px;letter-spacing:.04em}
+.hero{position:relative;background:#fff;background-image:var(--xadrez);overflow:hidden;padding:56px 0 72px}
+.hero .wrap{display:grid;gap:40px;align-items:center}
+@media(min-width:900px){.hero .wrap{grid-template-columns:1.05fr 1fr}}
+.card{background:var(--papel);padding:40px 36px;box-shadow:12px 12px 0 var(--carvao);position:relative;z-index:2}
+.card .script{font-size:44px;color:var(--tomate);line-height:.9;display:block}
+.card h1{font-family:var(--cond);font-weight:700;font-size:clamp(52px,6.4vw,92px);line-height:.86;margin:6px 0 18px}
+.card p{font-size:18px;color:var(--tinta-2);max-width:36ch;margin-bottom:24px}
+.card .bts{display:flex;flex-wrap:wrap;gap:12px}
+.fotos{position:relative;height:520px}
+.pol{position:absolute;background:#fff;padding:12px 12px 44px;box-shadow:0 22px 40px -16px rgba(0,0,0,.45)}
+.pol img{width:100%;height:100%;object-fit:cover}
+.pol span{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-family:var(--script);font-size:26px;color:var(--tinta)}
+.p1{width:300px;height:370px;left:4%;top:20px;transform:rotate(-6deg)}
+.p2{width:280px;height:340px;right:0;top:120px;transform:rotate(5deg)}
+.selo{position:absolute;z-index:3;width:150px;height:150px;left:46%;top:-10px;animation:gira 24s linear infinite}
+.selo circle{fill:var(--carvao)}
+.selo text{fill:#fff;font:700 15px var(--sans);letter-spacing:.18em}
+.selo .m{fill:var(--brasa);font:400 40px var(--script);letter-spacing:0}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media(max-width:899px){.fotos{height:420px}.p1{width:230px;height:290px}.p2{width:210px;height:270px;top:110px}.selo{width:120px;height:120px;left:auto;right:4%;top:-30px}}
+.fita{background:var(--carvao);color:#fff;overflow:hidden;white-space:nowrap;padding:16px 0;font-family:var(--cond);font-weight:700;font-size:30px;letter-spacing:.06em}
+.fita div{display:inline-block;animation:corre 40s linear infinite}
+.fita b{color:var(--brasa);margin:0 22px;font-weight:400}
+@keyframes corre{to{transform:translateX(-50%)}}
+.sec{padding:80px 0}
+.sec h2{font-family:var(--cond);font-weight:700;font-size:clamp(44px,5vw,68px);line-height:.95}
+.pizzas{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 20px;margin-top:36px}
+@media(min-width:900px){.pizzas{grid-template-columns:repeat(4,1fr)}}
+.pz{text-align:center}
+.pz img{aspect-ratio:1;object-fit:cover;border-radius:50%;width:100%;transition:transform .5s var(--ease)}
+.pz:hover img{transform:rotate(14deg)}
+.pz h3{font-family:var(--serif);font-size:23px;margin-top:14px}
+.pz span{font-weight:600;color:var(--tomate)}
+.ev{display:grid;gap:0;background:var(--tomate);color:#fff}
+@media(min-width:900px){.ev{grid-template-columns:1fr 1fr}}
+.ev .txt{padding:64px 40px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.ev h2{font-family:var(--cond);font-weight:700;font-size:clamp(44px,5vw,68px);line-height:.92}
+.ev p{color:#f8dcd5;max-width:40ch}
+.ev .btn{align-self:flex-start}
+.ev img{width:100%;height:100%;object-fit:cover;min-height:360px;max-height:600px}
+</style></head><body><header class="top"><div class="wrap"><span class="mini-logo">SESCONETTO'S</span><nav><a href="/delivery">Delivery</a><a href="/eventos">Eventos</a><a href="/promocoes">Promoções</a><a href="/lojas">Lojas</a></nav><a class="btn" href="/delivery">Pedir pizza</a></div></header>
+<section class="hero"><div class="wrap"><div class="card"><span class="script">da família pra sua mesa</span><h1>PIZZA NAPOLITANA DE FORNO A LENHA</h1><p>Massa que descansa até 48 horas, aberta à mão. Vicente Pires, Asa Sul e SIG.</p><div class="bts"><a class="btn" href="/delivery">Pedir pizza</a><a class="btn vazado" href="/reservas">Reservar mesa</a></div></div>
+<div class="fotos"><svg class="selo" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="cc" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs><circle cx="100" cy="100" r="98"/><text><textPath href="#cc">FORNO A LENHA ★ DESDE 2022 ★ BRASÍLIA ★</textPath></text><text class="m" x="100" y="114" text-anchor="middle">S</text></svg>
+<figure class="pol p1"><img src="/img/chef-480.webp" alt="João Sesconetto" width="480" height="600"><span>o João</span></figure><figure class="pol p2"><img src="/img/cardapio/napolitana-600.webp" alt="Pizza Napolitana" width="600" height="600"><span>a Nápoles</span></figure></div></div></section>
+<div class="fita" aria-hidden="true"><div>MASSA DE 48 HORAS<b>★</b>FORNO A LENHA<b>★</b>DELIVERY PRÓPRIO<b>★</b>TRÊS CASAS EM BRASÍLIA<b>★</b>MASSA DE 48 HORAS<b>★</b>FORNO A LENHA<b>★</b>DELIVERY PRÓPRIO<b>★</b>TRÊS CASAS EM BRASÍLIA<b>★</b>MASSA DE 48 HORAS<b>★</b>FORNO A LENHA<b>★</b>DELIVERY PRÓPRIO<b>★</b>TRÊS CASAS EM BRASÍLIA<b>★</b>MASSA DE 48 HORAS<b>★</b>FORNO A LENHA<b>★</b>DELIVERY PRÓPRIO<b>★</b>TRÊS CASAS EM BRASÍLIA<b>★</b></div></div>
+<section class="sec"><div class="wrap"><h2>AS QUE MAIS SAEM DO FORNO</h2><div class="pizzas"><a class="pz" href="/produto?sabor=napolitana"><img src="/img/cardapio/napolitana-600.webp" alt="" loading="lazy" width="600" height="600"><h3>Nápoles</h3><span>R$ 97,99</span></a><a class="pz" href="/produto?sabor=veneza"><img src="/img/cardapio/veneza-600.webp" alt="" loading="lazy" width="600" height="600"><h3>Veneza</h3><span>R$ 97,99</span></a><a class="pz" href="/produto?sabor=marinara"><img src="/img/cardapio/marinara-600.webp" alt="" loading="lazy" width="600" height="600"><h3>Marinara</h3><span>R$ 87,99</span></a><a class="pz" href="/produto?sabor=san-polo-di-piave"><img src="/img/cardapio/san-polo-di-piave-600.webp" alt="" loading="lazy" width="600" height="600"><h3>San Polo di Piave</h3><span>R$ 101,99</span></a></div></div></section>
+<section class="ev"><div class="txt"><h2>CASAMENTO COM CHEIRO DE FORNO</h2><p>Mini wedding, recepção depois do civil ou o aniversário da turma. Pacote a partir de R$ 120 por pessoa, de 15 a 40 convidados.</p><a class="btn claro" href="/eventos#casamentos">Quero casar aqui</a></div><img src="/img/pizza-forno.jpg" alt="" loading="lazy" style="object-position:center 60%"></section>
+<footer class="ft"><div class="wrap ft-g"><div><p class="cond ft-logo">SESCONETTO'S</p><p>Pizza napolitana de forno a lenha.<br>Todos os dias, das 18h às 23h30.</p></div><div><b>Vicente Pires</b><p>Chácara 152, Conjunto 1, 12, Loja 1</p></div><div><b>Asa Sul</b><p>CLS 105 Bloco B</p></div><div><b>SIG</b><p>SIG Quadra 8, Lotes 2265/2275</p></div></div></footer><nav class="proto-bar" aria-label="Versões"><a href="/prototipos/v2/home-a">A Emblema</a><a href="/prototipos/v2/home-b">B Trattoria</a><a href="/prototipos/v2/home-c" aria-current=page>C Xadrez</a><a href="/prototipos/v2/home-d">D Cardápio</a><a href="/prototipos/v2/home-e">E Três casas</a><a href="/prototipos/v2/home-f">F Celebre</a></nav></body></html>

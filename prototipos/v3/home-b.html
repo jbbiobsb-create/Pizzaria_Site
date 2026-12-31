@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>B · Mesa · home Sesconetto's</title><link rel="stylesheet" href="/prototipos/v2/base.css"><style>
+body{background:#7E2A1C}
+.mesa{position:relative;min-height:max(100svh,860px);overflow:hidden;background-color:#F3EDE3;
+ background-image:repeating-linear-gradient(0deg,rgba(200,50,31,.5) 0 30px,transparent 30px 60px),repeating-linear-gradient(90deg,rgba(200,50,31,.5) 0 30px,transparent 30px 60px)}
+.mesa::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(40,10,5,.45));pointer-events:none}
+.obj{position:absolute;display:block;transition:transform .35s var(--ease);z-index:2}
+.obj:hover{transform:translateY(-6px) rotate(var(--r,0deg)) scale(1.02)}
+.etq{position:absolute;font-family:var(--script);font-size:30px;color:var(--carvao);background:#FBF7F0;padding:2px 14px 6px;border-radius:3px;box-shadow:0 4px 10px rgba(0,0,0,.25);white-space:nowrap}
+.prato{left:50%;top:50%;width:min(560px,74vw);aspect-ratio:1;transform:translate(-50%,-52%);border-radius:50%;background:#FBFAF7;box-shadow:0 30px 60px -20px rgba(30,5,0,.6);display:grid;place-items:center;z-index:2}
+.prato img{width:86%;aspect-ratio:1;border-radius:50%;object-fit:cover}
+.prato svg{position:absolute;inset:-9%;width:118%;height:118%;pointer-events:none}
+.prato svg text{font:700 34px var(--cond);letter-spacing:.42em;fill:#FBF7F0}
+.caixa{--r:-8deg;left:5%;top:9%;width:250px;aspect-ratio:1;transform:rotate(-8deg);background:#C49766;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");box-shadow:0 20px 30px -12px rgba(0,0,0,.5);color:var(--tomate);display:grid;place-items:center;text-align:center;border-radius:4px}
+.caixa b{font-family:var(--cond);font-size:34px;line-height:.9;filter:url(#tinta)}
+.caixa .etq{bottom:-18px;left:30px;transform:rotate(4deg)}
+.comanda{--r:6deg;right:6%;top:8%;width:290px;transform:rotate(6deg);background:#FFFDF8;padding:22px 20px 30px;box-shadow:0 18px 28px -12px rgba(0,0,0,.5);font-size:15px;line-height:1.4}
+.comanda::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:radial-gradient(circle at 6px 0,#FFFDF8 6px,transparent 6.5px) 0 0/12px 10px}
+.comanda h3{font-family:var(--cond);font-weight:700;font-size:24px;border-bottom:1px dashed #bbb;padding-bottom:6px;margin-bottom:8px}
+.comanda p{display:flex;justify-content:space-between;gap:8px}
+.comanda small{display:block;color:#888;margin-top:8px;font-size:12px}
+.tacas{--r:0deg;right:9%;bottom:12%;width:230px;height:170px}
+.taca{position:absolute;width:118px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,#7a1020 0 44%,rgba(255,255,255,.65) 46% 54%,rgba(255,255,255,.25) 56%);box-shadow:0 14px 24px -8px rgba(0,0,0,.45)}
+.taca:nth-child(1){left:0;top:0}.taca:nth-child(2){left:92px;top:40px}
+.tacas .etq{left:-40px;bottom:-16px;transform:rotate(-3deg)}
+.guardanapo{--r:-4deg;left:7%;bottom:9%;width:260px;transform:rotate(-4deg);background:#FBF7F0;padding:20px 22px;box-shadow:0 16px 26px -12px rgba(0,0,0,.45);border-radius:2px}
+.guardanapo h3{font-family:var(--cond);font-weight:700;font-size:26px;color:var(--tomate)}
+.guardanapo li{font-size:15px;padding:4px 0;border-bottom:1px dotted #ccc}
+.marca{position:absolute;left:50%;top:22px;transform:translateX(-50%);z-index:3;background:var(--carvao);color:#fff;font-family:var(--cond);font-weight:700;font-size:22px;letter-spacing:.14em;padding:8px 22px;border-radius:999px;white-space:nowrap}
+.dica{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;color:#fff;font-size:14px;background:rgba(23,23,23,.7);padding:6px 14px;border-radius:999px;white-space:nowrap}
+@media(max-width:899px){.mesa{min-height:auto;padding:90px 16px 70px;display:grid;gap:44px;justify-items:center}
+ .obj{position:relative;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important}
+ .prato{transform:none;width:88vw}.prato svg text{font-size:30px}}
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tinta"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg><section class="mesa"><span class="marca">SESCONETTO'S</span>
+<a class="obj prato" href="/cardapio" aria-label="Ver o cardápio"><img src="/img/cardapio/napolitana-600.webp" alt="Pizza Napolitana" width="600" height="600" fetchpriority="high"><svg viewBox="0 0 660 660" aria-hidden="true"><defs><path id="pr" d="M330,330 m-300,0 a300,300 0 1,1 600,0 a300,300 0 1,1 -600,0"/></defs><text><textPath href="#pr">FORNO A LENHA ★ MASSA DE 48 HORAS ★ VER O CARDÁPIO ★</textPath></text></svg></a>
+<a class="obj caixa" href="/delivery"><b>PEDIR<br>EM CASA</b><span class="etq">delivery</span></a>
+<a class="obj comanda" href="/promocoes"><h3>HOJE NA CASA</h3><p><span>Terça Napolitana</span><b>-20%</b></p><p><span>Quarta meio a meio</span><b>borda</b></p><p><span>Sábado, acima R$150</span><b>frete 0</b></p><small>Promoções de exemplo</small><span class="etq" style="right:-10px;bottom:-34px;transform:rotate(-6deg)">promoções</span></a>
+<a class="obj tacas" href="/eventos#casamentos" aria-label="Casamentos e eventos"><span class="taca"></span><span class="taca"></span><span class="etq">casamentos e eventos</span></a>
+<a class="obj guardanapo" href="/lojas"><h3>3 CASAS</h3><ul><li>Vicente Pires</li><li>Asa Sul, 105</li><li>SIG, Quadra 8</li></ul><span class="etq" style="right:-26px;bottom:-24px;transform:rotate(5deg)">lojas</span></a>
+<span class="dica">Toque num objeto da mesa</span></section><nav class="proto-bar" aria-label="Versões"><a href="/prototipos/v3/home-a">A Caixa</a><a href="/prototipos/v3/home-b" aria-current=page>B Mesa</a><a href="/prototipos/v3/home-c">C Fatias</a><a href="/prototipos/v3/home-d">D Forno</a><a href="/prototipos/v3/home-e">E Cartaz</a><a href="/prototipos/v3/home-f">F Comanda</a></nav></body></html>

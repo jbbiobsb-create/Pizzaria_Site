@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /carrinho
+Disallow: /pedido
+Disallow: /conta
+Sitemap: https://pizzaria-site-git-claude-blissful-brown-1fzt9s-sesconetto.vercel.app/sitemap.xml
