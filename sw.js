@@ -12,10 +12,10 @@
  *  - Chave de cache sempre sem query string (?v=, ?utm=...), para não guardar cópias repetidas.
  *  - Supabase, ViaCEP, Nominatim, Google Maps e /admin: NUNCA passam pelo cache (o SW nem intercepta).
  *  - Pré-cache só do essencial para pedir sem rede (home, delivery, cardápio, produto, sacola, checkout,
- *    pedido, offline e o JS deles). As páginas institucionais entram no cache quando o cliente as visita.
+ *    pedido, conta, offline e o JS deles). As páginas institucionais entram no cache quando o cliente as visita.
  *  - Navigation preload ligado: a navegação vai à rede enquanto o SW acorda (sem esperar o boot dele).
  */
-const VERSAO = '2026-12-31-3';
+const VERSAO = '2026-12-31-4';
 const CACHE_APP = 'app-' + VERSAO;
 const CACHE_MIDIA = 'midia-v2';   // imagens e fontes (sobrevive à troca de versão; 'midia-v1' antigo é apagado)
 const MIDIA_MAX = 180;            // limite de arquivos no cache de mídia (os mais antigos saem primeiro)
@@ -24,13 +24,13 @@ let redeLentaEm = 0;              // quando a rede travou pela última vez: nos 
 const redeLenta = () => Date.now() - redeLentaEm < 30000;
 
 // Só o essencial para pedir sem rede, pelo caminho limpo (Vercel cleanUrls); localmente o .html é tentado como reserva.
-// O resto (reservas, eventos, sobre, blog, conta...) entra no cache na primeira visita (paginaNetworkFirst).
-const PAGINAS = ['/', '/delivery', '/cardapio', '/produto', '/carrinho', '/checkout', '/pedido', '/offline'];
+// O resto (reservas, eventos, sobre, blog...) entra no cache na primeira visita (paginaNetworkFirst).
+const PAGINAS = ['/', '/delivery', '/cardapio', '/produto', '/carrinho', '/checkout', '/pedido', '/conta', '/offline'];
 // JS dessas páginas e o que elas importam (conferido pelos imports de js/pages/*.js)
 const ARQUIVOS = [
   '/css/style.css', '/manifest.webmanifest',
   '/js/pre.js', '/js/config.js', '/js/util.js', '/js/icons.js', '/js/supabase.js', '/js/api.js', '/js/cart.js', '/js/cards.js', '/js/repetir.js', '/js/ui.js', '/js/pwa.js', '/js/institucional.js', '/js/conteudo.js', '/js/movimento.js', '/js/hero.js', '/js/fidelidade.js',
-  '/js/pages/home.js', '/js/pages/cardapio.js', '/js/pages/produto.js', '/js/pages/carrinho.js', '/js/pages/checkout.js', '/js/pages/pedido.js', '/js/pages/offline.js', '/js/pages/marca.js',
+  '/js/pages/home.js', '/js/pages/cardapio.js', '/js/pages/produto.js', '/js/pages/carrinho.js', '/js/pages/checkout.js', '/js/pages/pedido.js', '/js/pages/conta.js', '/js/cadastro.js', '/js/pages/offline.js', '/js/pages/marca.js',
 ];
 // /img/logo.jpg: usado na tela /offline; logo-branco-128/192: topo da home (sem eles a imagem fica quebrada sem rede)
 const MIDIA_INICIAL = ['/fonts/dmsans.woff2', '/fonts/cormorant-500.woff2', '/img/logo-96.webp', '/img/logo.jpg', '/img/logo-branco-128.webp', '/img/logo-branco-192.webp', '/img/icons/icon-192.png', '/img/icons/badge-96.png', '/img/icons/apple-touch-icon.png', '/img/icons/favicon-32.png'];
