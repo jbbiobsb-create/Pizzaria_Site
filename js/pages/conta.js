@@ -8,6 +8,7 @@ import { LS } from '../config.js';
 import { regraCashback } from '../conteudo.js';
 import { montarCadastro } from '../cadastro.js';
 import { icone } from '../icons.js';
+import { noApp } from '../pwa.js';
 import { ultimoPedidoLocal, itensDoUltimoPedido, repetirItens, mensagemRepetir } from '../repetir.js';
 import {
   NOME_CLUBE, cfgFidelidade, programaAtivo, nivelBase, nivelTopo, nivelPorNome, validadeDias, minResgate, maxPctPedido,
@@ -43,6 +44,7 @@ function renderInativo() {
       <div style="display:grid;gap:10px">
         <a class="btn btn-outline btn-block" href="pedido.html">${icone('relogio')} Acompanhar pedido</a>
         <a class="btn btn-outline btn-block" href="cardapio.html">${icone('pizza')} Ver cardápio</a>
+        <a class="btn btn-ghost btn-block" href="excluir-dados.html">Excluir minha conta e meus dados</a>
       </div>
     </div>`;
 }
@@ -63,7 +65,7 @@ function renderEntrar(telInicial = '', msgErro = '') {
       <div class="beneficios">
         <div class="beneficio"><b>${b.pct === t.pct ? esc(b.pct) : esc(b.pct) + ' a ' + esc(t.pct)}%</b>de cashback por pedido</div>
         <div class="beneficio"><b>${esc(validadeDias(FID))} dias</b>de validade</div>
-        <div class="beneficio"><b>Sem app</b>é só pedir pelo site</div>
+        <div class="beneficio">${noApp() ? '<b>Automático</b>é só pedir com o seu celular' : '<b>Sem app</b>é só pedir pelo site'}</div>
       </div>
       <form data-form-entrar novalidate style="margin-top:14px">
         <div class="campo"><label for="ct-tel">Celular usado nos pedidos</label><input id="ct-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(61) 99999-9999" value="${esc(telInicial ? mascaraTelefone(telInicial) : '')}" required></div>
@@ -76,6 +78,7 @@ function renderEntrar(telInicial = '', msgErro = '') {
         <button type="button" data-esqueci>Esqueci meu PIN</button>
         <button type="button" data-sem-pin-link>Ainda não tenho PIN</button>
         <button type="button" data-regulamento>Como funciona</button>
+        <a href="excluir-dados.html">Excluir minha conta e meus dados</a>
       </div>
     </div>
     <div class="painel" style="margin-top:16px">
@@ -193,6 +196,7 @@ function renderPainel() {
       <button type="button" data-trocar-pin>${icone('cadeado')} Trocar PIN</button>
       <button type="button" data-regulamento>Regulamento</button>
       <button type="button" data-sair>Sair</button>
+      <a href="excluir-dados.html">Excluir minha conta e meus dados</a>
     </div>`;
 
   qs('[data-repetir]')?.addEventListener('click', async (ev) => {

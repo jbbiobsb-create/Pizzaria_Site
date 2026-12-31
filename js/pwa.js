@@ -19,6 +19,13 @@ const outroNavIOS = isIOS && !emAppIOS && /CriOS|FxiOS|EdgiOS|OPiOS/.test(UA);
 export function instalado() {
   return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
 }
+// App da Play Store (TWA): abre em /delivery?source=twa. Verificado (assetlinks), ele já é display-mode standalone; se a
+// verificação falhar, abre com a barra do Chrome e só esta marca diz que é o app. Vale para a aba toda (sessionStorage).
+try { if (new URLSearchParams(location.search).get('source') === 'twa') sessionStorage.setItem('ses_app', '1'); } catch {}
+export function noApp() {
+  try { if (sessionStorage.getItem('ses_app')) return true; } catch {}
+  return instalado();
+}
 const emAdmin = () => /^\/admin(\/|$)/.test(location.pathname);
 
 // ------------------------------------------------------------------ início (chamado por montarLayout)
@@ -31,6 +38,7 @@ export function iniciarPWA() {
   if (document.readyState === 'complete') registrarDepois(); else window.addEventListener('load', registrarDepois, { once: true });
   contarVisita();
   if (instalado()) document.documentElement.classList.add('standalone');
+  if (noApp()) document.documentElement.classList.add('no-app');
   window.addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); promptInstalacao = ev; mostrarBannerSePuder(); });
   window.addEventListener('appinstalled', () => { promptInstalacao = null; esconderBanner(); toast("App instalado. Procure o ícone da Sesconetto's na tela de início."); });
   if (isIOS && !instalado()) setTimeout(mostrarBannerSePuder, 1500);
@@ -101,7 +109,7 @@ function avisarNovaVersao(sw) {
 // ------------------------------------------------------------------ banner de instalação
 let promptInstalacao = null;
 function podeMostrarBanner() {
-  if (instalado() || emAdmin()) return false;
+  if (noApp() || emAdmin()) return false;
   if (document.body.classList.contains('modo-site')) return false; // no site institucional o convite atrapalha: só no delivery
   if (!promptInstalacao && !isIOS) return false;            // desktop/Firefox sem prompt: nada a oferecer
   if (qs('.aviso-cookies')) { esperarCookies(); return false; } // os dois ocupam o mesmo lugar: o convite espera o "Entendi"
@@ -258,7 +266,7 @@ export function montarBotaoPush(pedido) {
   const rotulo = retirada ? 'Me avisa quando ficar pronta' : 'Me avisa quando sair';
   const pintar = (estado, msg = '') => {
     if (estado === 'ativo') box.innerHTML = `<div class="push-box ativo">${icone('check-circulo')}<span><b>Avisos ligados</b><small>Você recebe uma notificação a cada etapa.</small></span></div>`;
-    else if (estado === 'negado') box.innerHTML = `<div class="push-box negado">${icone('sino-off')}<span><b>Avisos bloqueados no navegador</b><small>Para receber, libere as notificações deste site nas configurações.</small></span></div>`;
+    else if (estado === 'negado') box.innerHTML = `<div class="push-box negado">${icone('sino-off')}<span><b>Avisos bloqueados</b><small>${noApp() ? 'Para receber, libere as notificações do app nas configurações do celular.' : 'Para receber, libere as notificações deste site nas configurações do navegador.'}</small></span></div>`;
     else box.innerHTML = `<button type="button" class="btn btn-outline btn-push" data-ativar-push>${icone('sino')} ${esc(rotulo)}</button>${msg ? `<p class="small muted center" style="margin-top:6px">${esc(msg)}</p>` : ''}`;
   };
   if (pushAtivo(id)) { pintar('ativo'); return; }

@@ -2117,3 +2117,12 @@ body.tem-sub:has(.barra-fixa:not([hidden])) .aviso-cookies { top: auto; bottom: 
 /* Confirmar com pendência: parece apagado mas segue focável */
 .btn[aria-disabled="true"] { background: var(--papel-2); color: var(--tinta-4); border-color: transparent; box-shadow: none; cursor: not-allowed; }
 .barra-fixa .falta a { text-decoration: underline; }
+
+/* dentro do app (instalado ou Play Store): some o que só faz sentido no navegador (js/pwa.js marca html.no-app) */
+.no-app .so-navegador { display: none; }
+/* teclado aberto no celular (a tela encolhe e há campo em foco): tabbar e aviso de cookies saem da frente do formulário */
+@media (pointer: coarse) and (max-height: 620px) {
+  body:has(main :is(input:not([type="checkbox"], [type="radio"]), textarea):focus) { --tab-h: 0px; }
+  body:has(main :is(input:not([type="checkbox"], [type="radio"]), textarea):focus) :is(.tabbar, .aviso-cookies) { display: none; }
+}
+.legal-texto ol { padding-left: 1.4em; }

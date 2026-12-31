@@ -214,12 +214,12 @@ export function montarFooter() {
           <a href="trabalhe-conosco.html">Trabalhe conosco</a>
           <a href="https://instagram.com/${esc(c.instagram || '')}" target="_blank" rel="noopener">Instagram @${esc(c.instagram || '')}</a>
           ${linktree ? `<a href="${esc(linktree)}" target="_blank" rel="noopener">Todos os nossos links</a>` : ''}
-          <a href="admin/index.html" class="muted small">Área da equipe</a>
+          <a href="admin/index.html" class="muted small so-navegador">Área da equipe</a>
         </div>
         <div class="legal">Entregamos em Brasília a partir da loja mais próxima${nomes.length ? ' (' + esc(nomes.join(', ')) + ')' : ''}, conforme a área de entrega e o horário de funcionamento. Cobramos taxa de entrega calculada pela distância. Nossos produtos contêm glúten e podem conter leite, ovos e traços de castanhas. Imagens ilustrativas. Bebidas alcoólicas: venda proibida para menores de 18 anos.</div>
         <div class="footer-base">
           <span>© ${new Date().getFullYear()} Sesconetto's Pizzeria. Todos os direitos reservados.</span>
-          <span><a href="privacidade.html">Política de privacidade</a> · <a href="termos.html">Termos de uso</a> · <a href="cookies.html">Cookies</a></span>
+          <span><a href="privacidade.html">Política de privacidade</a> · <a href="termos.html">Termos de uso</a> · <a href="cookies.html">Cookies</a> · <a href="excluir-dados.html">Excluir meus dados</a></span>
         </div>
       </div>
     </footer>
@@ -397,6 +397,12 @@ function horaMenos(hhmm, min) {
 // Modal genérico (bottom sheet no mobile, central no desktop)
 // ------------------------------------------------------------------
 let ultimoFoco = null;
+// Botão/gesto Voltar do Android fecha o sheet em vez de sair da página (CloseWatcher, Chrome 126+). Sem suporte: como antes.
+const vigias = new Map();
+function vigiarVoltar(id) {
+  if (vigias.has(id) || !('CloseWatcher' in window)) return;
+  try { const v = new CloseWatcher(); v.onclose = () => { vigias.delete(id); fecharModal(id); }; vigias.set(id, v); } catch {}
+}
 // tudo fora do sheet fica inerte (leitor de tela e Tab não saem do diálogo); desfeito ao fechar o último sheet
 function inerteFundo(ligar) {
   qsa('body > :not(.modal-bg):not(#toast):not(.toast):not(script)').forEach((el) => {
@@ -411,6 +417,7 @@ export function abrirModal(id) {
   m.classList.add('aberto');
   document.body.style.overflow = 'hidden';
   document.body.classList.add('modal-aberto');
+  vigiarVoltar(id);
   inerteFundo(true);
   const corpo = qs('.modal-corpo', m); if (corpo) corpo.scrollTop = 0;
   const sheet = qs('.modal', m); if (sheet) sheet.style.transform = '';
@@ -427,6 +434,7 @@ export function abrirModal(id) {
 export function fecharModal(id) {
   const m = qs('#' + id); if (!m) return;
   m.classList.remove('aberto');
+  vigias.get(id)?.destroy(); vigias.delete(id);
   m.style.removeProperty('--teclado');
   if (!qs('.modal-bg.aberto')) { document.body.style.overflow = ''; document.body.classList.remove('modal-aberto'); inerteFundo(false); }
   if (ultimoFoco && typeof ultimoFoco.focus === 'function') { try { ultimoFoco.focus({ preventScroll: true }); } catch {} }
