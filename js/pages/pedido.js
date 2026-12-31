@@ -15,6 +15,8 @@ const raiz = qs('[data-raiz]');
 const id = param('id');
 const novo = param('novo') === '1';
 let timer; let ultimaAtualizacao = 0; let timerRelogio; let chaveRender = '';
+const ocupado = new Set(); // ações em andamento (ver umaVez)
+let emCurso = null; let falhasSeguidas = 0; // consulta em andamento e falhas de rede seguidas (ver carregar)
 let CFG = {};
 const cfgPronta = config().then((c) => { CFG = c; }).catch(() => {});
 // WhatsApp da loja do pedido (painel → Site → Links por loja); sem link da loja, o número geral
@@ -24,7 +26,22 @@ if (id) carregar(id); else montarBusca();
 // voltou para a aba/app: atualiza na hora (o celular pausa os timers em segundo plano)
 document.addEventListener('visibilitychange', () => { if (id && document.visibilityState === 'visible') carregar(id); });
 
-async function carregar(pid) {
+// Ações que esperam a rede ("Pedir de novo", "Criar PIN", copiar, compartilhar): a página se redesenha a cada
+// atualização e o botão novo vinha habilitado no meio da ação, então um 2º toque disparava de novo.
+// O estado "ocupado" vive fora do DOM e sobrevive ao redesenho.
+async function umaVez(nome, fn) {
+  if (ocupado.has(nome)) return;
+  ocupado.add(nome);
+  try { return await fn(); } finally { ocupado.delete(nome); }
+}
+
+function carregar(pid) {
+  // timer e "voltou para a aba" chamam juntos: uma consulta por vez
+  if (emCurso) return emCurso;
+  emCurso = carregarAgora(pid).finally(() => { emCurso = null; });
+  return emCurso;
+}
+async function carregarAgora(pid) {
   try {
     await cfgPronta;
     const p = await consultarPedido(pid);
@@ -35,12 +52,22 @@ async function carregar(pid) {
     const hist = Object.fromEntries((p.status_historico || []).map((h) => [h.status, h.em]));
     const et = eta(p, hist);
     const chave = JSON.stringify(p) + '|' + (et ? et.atrasado : '') + '|' + !!qs('[data-form-pin]');
+    falhasSeguidas = 0; qs('[data-sem-conexao]')?.remove();
     if (document.activeElement && document.activeElement.closest('[data-form-pin], [data-form-avaliar]')) { /* mantém o DOM */ }
+    else if (ocupado.size) { /* ação em andamento: redesenha na próxima atualização */ chaveRender = ''; }
     else if (chave !== chaveRender || !raiz.querySelector('.painel')) { chaveRender = chave; render(p); }
     clearTimeout(timer);
     if (!['entregue', 'cancelado'].includes(p.status)) timer = setTimeout(() => carregar(pid), ['saiu_entrega', 'pronto_retirada'].includes(p.status) ? 10000 : 15000);
   } catch (e) {
     console.error(e);
+    falhasSeguidas++;
+    clearTimeout(timer);
+    timer = setTimeout(() => carregar(pid), Math.min(60000, 8000 * falhasSeguidas));
+    if (raiz.querySelector('[data-status-pedido]')) {
+      // oscilação da internet: o pedido já está na tela (com o bloco do Pix): mantém tudo e só avisa
+      if (!qs('[data-sem-conexao]')) raiz.insertAdjacentHTML('afterbegin', '<p class="aviso erro" data-sem-conexao role="status" style="margin-bottom:12px">Sem conexão agora. Os dados abaixo podem estar desatualizados; tentamos de novo sozinhos.</p>');
+      return;
+    }
     raiz.innerHTML = '<div class="painel"><p class="aviso erro">Não conseguimos carregar o pedido. <a href="">Tentar de novo</a></p></div>';
   }
 }
@@ -66,7 +93,13 @@ function etaSaida(p, saiu) {
 // ETA em horário: base = agendamento, senão confirmação, senão criação; janela = tempo_min..tempo_max
 function eta(p, hist) {
   if (p.status === 'saiu_entrega' && hist.saiu_entrega) return etaSaida(p, hist.saiu_entrega);
-  const base = p.agendado_para ? new Date(p.agendado_para) : new Date(hist.confirmado || p.criado_em);
+  // agendado: o horário escolhido É a hora de chegada (ou de ficar pronto), o mesmo que vai para a cozinha.
+  // Antes somava o tempo de entrega e mostrava "21:10 a 21:30" para um pedido das 20:30.
+  if (p.agendado_para) {
+    const ag = new Date(p.agendado_para); if (isNaN(ag)) return null;
+    return { ini: ag, fim: new Date(ag.getTime() + 15 * 60000), atrasado: Date.now() > ag.getTime() + 15 * 60000, agendado: true };
+  }
+  const base = new Date(hist.confirmado || p.criado_em);
   if (isNaN(base) || !p.tempo_max) return null;
   const ini = new Date(base.getTime() + Number(p.tempo_min || 0) * 60000);
   const fim = new Date(base.getTime() + Number(p.tempo_max) * 60000);
@@ -101,6 +134,8 @@ function render(p) {
     const verbo = entrega ? 'Chega' : 'Fica pronta';
     etaHTML = et.atrasado
       ? `<div class="eta"><small>Está demorando mais que o previsto</small><b>Deve ${entrega ? 'chegar' : 'ficar pronta'} a qualquer momento</b><small>Qualquer dúvida, fale com a gente abaixo.</small></div>`
+      : et.agendado
+      ? `<div class="eta"><small>${entrega ? 'Entrega agendada' : 'Retirada agendada'}</small><b>${entrega ? 'Chega por volta das' : 'Pronta para buscar às'} ${horaBR(et.ini)}</b><small>Agendado para ${dataHoraBR(p.agendado_para)} (horário de Brasília)</small></div>`
       : `<div class="eta"><small>${entrega ? 'Previsão de entrega' : 'Previsão para retirada'}</small><b>${verbo} entre ${horaBR(et.ini)} e ${horaBR(et.fim)}</b><small>${p.agendado_para ? `Agendado para ${dataHoraBR(p.agendado_para)}` : `${faixaMin(p.tempo_min, p.tempo_max)} depois de ${hist.confirmado ? 'confirmar' : 'confirmarmos'}`}</small></div>`;
   }
 
@@ -118,7 +153,7 @@ function render(p) {
   raiz.innerHTML = `
     ${novo ? `<div class="aviso ok aviso-ic" style="margin-bottom:14px">${icone('brilho')}<span><b>Pedido #${esc(p.numero)} enviado.</b> Esta página atualiza sozinha. Guarde o link. <button type="button" class="link-acao" data-salvar-link style="text-decoration:underline;font-weight:600;padding:0 4px">${icone('compartilhar')} Guardar link do pedido</button></span></div>` : ''}
     ${pixHTML}
-    <div class="painel" role="status" aria-live="polite">
+    <div class="painel" role="status" aria-live="polite" data-status-pedido>
       <div class="status-grande">
         <div class="ic">${icone(st.icone)}</div>
         <h2>${esc(st.rotulo)}</h2>
@@ -168,20 +203,20 @@ function render(p) {
   statusAnterior = p.status;
   renderFidelidade(p, pinDigitado);
   renderAvaliacao(p);
-  qs('[data-copiar]')?.addEventListener('click', async () => { track('pix_copiado', { numero: p.numero }); try { await navigator.clipboard.writeText(p.pix.chave); toast('Chave Pix copiada'); } catch { toast('Selecione e copie a chave', 'erro'); } });
-  qs('[data-salvar-link]')?.addEventListener('click', async () => {
+  qs('[data-copiar]')?.addEventListener('click', () => umaVez('copiar', async () => { track('pix_copiado', { numero: p.numero }); try { await navigator.clipboard.writeText(p.pix.chave); toast('Chave Pix copiada'); } catch { toast('Selecione e copie a chave', 'erro'); } }));
+  qs('[data-salvar-link]')?.addEventListener('click', () => umaVez('link', async () => {
     const url = location.href.replace(/[?&]novo=1/, '');
     try {
       if (navigator.share) await navigator.share({ title: `Pedido #${p.numero} · Sesconetto's`, url });
       else { await navigator.clipboard.writeText(url); toast('Link copiado'); }
     } catch { try { await navigator.clipboard.writeText(url); toast('Link copiado'); } catch { toast('Copie o endereço desta página', 'erro'); } }
-  });
-  qs('[data-repetir]')?.addEventListener('click', async (ev) => {
+  }));
+  qs('[data-repetir]')?.addEventListener('click', (ev) => umaVez('repetir', async () => {
     const b = ev.currentTarget; b.disabled = true;
     try { const r = await repetirItens(p.itens); const m = mensagemRepetir(r); if (r.adicionados) { location.href = 'checkout.html?repetir=1'; return; } toast(m.msg, m.tipo, 3500); }
     catch { toast('Não deu para repetir agora.', 'erro'); }
-    finally { b.disabled = false; }
-  });
+    finally { if (b.isConnected) b.disabled = false; }
+  }));
   // "atualizado há X s"
   clearInterval(timerRelogio);
   const ha = qs('[data-ha]');
@@ -250,8 +285,8 @@ function renderFidelidade(p, pinDigitado = []) {
   const form = qs('[data-form-pin]', el);
   if (!form) return;
   ['pin', 'conf'].forEach((k) => ligarCampoPin(form.elements[k]));
-  form.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
+  form.addEventListener('submit', (ev) => { ev.preventDefault(); umaVez('pin', () => criarPin(form)); });
+  async function criarPin(form) {
     const f = form.elements; const erro = qs('[data-pin-erro]', form); const btn = qs('[data-criar-pin]', form);
     erro.hidden = true;
     if (!pinValido(f.pin.value)) { erro.textContent = 'Escolha um PIN de 4 dígitos que não seja sequência nem repetição.'; erro.hidden = false; f.pin.focus(); return; }
@@ -271,13 +306,16 @@ function renderFidelidade(p, pinDigitado = []) {
       form.outerHTML = `<div class="cb-pedido creditado">${icone('check-circulo')}<div><b>PIN criado. Você entrou no ${esc(NOME_CLUBE)}.</b><small>Seu saldo aparece em "Minha conta" com o celular ${esc(telefoneMascarado(tel))} e o PIN.</small><a class="btn btn-sm" href="${linkConta}">${icone('moeda')} Ver meu saldo</a></div></div>`;
     } catch (e) { erro.textContent = e.message || 'Não foi possível criar o PIN agora.'; erro.hidden = false; }
     finally { if (btn.isConnected) { btn.disabled = false; btn.innerHTML = `${icone('cadeado')} Criar PIN`; } }
-  });
+  }
 }
 
 function montarBusca() {
   const cli = lerLS(LS.cliente, {});
   const ultimo = lerLS(LS.ultimoPedido);
+  // vindo do checkout: a conexão caiu depois do envio, mas o pedido chegou (sem o link dele)
+  const achado = param('achado'); const achadoEm = param('em');
   raiz.innerHTML = `
+    ${achado ? `<div class="aviso ok aviso-ic" style="margin-bottom:14px">${icone('check-circulo')}<span><b>Seu pedido #${esc(achado)} chegou${achadoEm ? ` às ${esc(horaBR(achadoEm))}` : ''}.</b> A internet caiu antes da confirmação, mas conferimos: não precisa enviar de novo. Acompanhe abaixo ou pelo WhatsApp.</span></div>` : ''}
     <div class="painel">
       <h2>Ver meu pedido</h2>
       ${ultimo ? `<a class="repetir" href="pedido.html?id=${esc(ultimo.id)}" style="margin:12px 0 16px"><div class="txt"><div class="ic">${icone('relogio')}</div><div style="min-width:0"><b>Último pedido #${esc(ultimo.numero)}</b><small>${esc(ultimo.resumo || 'Ver status e linha do tempo')}</small></div></div><span class="btn btn-sm">Ver status</span></a>` : ''}
@@ -326,8 +364,8 @@ async function renderAvaliacao(p) {
     </form></div>`;
   const f = qs('[data-form-avaliar]', el);
   f.addEventListener('change', () => { qs('[data-erro]', f).hidden = true; });
-  f.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
+  f.addEventListener('submit', (ev) => { ev.preventDefault(); umaVez('avaliar', () => enviarAvaliacao(f)); });
+  async function enviarAvaliacao(f) {
     const nota = Number(f.querySelector('[name="nota"]:checked')?.value || 0);
     const erro = qs('[data-erro]', f);
     if (!nota) { erro.textContent = 'Escolha de 1 a 5 estrelas.'; erro.hidden = false; return; }
@@ -341,5 +379,5 @@ async function renderAvaliacao(p) {
       renderAvaliacao(p);
       toast('Avaliação enviada. Obrigado!');
     } catch (e) { erro.textContent = e.message || 'Sem conexão agora. Tente de novo.'; erro.hidden = false; btn.disabled = false; btn.textContent = 'Enviar avaliação'; }
-  });
+  }
 }

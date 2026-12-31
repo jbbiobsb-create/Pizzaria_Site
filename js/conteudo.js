@@ -33,7 +33,7 @@ export const FAMILIA = [
 ];
 
 export const NOSSA_PIZZA = [
-  ['trigo', 'Fermentação longa', 'A massa descansa por até 48 horas.'],
+  ['trigo', 'Fermentação longa', 'A massa descansa bastante antes de ir ao forno.'],
   ['folha', 'Hidratação de 70%', 'Massa leve e aerada, de bordas altas e miolo macio, que não pesa.'],
   ['pizza', 'Farinha Caputo e San Marzano', 'Farinha italiana e tomate pelado San Marzano, de baixa acidez.'],
   ['fogo', 'Forno a lenha', 'Borda alta, macia por dentro, com as manchinhas do forno.'],
@@ -131,12 +131,12 @@ export const POSTS = [
   {
     slug: 'napoletana-contemporanea', data: '2026-12-11', tag: 'Nossa pizza',
     titulo: 'Napoletana contemporânea: o que é e por que a nossa massa é diferente',
-    resumo: 'Fermentação de até 48 horas, 70% de hidratação, farinha Caputo e tomate San Marzano. O que cada detalhe muda na pizza que chega à sua mesa.',
+    resumo: 'Fermentação longa, 70% de hidratação, farinha Caputo e tomate San Marzano. O que cada detalhe muda na pizza que chega à sua mesa.',
     img: 'img/fotos/pizzaiolo-abrindo-massa-napoletana-1600.webp',
     corpo: [
       ['p', 'A pizza napoletana nasceu em Nápoles e tem regras bem conhecidas. A napoletana contemporânea parte dessa tradição, mas com liberdade para criar sabores autorais. É o que a gente faz: técnica italiana com toque brasileiro.'],
       ['h2', 'O tempo é o ingrediente principal'],
-      ['p', 'A nossa massa descansa por até 48 horas. Nessa fermentação longa, a massa ganha sabor e fica mais leve, o que faz a diferença no fim da noite: ela não pesa no estômago.'],
+      ['p', 'A nossa massa passa por uma fermentação longa. Nesse descanso, a massa ganha sabor e fica mais leve, o que faz a diferença no fim da noite: ela não pesa no estômago.'],
       ['h2', 'Hidratação de 70%'],
       ['p', 'Mais água na massa significa um miolo macio e bordas altas e aeradas, aquelas cheias de bolhas que saem do forno com as manchinhas escuras.'],
       ['h2', 'Ingredientes que fazem a base'],

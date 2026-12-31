@@ -1,10 +1,10 @@
 // Tela única "Fechar pedido": itens editáveis → como recebe (inline) → quem recebe → como paga → confirmar.
 // Substitui carrinho.html + checkout.html. Tudo que é opcional fica recolhido (e-mail, observações, cupom, agendar, troco).
-import { montarLayout, montarFooter, config, lojaPorSlug, enderecoLoja, hidratarIcones, entregaHTML, montarEntrega, sugestoesCompleta, proximaAbertura } from '../ui.js';
-import { validarCupom, criarPedido, fidelidadeResumo, fidelidadeSaldo } from '../api.js';
+import { montarLayout, montarFooter, config, lojaPorSlug, enderecoLoja, hidratarIcones, entregaHTML, montarEntrega, sugestoesCompleta, proximaAbertura, fornoTexto } from '../ui.js';
+import { validarCupom, criarPedido, fidelidadeResumo, fidelidadeSaldo, carregarCardapio, pedidosPorTelefone } from '../api.js';
 import * as cart from '../cart.js';
 import { ativarAddRapido, atualizarSteppers, nomeCurto, nomeExibir, fotoHTML } from '../cards.js';
-import { qs, qsa, esc, brl, toast, lerLS, gravarLS, mascaraTelefone, soDigitos, debounce, PAGAMENTOS, rotuloPagamento, dataHoraBR, DIAS, faixaMin, track, rolarAte } from '../util.js';
+import { qs, qsa, esc, brl, toast, lerLS, gravarLS, mascaraTelefone, soDigitos, telefoneNacional, debounce, PAGAMENTOS, rotuloPagamento, horaBR, DIAS, faixaMin, track, rolarAte, whatsappLink, partesBrasilia, dataDeBrasilia, diaDaSemana, somarDias } from '../util.js';
 import { LS } from '../config.js';
 import { icone } from '../icons.js';
 import { resumoItens, ultimoPedidoLocal, itensDoUltimoPedido, repetirItens, mensagemRepetir } from '../repetir.js';
@@ -19,6 +19,7 @@ const sessao = lerLS('ses_checkout', { quando: 'agora', agendado: null, cupom: n
 function salvarSessao() { gravarLS('ses_checkout', sessao); }
 let CFG = null; let desconto = 0; let pagamento = null; let total = 0; let enviando = false;
 let sub = 0; let taxa = 0; let cupomInfo = null;
+const indisponiveis = new Set(); // uids de itens da sacola que esgotaram (conferido com o cardápio atual)
 
 // Clube Sesconetto's (cashback): resumo do celular (sem saldo), saldo (com PIN) e o que o cliente decidiu usar
 const fid = { resumo: null, saldo: null, usar: false, valor: 0, pin: '', telefone: '', consultando: false, erro: '' };
@@ -29,6 +30,12 @@ if (cli.nome) form.elements.nome.value = cli.nome;
 if (cli.telefone) form.elements.telefone.value = mascaraTelefone(cli.telefone);
 if (cli.email) { form.elements.email.value = cli.email; qs('[data-email-detalhe]').open = true; }
 form.elements.telefone.addEventListener('input', (e) => (e.target.value = mascaraTelefone(e.target.value)));
+// nome, celular e e-mail ficam guardados enquanto o cliente digita: voltar ao cardápio no primeiro pedido não apaga
+const guardarCliente = debounce(() => {
+  const f = form.elements; const atual = lerLS(LS.cliente, {}) || {};
+  gravarLS(LS.cliente, { ...atual, nome: f.nome.value.trim(), telefone: f.telefone.value, email: f.email.value.trim() || null });
+}, 400);
+['nome', 'telefone', 'email'].forEach((k) => form.elements[k].addEventListener('input', guardarCliente));
 
 const vazio = () => !cart.itens().length;
 const ajustarBarra = () => document.body.classList.toggle('tem-barra', !vazio() && matchMedia('(max-width: 900px)').matches);
@@ -69,6 +76,7 @@ function renderItens() {
         <b>${esc(nomeExibir(i.nome))}</b>
         ${i.descricao ? `<small>${esc(i.descricao)}</small>` : ''}
         ${i.observacao ? `<small>Obs.: ${esc(i.observacao)}</small>` : ''}
+        ${indisponiveis.has(i.uid) ? `<small class="erro-msg" style="display:block;color:var(--erro);font-weight:600">Esgotado agora. Remova este item para continuar.</small>` : ''}
         <div class="qtd qtd-sm"><button type="button" data-q="${esc(i.uid)}" data-d="-1" aria-label="Diminuir quantidade">${icone('menos')}</button><span aria-live="polite">${esc(i.quantidade)}</span><button type="button" data-q="${esc(i.uid)}" data-d="1" aria-label="Aumentar quantidade">${icone('mais')}</button></div>
       </div>
       <div class="acoes"><span class="p">${brl(i.preco * i.quantidade)}</span><button type="button" class="remover" data-rm="${esc(i.uid)}" aria-label="Remover ${esc(i.nome)}">${icone('lixeira')}</button></div>
@@ -94,46 +102,84 @@ qs('[data-entrega-inline]').innerHTML = entregaHTML('ck');
 const entrega = montarEntrega(qs('[data-entrega-inline] [data-entrega]'), { noFoco: true, aoSalvar: () => { renderQuando(); renderTotais(); } });
 
 const chaves = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
-let agendaMontada = false;
+// Agenda no horário de Brasília (o celular pode estar em outro fuso). sessao.agendado = 'AAAA-MM-DDTHH:MM:00' de Brasília.
+// "Fechar loja" no painel (config.forcar_fechada): hoje não aparece; o servidor também recusa.
+const fechadaHoje = () => !!CFG?.forcar_fechada;
+let agendaMontada = false; let avisoHorario = '';
+const fmtAgendado = (a) => (a ? `${a.slice(8, 10)}/${a.slice(5, 7)} às ${a.slice(11, 16)}` : '');
+function slotsDoDia(data) {
+  const faixa = CFG.horario?.[chaves[diaDaSemana(data)]]; if (!faixa) return [];
+  const minAntec = Date.now() + 40 * 60000;
+  const [ini, fim] = faixa;
+  let [h, m] = ini.split(':').map(Number); const [hf, mf] = fim.split(':').map(Number);
+  m += 30; if (m >= 60) { m -= 60; h++; } // primeiro slot: abertura + tempo de preparo
+  const out = [];
+  while (h * 60 + m <= hf * 60 + mf) {
+    const hhmm = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    if (dataDeBrasilia(`${data}T${hhmm}`).getTime() > minAntec) out.push(hhmm);
+    m += 15; if (m >= 60) { m -= 60; h++; }
+  }
+  return out;
+}
+// o horário escolhido ainda vale? (antecedência, dia de hoje com a loja fechada, horário de funcionamento)
+function agendadoValido(a = sessao.agendado) {
+  if (!a || !CFG) return false;
+  const data = a.slice(0, 10);
+  if (fechadaHoje() && data === partesBrasilia().data) return false;
+  return slotsDoDia(data).includes(a.slice(11, 16));
+}
 function montarAgenda() {
   const dia = qs('[data-ag-dia]'); const hora = qs('[data-ag-hora]');
-  if (agendaMontada) { renderHoras(); return; }
-  agendaMontada = true;
-  const hoje = new Date();
+  if (!agendaMontada) {
+    agendaMontada = true;
+    dia.addEventListener('change', () => renderHoras(false));
+    hora.addEventListener('change', () => { sessao.agendado = hora.value ? `${dia.value}T${hora.value}:00` : null; avisoHorario = ''; salvarSessao(); renderQuando(); });
+  }
+  // reconstrói sempre (a loja pode ter sido fechada no painel; o dia pode ter virado)
+  const desejado = sessao.agendado;
+  dia.innerHTML = '';
+  const hoje = partesBrasilia().data;
   for (let i = 0; i < 7; i++) {
-    const d = new Date(hoje); d.setDate(hoje.getDate() + i);
-    const k = chaves[d.getDay()];
+    const data = somarDias(hoje, i);
+    const k = chaves[diaDaSemana(data)];
     if (!CFG.horario?.[k]) continue;
+    if (i === 0 && fechadaHoje()) continue;
+    if (!slotsDoDia(data).length) continue;
     const opt = document.createElement('option');
-    opt.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    opt.textContent = (i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : DIAS[k]) + ` (${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')})`;
+    opt.value = data;
+    opt.textContent = (i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : DIAS[k]) + ` (${data.slice(8, 10)}/${data.slice(5, 7)})`;
     dia.appendChild(opt);
   }
-  dia.addEventListener('change', renderHoras);
-  hora.addEventListener('change', () => { sessao.agendado = hora.value ? `${dia.value}T${hora.value}:00` : null; salvarSessao(); renderQuando(); });
-  renderHoras();
-  function renderHoras() {
+  if (desejado && [...dia.options].some((o) => o.value === desejado.slice(0, 10))) dia.value = desejado.slice(0, 10);
+  renderHoras(true);
+  function renderHoras(restaurar) {
     hora.innerHTML = '';
-    const d = new Date(dia.value + 'T12:00:00');
-    const k = chaves[d.getDay()];
-    const [ini, fim] = CFG.horario[k];
-    const minAntec = new Date(Date.now() + 40 * 60000);
-    let [h, m] = ini.split(':').map(Number); const [hf, mf] = fim.split(':').map(Number);
-    m += 30; // primeiro slot: abertura + tempo de preparo
-    while (h * 60 + m <= hf * 60 + mf) {
-      const slot = new Date(`${dia.value}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00`);
-      if (slot > minAntec) { const o = document.createElement('option'); o.value = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`; o.textContent = o.value; hora.appendChild(o); }
-      m += 15; if (m >= 60) { m -= 60; h++; }
+    const lista = dia.value ? slotsDoDia(dia.value) : [];
+    lista.forEach((hhmm) => { const o = document.createElement('option'); o.value = hhmm; o.textContent = hhmm; hora.appendChild(o); });
+    const antes = restaurar ? desejado : null;
+    const quer = sessao.agendado && sessao.agendado.slice(0, 10) === dia.value ? sessao.agendado.slice(11, 16) : null;
+    if (!lista.length) {
+      const o = document.createElement('option'); o.value = ''; o.textContent = dia.options.length ? 'Sem horários neste dia' : 'Sem horários disponíveis'; hora.appendChild(o);
+      if (antes) avisoHorario = `O horário que você tinha escolhido (${fmtAgendado(antes)}) não está mais disponível. Escolha outro.`;
+      sessao.agendado = null;
+    } else if (quer && lista.includes(quer)) {
+      hora.value = quer; sessao.agendado = `${dia.value}T${quer}:00`;
+    } else {
+      hora.value = lista[0];
+      sessao.agendado = `${dia.value}T${lista[0]}:00`;
+      // nunca troca o horário escolhido em silêncio (antes: voltava do cardápio e o 1º horário livre entrava no lugar)
+      if (antes && antes !== sessao.agendado) {
+        avisoHorario = `O horário que você tinha escolhido (${fmtAgendado(antes)}) não está mais disponível. Marcamos ${fmtAgendado(sessao.agendado)}: confira ou escolha outro.`;
+        toast(avisoHorario, 'erro', 7000);
+      }
     }
-    if (!hora.options.length) { const o = document.createElement('option'); o.value = ''; o.textContent = 'Sem horários neste dia'; hora.appendChild(o); sessao.agendado = null; }
-    else sessao.agendado = `${dia.value}T${hora.value}:00`;
     salvarSessao(); renderQuando();
   }
 }
 const detAgendar = qs('[data-agendar-detalhe]');
 detAgendar.addEventListener('toggle', () => {
   if (detAgendar.open) { sessao.quando = 'agendar'; if (CFG) montarAgenda(); }
-  else if (CFG?.aberta) { sessao.quando = 'agora'; sessao.agendado = null; }
+  else if (CFG?.aberta) { sessao.quando = 'agora'; sessao.agendado = null; avisoHorario = ''; }
   salvarSessao(); renderQuando();
 });
 qs('[data-agendar-cancelar]').addEventListener('click', () => { if (!CFG?.aberta) return; detAgendar.open = false; });
@@ -143,20 +189,25 @@ function renderQuando() {
   const e = cart.entrega();
   const txt = qs('[data-quando-txt]'); const resumo = qs('[data-quando]');
   const tempo = e?.tipo === 'retirada' ? faixaMin(CFG.tempo_retirada_min, CFG.tempo_retirada_max) : faixaMin(CFG.tempo_entrega_min, CFG.tempo_entrega_max);
+  // o horário agendado é a hora em que o pedido chega (entrega) ou fica pronto (retirada): é o que vai para a cozinha
+  qs('[data-agendar-titulo]').textContent = e?.tipo === 'retirada' ? 'Para quando? Escolha a hora em que você quer buscar (horário de Brasília).' : 'Para quando? Escolha a hora em que o pedido deve chegar (horário de Brasília).';
+  const verboAg = e?.tipo === 'retirada' ? 'Pronto para buscar' : 'Chega';
+  const aviso = avisoHorario ? `<br><span style="color:var(--erro);font-weight:600">${esc(avisoHorario)}</span>` : '';
   if (!CFG.aberta) {
     // loja fechada: agendamento inline obrigatório (sem beco)
     if (sessao.quando !== 'agendar') { sessao.quando = 'agendar'; salvarSessao(); }
     if (!detAgendar.open) detAgendar.open = true; // o evento "toggle" monta a agenda
     qs('[data-agendar-cancelar]').hidden = true;
-    txt.innerHTML = `${icone('relogio')} <b>Ainda não abrimos, o forno acende às ${esc(proximaAbertura(CFG))}.</b> Escolha o horário e a gente assa na hora.`;
-    qs('[data-agendar-titulo]').textContent = 'Para quando?';
+    txt.innerHTML = fechadaHoje()
+      ? `${icone('relogio')} <b>Hoje não estamos recebendo pedidos.</b> Agende para outro dia e a gente assa na hora.${aviso}`
+      : `${icone('relogio')} <b>Estamos fechados agora. ${esc(fornoTexto(CFG))}.</b> Escolha o horário e a gente assa na hora.${aviso}`;
   } else {
     qs('[data-agendar-cancelar]').hidden = false;
-    txt.innerHTML = sessao.quando === 'agendar' && sessao.agendado
-      ? `${icone('calendario')} <b>Agendado para ${esc(dataHoraBR(sessao.agendado))}</b>`
-      : `${icone('relogio')} <b>O mais rápido possível</b> · ${e?.tipo === 'retirada' ? 'sai do forno' : 'chega'} em ${esc(tempo)}`;
+    txt.innerHTML = (sessao.quando === 'agendar' && sessao.agendado
+      ? `${icone('calendario')} <b>${verboAg} ${esc(fmtAgendado(sessao.agendado))}</b>`
+      : `${icone('relogio')} <b>O mais rápido possível</b> · ${e?.tipo === 'retirada' ? 'sai do forno' : 'chega'} em ${esc(tempo)}`) + aviso;
   }
-  resumo.innerHTML = sessao.quando === 'agendar' && sessao.agendado ? `${icone('calendario')} Agendado para ${esc(dataHoraBR(sessao.agendado))}` : `${icone('relogio')} ${e?.tipo === 'retirada' ? 'Sai do forno' : 'Chega'} em ${esc(tempo)} depois de confirmar`;
+  resumo.innerHTML = sessao.quando === 'agendar' && sessao.agendado ? `${icone('calendario')} Agendado: ${verboAg.toLowerCase()} ${esc(fmtAgendado(sessao.agendado))}` : `${icone('relogio')} ${e?.tipo === 'retirada' ? 'Sai do forno' : 'Chega'} em ${esc(tempo)} depois de confirmar`;
   atualizarBarra();
 }
 
@@ -182,19 +233,33 @@ function escolherPagamento(p) {
 // ---------------------------------------------------------------
 // 4. Totais, cupom, pendências e barra fixa
 // ---------------------------------------------------------------
+// cupomAbaixoMinimo: o cupom fica guardado e volta sozinho quando a sacola alcança o mínimo (antes era apagado)
+let cupomAbaixoMinimo = false; let cupomConferindo = false; let seqCupom = 0;
 async function aplicarCupom(codigo) {
   const msg = qs('[data-cupom-msg]');
   sessao.cupom = codigo || null; salvarSessao();
-  desconto = 0; cupomInfo = null; msg.textContent = '';
+  const minha = ++seqCupom;
+  desconto = 0; cupomInfo = null; cupomAbaixoMinimo = false; msg.textContent = '';
+  cupomConferindo = !!sessao.cupom; recalcular();
   if (sessao.cupom) {
     try {
       const r = await validarCupom(sessao.cupom, cart.subtotal());
+      if (minha !== seqCupom) return; // a sacola mudou de novo: vale a conferência mais nova
       if (r.ok) { desconto = Number(r.desconto); cupomInfo = r; msg.innerHTML = `${icone('check')} ${esc(r.codigo)}: ${esc(r.descricao || 'desconto aplicado')} · você economiza <b>${brl(desconto)}</b>`; msg.style.color = 'var(--verde-ok)'; }
-      else { msg.textContent = /expir|venc/i.test(r.motivo || '') ? 'Esse cupom venceu.' : 'Esse cupom não vale hoje. O pedido segue sem desconto.'; msg.style.color = 'var(--erro)'; sessao.cupom = null; salvarSessao(); }
-    } catch { msg.textContent = 'Não deu para conferir o cupom agora.'; msg.style.color = 'var(--erro)'; }
+      else if (/m[ií]nimo/i.test(r.motivo || '')) {
+        cupomAbaixoMinimo = true;
+        msg.textContent = `${r.motivo}. Adicione itens e o desconto entra sozinho.`; msg.style.color = 'var(--erro)';
+      }
+      else { msg.textContent = /expir|venc/i.test(r.motivo || '') ? 'Esse cupom venceu.' : (r.motivo && !/não encontrado/i.test(r.motivo) ? `${r.motivo} O pedido segue sem desconto.` : 'Esse cupom não vale hoje. O pedido segue sem desconto.'); msg.style.color = 'var(--erro)'; sessao.cupom = null; salvarSessao(); }
+    } catch { if (minha !== seqCupom) return; msg.textContent = 'Não deu para conferir o cupom agora. Ele é conferido de novo ao confirmar.'; msg.style.color = 'var(--erro)'; }
   }
+  if (minha !== seqCupom) return;
+  cupomConferindo = false;
   recalcular();
+  if (fid.saldo) renderCashback();
 }
+// a sacola mudou: o desconto do cupom depende do subtotal, então é conferido de novo
+const reconferirCupom = debounce(() => { if (sessao.cupom) aplicarCupom(sessao.cupom); }, 350);
 qs('[data-cupom-btn]').addEventListener('click', () => aplicarCupom(qs('[data-cupom-input]').value.trim().toUpperCase()));
 qs('[data-cupom-input]').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); qs('[data-cupom-btn]').click(); } });
 if (sessao.cupom) { qs('[data-cupom-input]').value = sessao.cupom; qs('[data-cupom-detalhe]').open = true; }
@@ -204,9 +269,6 @@ function renderTotais() {
   sub = cart.subtotal();
   taxa = e?.tipo === 'entrega' ? Number(e.taxa || 0) : 0;
   qs('[data-subtotal]').textContent = brl(sub);
-  qs('[data-linha-desconto]').hidden = !desconto;
-  qs('[data-cupom-nome]').textContent = cupomInfo?.codigo || sessao.cupom || '';
-  qs('[data-desconto]').textContent = '− ' + brl(desconto);
   qs('[data-taxa]').textContent = !e ? 'a calcular' : taxa === 0 ? 'grátis' : brl(taxa) + (e.a_confirmar ? '*' : '');
   const min = Number(CFG?.pedido_minimo || 0);
   qs('[data-aviso-minimo]').textContent = min && sub < min ? `Pedido mínimo para entrega: ${brl(min)}. Faltam ${brl(min - sub)}, uma bebida resolve.` : (e?.a_confirmar ? '* Taxa estimada; a pizzaria confirma pelo WhatsApp.' : '');
@@ -216,8 +278,16 @@ function renderTotais() {
 
 // totais (subtotal − cupom − cashback usado + taxa) e a linha "não perca R$ X de volta"
 function recalcular() {
+  const F0 = cfgFidelidade(CFG);
+  const descontoAplicado = Math.min(desconto, sub);
+  // cashback acompanha a sacola e o cupom (antes ficava o valor do momento do PIN)
+  if (fid.usar && fid.saldo) fid.valor = calcularUso(F0, fid.saldo.saldo, sub - descontoAplicado).valor;
   const usado = fid.usar && fid.saldo ? fid.valor : 0;
-  total = sub - desconto - usado + taxa;
+  // linha do desconto: atualizada aqui, que roda depois do cupom (antes só renderTotais mexia nela e ela ficava escondida)
+  qs('[data-linha-desconto]').hidden = !(descontoAplicado > 0);
+  qs('[data-cupom-nome]').textContent = cupomInfo?.codigo || sessao.cupom || '';
+  qs('[data-desconto]').textContent = '− ' + brl(descontoAplicado);
+  total = Math.max(0, sub - descontoAplicado - usado + taxa);
   qs('[data-total]').textContent = brl(total);
   const lc = qs('[data-linha-cashback]'); lc.hidden = !(usado > 0);
   qs('[data-cashback-usado]').textContent = '− ' + brl(usado);
@@ -239,12 +309,15 @@ function pendencia() {
   if (!e) return qs('#form-checkout [data-tipo-entrega] .ativo')?.dataset.tipo === 'retirada' ? 'Escolha a loja' : 'Falta o endereço';
   if (e.tipo === 'entrega' && !e.endereco) return 'Falta o endereço';
   if (e.tipo === 'retirada' && !e.loja) return 'Escolha a loja';
+  if (entrega.pendente()) return 'Toque em "Ver taxa e continuar" para confirmar o endereço';
+  if (cart.itens().some((i) => indisponiveis.has(i.uid))) return 'Remova o item esgotado';
   if (CFG && !CFG.aberta && !sessao.agendado) return 'Escolha o horário';
   if (sessao.quando === 'agendar' && !sessao.agendado) return 'Escolha o dia e a hora';
+  if (cupomConferindo) return 'Conferindo o cupom…';
   const min = Number(CFG?.pedido_minimo || 0);
   if (min && sub < min) return `Pedido mínimo: ${brl(min)}`;
   if (f.nome.value.trim().length < 2) return 'Falta seu nome';
-  if (soDigitos(f.telefone.value).length < 10) return 'Falta o celular';
+  if (telefoneNacional(f.telefone.value).length < 10) return 'Falta o celular';
   if (!pagamento) return 'Escolha como paga';
   if (fid.usar && !fid.saldo) return 'Confirme o PIN do cashback (ou desligue "usar cashback")';
   return '';
@@ -385,84 +458,250 @@ async function confirmarPin() {
 // ---------------------------------------------------------------
 // Confirmar
 // ---------------------------------------------------------------
+// Pedido duplicado: cada envio ganha um id de tentativa guardado no aparelho (ses_envio). Se a internet cai
+// ou a resposta demora, o site NÃO manda tentar de novo às cegas: consulta os pedidos recentes do celular
+// (pedidos_por_telefone) e só libera o reenvio se o pedido não chegou. O payload do pedido não muda.
+const ENVIO = 'ses_envio';
+const LIMITE_ENVIO_MS = 30000;
+const caixaErro = () => qs('[data-painel-resumo] [data-erro]'); // a do resumo (a 1ª [data-erro] da página é a do endereço, escondida)
+const idTentativa = () => (crypto?.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
+const assinaturaEnvio = (pl) => JSON.stringify([telefoneNacional(pl.cliente.telefone), pl.tipo_entrega, pl.itens, pl.agendado_para, pl.pagamento]);
+const ehRede = (e) => !!e?.tempo || /failed to fetch|network|load failed|rede|fetch|HTTP 5\d\d|timeout/i.test(e?.message || '');
+function comLimite(prom, ms) {
+  return new Promise((res, rej) => {
+    const t = setTimeout(() => { const e = new Error('tempo esgotado'); e.tempo = true; rej(e); }, ms);
+    prom.then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); rej(e); });
+  });
+}
+// procura, entre os pedidos recentes do celular, um criado depois do início desta tentativa
+async function pedidoDaTentativa(t) {
+  const ps = await pedidosPorTelefone(t.tel);
+  const ultimo = lerLS(LS.ultimoPedido, null);
+  return (ps || []).find((p) => p.status !== 'cancelado' && new Date(p.criado_em).getTime() >= t.em - 60000 && String(p.numero) !== String(ultimo?.numero ?? '')) || null;
+}
+function mostrarErro(html, { tipo = 'erro', toastTxt = '' } = {}) {
+  const erro = caixaErro();
+  erro.className = `aviso ${tipo === 'ok' ? 'ok' : 'erro'}`;
+  erro.innerHTML = html; erro.hidden = false;
+  rolarAte(erro, { block: 'center' });
+  if (toastTxt) toast(toastTxt, tipo === 'ok' ? 'ok' : 'erro', 7000);
+}
+const linkWhats = (msg) => (CFG?.whatsapp ? ` <a href="${whatsappLink(CFG.whatsapp, msg)}" target="_blank" rel="noopener" style="font-weight:700;text-decoration:underline">Falar no WhatsApp</a>` : '');
+const btnsConfirmar = () => [qs('[data-confirmar]'), qs('[data-confirmar-barra]')];
+function travarBotoes(txt) { btnsConfirmar().forEach((b) => { b.disabled = true; b.textContent = txt; }); }
+function liberarBotoes() { enviando = false; btnsConfirmar().forEach((b) => { b.textContent = 'Confirmar pedido'; }); atualizarBarra(); }
+
+let concluido = false; let envioNoAr = null; // promessa do envio que ainda não respondeu
+function concluir(pedido, payload, e, itens) {
+  if (concluido) return; concluido = true;
+  localStorage.removeItem(ENVIO);
+  track('pedido_ok', { numero: pedido.numero, total: Number(pedido.total ?? total) });
+  gravarLS(LS.cliente, { nome: payload.cliente.nome, telefone: payload.cliente.telefone, email: payload.cliente.email, pagamento });
+  // guarda os itens para o "Pedir de novo" (formato da sacola; revalidado contra o cardápio ao repetir)
+  gravarLS(LS.ultimoPedido, {
+    id: pedido.id, numero: pedido.numero, em: Date.now(), total: Number(pedido.total ?? total), itens, resumo: resumoItens(itens),
+    tipo_entrega: e.tipo, endereco_txt: e.tipo === 'entrega' ? `${e.endereco.rua}, ${e.endereco.numero}` : (e.loja_nome || lojaPorSlug(CFG, e.loja)?.nome || ''), pagamento,
+  });
+  cart.limpar();
+  localStorage.removeItem('ses_checkout');
+  location.href = `pedido.html?id=${pedido.id}&novo=1`;
+}
+// o pedido chegou, mas a resposta se perdeu (sem o link do pedido): não reenviar; acompanhar pelo celular
+function chegouSemResposta(achado, payload) {
+  if (concluido) return; concluido = true;
+  localStorage.removeItem(ENVIO);
+  track('pedido_ok', { numero: achado.numero, recuperado: true });
+  gravarLS(LS.cliente, { nome: payload.cliente.nome, telefone: payload.cliente.telefone, email: payload.cliente.email, pagamento });
+  cart.limpar();
+  localStorage.removeItem('ses_checkout');
+  location.href = `pedido.html?achado=${encodeURIComponent(achado.numero)}&em=${encodeURIComponent(achado.criado_em || '')}`;
+}
+
 form.addEventListener('submit', async (ev) => {
   ev.preventDefault();
-  if (enviando) return;
-  const erro = qs('[data-erro]'); erro.hidden = true;
+  if (enviando || concluido) return;
+  if (envioNoAr) { toast('Ainda esperando a resposta do envio anterior. Não precisa tocar de novo.', 'erro', 6000); return; }
+  const erro = caixaErro(); erro.hidden = true; erro.className = 'aviso erro';
   const f = form.elements; const e = cart.entrega();
   const falhas = []; const invalidos = [];
   ['nome', 'telefone'].forEach((k) => { f[k].removeAttribute('aria-invalid'); f[k].removeAttribute('aria-describedby'); });
   if (vazio()) falhas.push('Sua sacola está vazia.');
   if (!e) falhas.push('Escolha entrega ou retirada.');
-  if (CFG && !CFG.aberta && !sessao.agendado) falhas.push(`Fechamos por hoje. Agende para a partir das ${proximaAbertura(CFG)} e a gente assa na hora.`);
+  if (entrega.pendente()) falhas.push('Você mudou o endereço. Toque em "Ver taxa e continuar" para conferir a taxa antes de confirmar.');
+  if (cart.itens().some((i) => indisponiveis.has(i.uid))) falhas.push('Um item da sacola esgotou. Remova para continuar.');
+  if (CFG && !CFG.aberta && !sessao.agendado) falhas.push(fechadaHoje() ? 'Hoje não estamos recebendo pedidos. Agende para outro dia.' : `Fechamos por hoje. Agende para a partir das ${proximaAbertura(CFG)} e a gente assa na hora.`);
+  // o horário pode ter passado enquanto a página ficou aberta (ou a loja foi fechada hoje no painel)
+  if (CFG && sessao.quando === 'agendar' && sessao.agendado && !agendadoValido()) { montarAgenda(); falhas.push('O horário agendado não está mais disponível. Confira o novo horário.'); }
   if (f.nome.value.trim().length < 2) { falhas.push('Falta seu nome. Como devemos te chamar?'); invalidos.push(f.nome); }
-  if (soDigitos(f.telefone.value).length < 10) { falhas.push('Confere o celular? Precisa do DDD, ex.: (61) 99999-9999.'); invalidos.push(f.telefone); }
+  if (telefoneNacional(f.telefone.value).length < 10) { falhas.push('Confere o celular? Precisa do DDD, ex.: (61) 99999-9999.'); invalidos.push(f.telefone); }
   if (!pagamento) falhas.push('Escolha como você paga.');
   if (fid.usar && !fid.saldo) falhas.push('Confirme o PIN do cashback ou desligue "Usar meu cashback".');
+  if (cupomConferindo) falhas.push('Espere um instante: estamos conferindo o cupom.');
   if (falhas.length) {
     erro.id = erro.id || 'ck-erro'; erro.innerHTML = falhas.map(esc).join('<br>'); erro.hidden = false;
     invalidos.forEach((c) => { c.setAttribute('aria-invalid', 'true'); c.setAttribute('aria-describedby', erro.id); });
     if (invalidos[0]) { rolarAte(invalidos[0], { block: 'center' }); invalidos[0].focus({ preventScroll: true }); }
     else rolarAte(erro, { block: 'center' });
-    toast(falhas[0], 'erro'); return;
+    toast(falhas[0], 'erro', 6000); return;
   }
 
   const usarCashback = !!(fid.usar && fid.saldo && fid.valor > 0);
   const payload = {
-    cliente: { nome: f.nome.value.trim(), telefone: f.telefone.value, email: f.email.value.trim() || null },
+    cliente: { nome: f.nome.value.trim(), telefone: mascaraTelefone(f.telefone.value), email: f.email.value.trim() || null },
     tipo_entrega: e.tipo,
     endereco: e.tipo === 'entrega' ? e.endereco : null,
     loja: e.tipo === 'retirada' ? e.loja : null,  // na entrega o servidor escolhe a loja mais próxima
-    agendado_para: sessao.quando === 'agendar' && sessao.agendado ? new Date(sessao.agendado).toISOString() : null,
+    // horário escolhido é de Brasília, qualquer que seja o fuso do celular
+    agendado_para: sessao.quando === 'agendar' && sessao.agendado ? dataDeBrasilia(sessao.agendado).toISOString() : null,
     observacoes: f.observacoes.value.trim() || null,
     pagamento,
     troco_para: pagamento === 'dinheiro' && f.troco_para.value ? Number(String(f.troco_para.value).replace(',', '.')) : null,
-    cupom: sessao.cupom || null,
+    // cupom abaixo do mínimo fica guardado na tela, mas não vai (o servidor recusaria o pedido inteiro)
+    cupom: sessao.cupom && !cupomAbaixoMinimo ? sessao.cupom : null,
     itens: cart.paraPedido(),
     // Clube: o servidor valida o PIN, calcula o teto e debita; o valor exato volta em cashback_usado
     usar_cashback: usarCashback,
     pin: usarCashback ? fid.pin : null,
   };
-  const btns = [qs('[data-confirmar]'), qs('[data-confirmar-barra]')];
-  enviando = true; btns.forEach((b) => { b.disabled = true; b.textContent = 'Enviando pedido…'; });
-  track('confirmar', { tipo: e.tipo, pagamento, itens: payload.itens.length, total, agendado: !!payload.agendado_para });
-  try {
-    const itens = cart.itens();
-    const pedido = await criarPedido(payload);
-    track('pedido_ok', { numero: pedido.numero, total: Number(pedido.total ?? total) });
-    gravarLS(LS.cliente, { nome: payload.cliente.nome, telefone: payload.cliente.telefone, email: payload.cliente.email, pagamento });
-    // guarda os itens para o "Pedir de novo" (formato da sacola; revalidado contra o cardápio ao repetir)
-    gravarLS(LS.ultimoPedido, {
-      id: pedido.id, numero: pedido.numero, em: Date.now(), total: Number(pedido.total ?? total), itens, resumo: resumoItens(itens),
-      tipo_entrega: e.tipo, endereco_txt: e.tipo === 'entrega' ? `${e.endereco.rua}, ${e.endereco.numero}` : (e.loja_nome || lojaPorSlug(CFG, e.loja)?.nome || ''), pagamento,
-    });
-    cart.limpar();
-    localStorage.removeItem('ses_checkout');
-    location.href = `pedido.html?id=${pedido.id}&novo=1`;
-  } catch (err) {
-    enviando = false; btns.forEach((b) => { b.disabled = false; b.textContent = 'Confirmar pedido'; });
-    if ((err.cashback || err.pin || /cashback|\bPIN\b/i.test(err.message || '')) && fid.usar) {
-      fid.saldo = null; fid.valor = 0; fid.pin = ''; fid.erro = err.message;
-      renderCashback(); recalcular();
-      rolarAte(qs('[data-painel-cashback]'), { block: 'center' });
-      toast(err.message, 'erro');
+  const assin = assinaturaEnvio(payload);
+  const tel = telefoneNacional(payload.cliente.telefone);
+  enviando = true; atualizarBarra();
+
+  // envio anterior deste mesmo pedido ficou sem resposta: confere antes de mandar de novo
+  const anterior = lerLS(ENVIO, null);
+  if (anterior && anterior.assin === assin && Date.now() - anterior.em < 15 * 60000) {
+    travarBotoes('Conferindo o pedido anterior…');
+    try {
+      const achado = await pedidoDaTentativa(anterior);
+      if (achado) { chegouSemResposta(achado, payload); return; }
+    } catch {
+      liberarBotoes();
+      mostrarErro(`<b>Sem conexão agora.</b> Ainda não sabemos se o envio anterior chegou. Para não duplicar, confira em <a href="pedido.html" style="font-weight:700;text-decoration:underline">Acompanhar pedido</a> antes de enviar de novo.${linkWhats('Olá! Tentei fazer um pedido pelo site e a internet caiu. Pode conferir se chegou?')}`, { toastTxt: 'Sem conexão. Confira se o pedido anterior chegou antes de enviar de novo.' });
       return;
     }
+  }
+
+  const tentativa = { id: idTentativa(), em: Date.now(), tel, assin };
+  gravarLS(ENVIO, tentativa);
+  travarBotoes('Enviando pedido…');
+  track('confirmar', { tipo: e.tipo, pagamento, itens: payload.itens.length, total, agendado: !!payload.agendado_para, tentativa: tentativa.id });
+  const itens = cart.itens();
+  const envio = criarPedido(payload);
+  envioNoAr = envio;
+  const soltar = () => { if (envioNoAr === envio) envioNoAr = null; };
+  envio.then(soltar, soltar); setTimeout(soltar, 90000); // conexão presa: depois de 90 s o próximo toque confere e libera
+  try {
+    const pedido = await comLimite(envio, LIMITE_ENVIO_MS);
+    concluir(pedido, payload, e, itens);
+  } catch (err) {
     const m = err.message || '';
-    erro.textContent = /15 min|muitos pedidos|limite|aguard/i.test(m) ? 'Já recebemos pedidos deste celular há pouco. Espera uns minutos ou fala com a gente no WhatsApp.'
-      : /fechad/i.test(m) ? `Fechamos por hoje. Agende para a partir das ${proximaAbertura(CFG)} e a gente assa na hora.`
-      : (m && !/failed to fetch|network|load/i.test(m) ? m : 'Não deu para enviar o pedido agora. Tente de novo em alguns segundos. Se continuar, manda no WhatsApp que a gente anota.');
-    erro.hidden = false; rolarAte(erro, { block: 'center' });
-    toast(erro.textContent, 'erro');
-    atualizarBarra();
+    if (ehRede(err)) {
+      // resposta lenta: se ela ainda chegar com o pedido criado, segue para a página do pedido
+      if (err.tempo) envio.then((pedido) => concluir(pedido, payload, e, itens)).catch(() => {});
+      travarBotoes('Conferindo se o pedido chegou…');
+      try {
+        await new Promise((r) => setTimeout(r, 2500)); // dá tempo de o pedido aparecer
+        const achado = await pedidoDaTentativa(tentativa);
+        if (achado) { chegouSemResposta(achado, payload); return; }
+        if (concluido) return;
+        liberarBotoes();
+        if (err.tempo) {
+          // a resposta ainda pode chegar: ses_envio fica, e um novo toque confere antes de reenviar
+          mostrarErro(`<b>A resposta está demorando.</b> Ainda não vemos o pedido aqui. Espere alguns segundos: se ele chegar, esta tela abre o pedido sozinha. Se tocar em "Confirmar pedido", a gente confere antes de enviar, sem duplicar.${linkWhats('Olá! Estou fazendo um pedido pelo site e está demorando. Pode conferir se chegou?')}`, { toastTxt: 'A resposta está demorando. Não precisa enviar de novo ainda.' });
+          return;
+        }
+        localStorage.removeItem(ENVIO);
+        mostrarErro(`<b>O pedido não foi enviado.</b> A conexão falhou e conferimos: ele não chegou até nós. Pode tocar em "Confirmar pedido" de novo.${linkWhats('Olá! Estou tentando fazer um pedido pelo site e não está indo.')}`, { toastTxt: 'O pedido não foi enviado. Pode tentar de novo.' });
+      } catch {
+        if (concluido) return;
+        liberarBotoes(); // ses_envio fica: o próximo toque confere antes de reenviar
+        mostrarErro(`<b>A conexão caiu e não sabemos se o pedido chegou.</b> Não envie de novo ainda: confira em <a href="pedido.html" style="font-weight:700;text-decoration:underline">Acompanhar pedido</a> quando a internet voltar. Se tocar em "Confirmar pedido", a gente confere antes de enviar.${linkWhats('Olá! Tentei fazer um pedido pelo site e a internet caiu. Pode conferir se chegou?')}`, { toastTxt: 'A conexão caiu. Confira se o pedido chegou antes de enviar de novo.' });
+      }
+      return;
+    }
+    localStorage.removeItem(ENVIO);
+    liberarBotoes();
+    // PIN/saldo do Clube: mensagem no bloco do cashback
+    if ((err.pin || /cashback|\bPIN\b/i.test(m)) && fid.usar) {
+      fid.saldo = null; fid.valor = 0; fid.pin = ''; fid.erro = m;
+      renderCashback(); recalcular();
+      rolarAte(qs('[data-painel-cashback]'), { block: 'center' });
+      toast(m, 'erro', 6000);
+      return;
+    }
+    // cupom recusado pelo servidor: mensagem no campo do cupom (antes caía no cashback e apagava o PIN)
+    if (/cupom/i.test(m)) {
+      const msg = qs('[data-cupom-msg]');
+      sessao.cupom = null; salvarSessao(); desconto = 0; cupomInfo = null; cupomAbaixoMinimo = false;
+      qs('[data-cupom-detalhe]').open = true;
+      msg.textContent = `${m} Tire o cupom ou troque por outro e confirme de novo.`; msg.style.color = 'var(--erro)';
+      recalcular();
+      mostrarErro(`${esc(m)} O pedido pode seguir sem o cupom: é só confirmar de novo.`, { toastTxt: m });
+      return;
+    }
+    let txt;
+    if (/já recebemos esse pedido/i.test(m)) {
+      mostrarErro(`<b>Esse pedido já chegou até nós há instantes.</b> Não precisa enviar de novo. Confira em <a href="pedido.html" style="font-weight:700;text-decoration:underline">Acompanhar pedido</a>.${linkWhats('Olá! Acabei de fazer um pedido pelo site, pode confirmar se chegou?')}`, { toastTxt: 'Esse pedido já chegou. Não precisa enviar de novo.' });
+      return;
+    }
+    if (/aguardando pagamento/i.test(m)) txt = 'Você já tem um pedido com Pix aguardando pagamento. Pague esse pedido (a chave está na página dele) ou fale com a gente no WhatsApp para liberar um pedido novo.';
+    else if (/muitos pedidos|15 min/i.test(m)) txt = 'Já recebemos vários pedidos deste celular há pouco. Aguarde alguns minutos ou fale com a gente no WhatsApp.';
+    else if (/não estamos recebendo/i.test(m)) { txt = 'Hoje não estamos recebendo pedidos. Agende para outro dia.'; if (CFG) { CFG.forcar_fechada = true; CFG.aberta = false; montarAgenda(); } }
+    else if (/fechad/i.test(m)) { txt = `Estamos fechados agora. Agende para a partir das ${proximaAbertura(CFG)} e a gente assa na hora.`; if (CFG) { CFG.aberta = false; renderQuando(); } }
+    else if (/hor[aá]rio|agendamento|anteced/i.test(m)) { txt = `${m} Escolha outro horário.`; if (CFG && sessao.quando === 'agendar') montarAgenda(); }
+    else if (/indispon[ií]vel|esgot/i.test(m)) { txt = `${m} Atualizamos a sacola: remova o item esgotado e confirme de novo.`; conferirSacola(true); }
+    else txt = m || 'Não deu para enviar o pedido agora. Tente de novo em alguns segundos. Se continuar, manda no WhatsApp que a gente anota.';
+    mostrarErro(esc(txt) + linkWhats('Olá! Estou tentando fazer um pedido pelo site.'), { toastTxt: txt });
   }
 });
+
+// ---------------------------------------------------------------
+// Sacola x cardápio atual: preço novo e item esgotado aparecem antes de confirmar (antes só no envio)
+// ---------------------------------------------------------------
+function precoAtual(D, i) {
+  if (i.tipo === 'pizza') {
+    if (!D.tamanhosPorSlug?.[i.tamanho]) return null;
+    const ps = (i.sabores || []).map((sl) => { const sb = D.saboresPorSlug[sl]; const v = Number(sb?.precos?.[i.tamanho] || 0); return sb && sb.disponivel && v > 0 ? v : null; });
+    if (!ps.length || ps.some((x) => x == null)) return null;
+    return Math.max(...ps);
+  }
+  const p = D.produtosPorSlug[i.slug];
+  if (!p || !p.disponivel) return null;
+  if ((i.escolhas || []).some((sl) => !D.produtosPorSlug[sl]?.disponivel)) return null;
+  return Number(p.preco);
+}
+async function conferirSacola(forcar = false) {
+  let D;
+  try { D = await carregarCardapio(forcar); } catch { return; }
+  if (CFG && D) { CFG.aberta = D.aberta; CFG.forcar_fechada = !!D.config?.forcar_fechada; }
+  const lista = cart.itens(); let mudou = false; const novosPrecos = []; let limitou = false;
+  indisponiveis.clear();
+  for (const i of lista) {
+    const pr = precoAtual(D, i);
+    if (pr == null) { indisponiveis.add(i.uid); continue; }
+    if (Math.abs(pr - Number(i.preco)) > 0.004) { i.preco = pr; mudou = true; novosPrecos.push(nomeExibir(i.nome)); }
+    if (i.quantidade > cart.MAX_QTD) { i.quantidade = cart.MAX_QTD; mudou = true; limitou = true; }
+  }
+  if (mudou) cart.restaurar(lista); else tudo();
+  if (CFG && sessao.quando === 'agendar') montarAgenda();
+  if (indisponiveis.size) toast('Um item da sacola esgotou. Remova para continuar.', 'erro', 6000);
+  else if (novosPrecos.length) toast(`Preço atualizado: ${novosPrecos.slice(0, 2).join(', ')}${novosPrecos.length > 2 ? ' e outros' : ''}. Confira o total.`, 'ok', 6000);
+  else if (limitou) toast(`Máximo de ${cart.MAX_QTD} unidades por item. Ajustamos a sacola.`, 'erro', 6000);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && CFG && !vazio() && !enviando) conferirSacola(true); });
 
 // ---------------------------------------------------------------
 // início
 // ---------------------------------------------------------------
 function tudo() { renderItens(); renderQuando(); renderTotais(); renderCashback(); renderCompleta(); }
-cart.onChange(tudo);
+let subAntes = cart.subtotal();
+cart.onChange(() => {
+  // sacola mudou: confere o cupom de novo (o desconto depende do subtotal) e esconde item que saiu
+  const agora = cart.subtotal();
+  if (agora !== subAntes && sessao.cupom) { cupomConferindo = true; reconferirCupom(); }
+  subAntes = agora;
+  tudo();
+});
 window.addEventListener('ses:entrega', () => { renderQuando(); renderTotais(); });
 tudo();
 config().then((c) => {
@@ -474,4 +713,5 @@ config().then((c) => {
   if (sessao.cupom) aplicarCupom(sessao.cupom);
   tudo();
   consultarResumo(); // celular já salvo: consulta o Clube de cara
+  if (!vazio()) conferirSacola(true); // cardápio atual (sem cache): preço, esgotado e "loja fechada" de agora
 }).catch(() => tudo());

@@ -3,7 +3,7 @@
 // o PIN é pedido a cada abertura (o saldo nunca é mostrado sem PIN).
 import { montarLayout, montarFooter, config } from '../ui.js';
 import { fidelidadeSaldo } from '../api.js';
-import { qs, esc, brl, toast, mascaraTelefone, soDigitos, lerLS, dataHoraBR, param } from '../util.js';
+import { qs, esc, brl, toast, mascaraTelefone, soDigitos, lerLS, dataHoraBR, param, esquecerDadosDoAparelho } from '../util.js';
 import { LS } from '../config.js';
 import { montarCadastro } from '../cadastro.js';
 import { icone } from '../icons.js';
@@ -202,7 +202,7 @@ function renderPainel() {
   });
   qs('[data-trocar-pin]').addEventListener('click', () => abrirTrocarPin(sessao.tel, () => { sessao.pin = ''; }));
   qs('[data-regulamento]').addEventListener('click', () => abrirRegulamento(FID));
-  qs('[data-sair]').addEventListener('click', () => { esquecerTelefone(); sessao = { tel: '', pin: '', dados: null }; toast('Você saiu. O saldo continua guardado no seu celular.'); renderEntrar(''); window.scrollTo({ top: 0 }); });
+  qs('[data-sair]').addEventListener('click', () => { esquecerTelefone(); esquecerDadosDoAparelho([LS.cliente, LS.enderecoLembrado, LS.entrega, LS.ultimoPedido, 'ses_checkout', 'ses_envio']); sessao = { tel: '', pin: '', dados: null }; toast('Você saiu. Nome, celular e endereço foram apagados deste aparelho. O saldo continua no Clube.'); renderEntrar(''); window.scrollTo({ top: 0 }); });
   window.scrollTo({ top: 0 });
 }
 

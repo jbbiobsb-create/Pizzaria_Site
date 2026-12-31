@@ -6,12 +6,19 @@
  *
  * Estratégias:
  *  - Navegação (HTML), CSS, JS e manifest: network-first, cache como reserva; sem rede → /offline.
- *  - Imagens e fontes locais: stale-while-revalidate.
+ *    Conexão travada (sem resposta em ESPERA_REDE ms): usa a cópia salva, se houver, e a rede segue
+ *    atualizando o cache em segundo plano.
+ *  - Imagens e fontes locais: stale-while-revalidate, no máximo MIDIA_MAX arquivos.
+ *  - Chave de cache sempre sem query string (?v=, ?utm=...), para não guardar cópias repetidas.
  *  - Supabase, ViaCEP, Nominatim, Google Maps e /admin: NUNCA passam pelo cache (o SW nem intercepta).
  */
-const VERSAO = '2026-12-31-1';
+const VERSAO = '2026-12-31-2';
 const CACHE_APP = 'app-' + VERSAO;
-const CACHE_MIDIA = 'midia-v1';   // imagens e fontes (sobrevive à troca de versão)
+const CACHE_MIDIA = 'midia-v2';   // imagens e fontes (sobrevive à troca de versão; 'midia-v1' antigo é apagado)
+const MIDIA_MAX = 180;            // limite de arquivos no cache de mídia (os mais antigos saem primeiro)
+const ESPERA_REDE = 4000;         // ms sem resposta da rede antes de usar a cópia salva
+let redeLentaEm = 0;              // quando a rede travou pela última vez: nos 30 s seguintes, CSS e JS vêm direto do cache
+const redeLenta = () => Date.now() - redeLentaEm < 30000;
 
 // Páginas pelo caminho limpo (Vercel cleanUrls); localmente o arquivo .html é tentado como reserva.
 const PAGINAS = ['/', '/delivery', '/cardapio', '/produto', '/carrinho', '/checkout', '/pedido', '/conta', '/offline', '/reservas', '/eventos', '/empresas', '/giftcard', '/promocoes', '/trabalhe-conosco', '/sobre', '/historia', '/blog', '/post', '/vivencia', '/loja', '/lojas', '/privacidade', '/termos', '/cookies'];
@@ -31,6 +38,24 @@ function chavePagina(url) {
   let p = url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
   if (p !== '/' && p.endsWith('/')) p = p.slice(0, -1);
   return p || '/';
+}
+// Chave de cache de um arquivo: o caminho, sem query string nem hash
+function chaveArquivo(req) {
+  const u = new URL(req.url);
+  return u.origin + u.pathname;
+}
+// Espera a rede até ESPERA_REDE ms; passou disso, devolve null (a promessa da rede continua valendo)
+function comPrazo(promessa) {
+  return new Promise((ok) => {
+    const t = setTimeout(() => ok(null), ESPERA_REDE);
+    promessa.then((r) => { clearTimeout(t); ok(r); }, () => { clearTimeout(t); ok(null); });
+  });
+}
+// Mantém o cache de mídia com no máximo MIDIA_MAX entradas (as chaves saem em ordem de inserção)
+async function aparar(cache) {
+  const chaves = await cache.keys();
+  if (chaves.length <= MIDIA_MAX) return;
+  await Promise.all(chaves.slice(0, chaves.length - MIDIA_MAX).map((k) => cache.delete(k)));
 }
 // Resposta sem a marca "redirected" (uma navegação não pode receber resposta redirecionada do cache)
 async function limpar(res) {
@@ -72,7 +97,7 @@ self.addEventListener('install', (ev) => {
 self.addEventListener('activate', (ev) => {
   ev.waitUntil((async () => {
     const chaves = await caches.keys();
-    await Promise.all(chaves.filter((k) => (k.startsWith('app-') && k !== CACHE_APP) || k === 'cdn-v1').map((k) => caches.delete(k)));
+    await Promise.all(chaves.filter((k) => (k.startsWith('app-') && k !== CACHE_APP) || (k.startsWith('midia-') && k !== CACHE_MIDIA) || k === 'cdn-v1').map((k) => caches.delete(k)));
     if (self.registration.navigationPreload) { try { await self.registration.navigationPreload.disable(); } catch {} }
     await self.clients.claim();
   })());
@@ -103,37 +128,47 @@ self.addEventListener('fetch', (ev) => {
 async function paginaNetworkFirst(req) {
   const cache = await caches.open(CACHE_APP);
   const chave = chavePagina(new URL(req.url));
-  try {
-    const res = await fetch(req);
+  const rede = fetch(req).then((res) => {
     if (res.ok) guardarPagina(cache, chave, res.clone()).catch(() => {});
     return res;
-  } catch {
-    const hit = await cache.match(chave);
-    if (hit) return hit;
+  });
+  rede.catch(() => {});
+  // resposta rápida da rede: usa ela; travou ou caiu: cópia salva, se houver
+  const rapida = await comPrazo(rede);
+  if (rapida) return rapida;
+  redeLentaEm = Date.now();
+  const hit = await cache.match(chave);
+  if (hit) return hit;
+  try { return await rede; } catch {
     return (await cache.match('/offline')) || new Response('<h1>Sem internet</h1>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   }
 }
 
 async function arquivoNetworkFirst(req) {
   const cache = await caches.open(CACHE_APP);
-  try {
-    const res = await fetch(new Request(req, { cache: 'no-cache' }));
-    if (res.ok) cache.put(req, res.clone()).catch(() => {});
+  const chave = chaveArquivo(req);
+  const rede = fetch(new Request(req, { cache: 'no-cache' })).then((res) => {
+    if (res.ok) cache.put(chave, res.clone()).catch(() => {});
     return res;
-  } catch (e) {
-    const hit = await cache.match(req, { ignoreSearch: true });
-    if (hit) return hit;
-    throw e;
-  }
+  });
+  rede.catch(() => {});
+  if (redeLenta()) { const hit = await cache.match(chave, { ignoreSearch: true }); if (hit) return hit; }
+  const rapida = await comPrazo(rede);
+  if (rapida) return rapida;
+  redeLentaEm = Date.now();
+  const hit = await cache.match(chave, { ignoreSearch: true });
+  if (hit) return hit;
+  return rede;
 }
 
 async function staleWhileRevalidate(req, nome) {
   const cache = await caches.open(nome);
-  const hit = await cache.match(req);
+  const chave = chaveArquivo(req);
+  const hit = await cache.match(chave, { ignoreSearch: true });
   const rede = fetch(req).then((res) => {
-    if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone()).catch(() => {});
+    if (res && res.ok) cache.put(chave, res.clone()).then(() => aparar(cache)).catch(() => {});
     return res;
-  }).catch(() => hit);
+  }).catch(() => hit || Response.error());
   return hit || rede;
 }
 
@@ -162,7 +197,10 @@ self.addEventListener('notificationclick', (ev) => {
   url = url.href;
   ev.waitUntil((async () => {
     const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const mesma = janelas.find((w) => w.url.split('#')[0] === url) || janelas.find((w) => w.url.includes('/pedido')) || janelas[0];
+    // só reaproveita a aba que já está no endereço da notificação ou no acompanhamento de pedido.
+    // Qualquer outra (checkout, cardápio, sacola) fica como está e a notificação abre uma aba nova.
+    const caminho = (w) => { try { return new URL(w.url).pathname; } catch { return ''; } };
+    const mesma = janelas.find((w) => w.url.split('#')[0] === url) || janelas.find((w) => /^\/pedido(\.html)?$/.test(caminho(w)));
     if (mesma) {
       try { await mesma.focus(); } catch {}
       if (mesma.url.split('#')[0] !== url && 'navigate' in mesma) { try { await mesma.navigate(url); } catch {} }

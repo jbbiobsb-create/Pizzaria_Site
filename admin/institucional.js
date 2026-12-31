@@ -1,6 +1,7 @@
 // Painel: área institucional (banners, eventos, reservas/TagMe, contatos e leads, gift cards, avaliações)
 import { supabase } from './supabase.js';
-import { qs, qsa, esc, brl, toast, dataHoraBR, whatsappLink, mascaraTelefone } from '../js/util.js';
+import { qs, qsa, esc, brl, toast, dataHoraBR, mascaraTelefone } from '../js/util.js';
+import { waLink } from './num.js';
 import { IMAGENS_SITE } from '../js/conteudo.js';
 
 const TIPOS = { evento: 'Evento', empresa: 'Empresa', giftcard: 'Gift card', trabalhe: 'Trabalhe conosco', contato: 'Contato' };
@@ -40,7 +41,8 @@ function ligarUpload(form) {
 // ------------------------------------------------------------------ aba Site
 let configAtual = null;
 export async function carregarSite() {
-  const { data: c } = await supabase.from('config').select('institucional').eq('id', 1).single();
+  const { data: c, error: eC } = await supabase.from('config').select('institucional').eq('id', 1).single();
+  if (eC) { toast('Erro ao carregar a aba Site: ' + eC.message, 'erro', 6000); return; }
   configAtual = c?.institucional || {};
   const f = qs('[data-form-reservas]');
   f.link_reservas.value = configAtual.link_reservas || '';
@@ -65,7 +67,7 @@ export async function carregarSite() {
       </div>
     </fieldset>`;
   }).join('') || '<p class="muted small">Nenhuma loja cadastrada.</p>';
-  const fx = qs('[data-form-exemplos]'); if (fx) fx.mostrar_exemplos.checked = configAtual.mostrar_exemplos !== false;
+  const fx = qs('[data-form-exemplos]'); if (fx) fx.mostrar_exemplos.checked = configAtual.mostrar_exemplos === true;   // o site só mostra exemplos com true (js/hero.js)
   pintarImagens();
   await Promise.all([listarBanners(), listarEventos()]);
 }
@@ -79,9 +81,10 @@ async function salvarInstitucional(mudar, msg) {
   if (error) { toast('Erro: ' + error.message, 'erro'); return false; }
   configAtual = institucional; if (msg) toast(msg); return true;
 }
-qs('[data-form-exemplos]')?.addEventListener('change', (ev) => {
-  const v = ev.target.checked;
-  salvarInstitucional((x) => ({ ...x, mostrar_exemplos: v }), v ? 'Exemplos ligados' : 'Exemplos desligados');
+qs('[data-form-exemplos]')?.addEventListener('change', async (ev) => {
+  const chk = ev.target; const v = chk.checked;
+  // falhou: o botão volta a mostrar o que está valendo no site
+  if (!(await salvarInstitucional((x) => ({ ...x, mostrar_exemplos: v }), v ? 'Exemplos ligados' : 'Exemplos desligados'))) chk.checked = !v;
 });
 
 // ------------------------------------------------------------------ imagens do site (config.institucional.imagens)
@@ -117,7 +120,7 @@ qs('[data-form-reservas]')?.addEventListener('submit', async (ev) => {
   const ok = (u) => !u || /^https:\/\/[^\s"'<>]+$/i.test(u);
   const gerais = { link_reservas: link, link_eventos: f.link_eventos.value.trim(), link_curso: f.link_curso.value.trim(), linktree: f.linktree.value.trim() };
   if (!Object.values(gerais).every(ok)) { toast('Os links precisam começar com https://', 'erro'); return; }
-  const lojas = { ...(configAtual?.lojas || {}) };
+  const lojas = {};
   for (const fs of qsa('[data-loja-links]', f)) {
     const v = (n) => fs.querySelector(`[name="${n}"]`).value.trim();
     const item = { reserva: v('reserva'), mapa: v('mapa'), whatsapp: v('whatsapp').replace(/\D/g, ''), apelido: v('apelido').slice(0, 30) };
@@ -125,10 +128,13 @@ qs('[data-form-reservas]')?.addEventListener('submit', async (ev) => {
     if (item.whatsapp && !/^55\d{10,11}$/.test(item.whatsapp)) { toast(`WhatsApp da loja ${fs.querySelector('legend').textContent}: use 55 + DDD + número`, 'erro'); return; }
     lojas[fs.dataset.lojaLinks] = item;
   }
-  const institucional = { ...(configAtual || {}), ...gerais, lojas, texto_reservas: f.texto_reservas.value.trim().slice(0, 300), vagas_abertas: f.vagas_abertas.checked };
-  const { error } = await supabase.from('config').update({ institucional }).eq('id', 1);
-  if (error) { toast('Erro: ' + error.message, 'erro'); return; }
-  configAtual = institucional; toast('Links e reservas salvos');
+  // relê o banco antes de gravar e muda só os campos deste formulário: fotos, exemplos e lojas
+  // que não aparecem aqui (salvos em outra aba ou aparelho) continuam como estão
+  const texto_reservas = f.texto_reservas.value.trim().slice(0, 300), vagas_abertas = f.vagas_abertas.checked;
+  const btn = qs('[type="submit"]', f); if (btn) btn.disabled = true;
+  try {
+    await salvarInstitucional((x) => ({ ...x, ...gerais, lojas: { ...(x.lojas || {}), ...lojas }, texto_reservas, vagas_abertas }), 'Links e reservas salvos');
+  } finally { if (btn) btn.disabled = false; }
 });
 
 // banners
@@ -138,7 +144,7 @@ async function listarBanners() {
   const agora = Date.now();
   qs('[data-banners-lista]').innerHTML = (data || []).length ? `<table><thead><tr><th>Ativo</th><th>Imagem</th><th>Banner</th><th>Período</th><th>Ordem</th><th></th></tr></thead><tbody>${data.map((b) => {
     const fora = (b.inicio && new Date(b.inicio) > agora) || (b.fim && new Date(b.fim) < agora);
-    return `<tr data-id="${b.id}">
+    return `<tr data-id="${esc(b.id)}">
       <td><input type="checkbox" data-ativo ${b.ativo ? 'checked' : ''}></td>
       <td>${b.imagem_url ? `<img class="mini" src="${esc(b.imagem_url)}" alt="">` : '<span class="muted small">sem foto</span>'}</td>
       <td><b>${esc(b.titulo)}</b>${b.subtitulo ? `<br><small class="muted">${esc(b.subtitulo)}</small>` : ''}${b.link ? `<br><small>→ ${esc(b.link)}</small>` : ''}</td>
@@ -175,7 +181,7 @@ async function listarEventos() {
   const { data, error } = await supabase.from('eventos').select('*').order('data_evento', { ascending: false, nullsFirst: true });
   if (error) { toast('Erro ao carregar eventos', 'erro'); return; }
   const lista = qs('[data-eventos-lista]');
-  lista.innerHTML = (data || []).length ? `<table><thead><tr><th>Ativo</th><th>Evento</th><th>Data</th><th>Local</th><th></th></tr></thead><tbody>${data.map((e) => `<tr data-id="${e.id}">
+  lista.innerHTML = (data || []).length ? `<table><thead><tr><th>Ativo</th><th>Evento</th><th>Data</th><th>Local</th><th></th></tr></thead><tbody>${data.map((e) => `<tr data-id="${esc(e.id)}">
       <td><input type="checkbox" data-ativo ${e.ativo ? 'checked' : ''}></td>
       <td><b>${esc(e.titulo)}</b>${e.descricao ? `<br><small class="muted">${esc(e.descricao.slice(0, 120))}</small>` : ''}</td>
       <td><small>${e.data_evento ? dataHoraBR(e.data_evento) : '—'}</small>${e.data_evento && new Date(e.data_evento) < Date.now() ? '<br><span class="tag">já passou</span>' : ''}</td>
@@ -270,9 +276,9 @@ function renderContatos() {
   const lista = contatos.filter((c) => (!tipo || c.tipo === tipo) && (st === 'todos' || (st === 'abertos' ? ['novo', 'em_andamento'].includes(c.status) : c.status === st)));
   const el = qs('[data-contatos-lista]');
   el.innerHTML = lista.length ? lista.map((c) => `
-    <article class="lead ${c.status === 'novo' ? 'novo' : ''}" data-id="${c.id}">
-      <header><span class="tag">${esc(TIPOS[c.tipo] || c.tipo)}</span><b>${esc(c.nome)}</b><small class="muted">#${c.id} · ${dataHoraBR(c.criado_em)}</small></header>
-      <p class="small"><a href="${esc(whatsappLink(c.telefone, `Olá, ${c.nome.split(' ')[0]}! Aqui é da Sesconetto's, sobre o seu contato pelo site (protocolo ${c.id}).`))}" target="_blank" rel="noopener">${esc(mascaraTelefone(c.telefone))}</a>${c.email ? ` · <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}</p>
+    <article class="lead ${c.status === 'novo' ? 'novo' : ''}" data-id="${esc(c.id)}">
+      <header><span class="tag">${esc(TIPOS[c.tipo] || c.tipo)}</span><b>${esc(c.nome)}</b><small class="muted">#${esc(c.id)} · ${dataHoraBR(c.criado_em)}</small></header>
+      <p class="small"><a href="${esc(waLink(c.telefone, `Olá, ${String(c.nome || '').split(' ')[0]}! Aqui é da Sesconetto's, sobre o seu contato pelo site (protocolo ${c.id}).`))}" target="_blank" rel="noopener">${esc(mascaraTelefone(c.telefone))}</a>${c.email ? ` · <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}</p>
       ${c.mensagem ? `<p class="msg">${esc(c.mensagem)}</p>` : ''}
       ${dadosHTML(c.dados)}
       <div class="lead-acoes">
@@ -300,10 +306,10 @@ async function atualizarContato(el, campos) {
 
 function renderGiftcards() {
   const el = qs('[data-giftcards-lista]');
-  el.innerHTML = giftcards.length ? `<table><thead><tr><th>Pedido</th><th>Comprador</th><th>Cartões</th><th>Status</th><th>Códigos</th><th></th></tr></thead><tbody>${giftcards.map((g) => `<tr data-id="${g.id}">
-    <td><small>#${g.id} · ${dataHoraBR(g.criado_em)}</small>${g.destinatario_nome ? `<br><small>Para: ${esc(g.destinatario_nome)}</small>` : ''}</td>
+  el.innerHTML = giftcards.length ? `<table><thead><tr><th>Pedido</th><th>Comprador</th><th>Cartões</th><th>Status</th><th>Códigos</th><th></th></tr></thead><tbody>${giftcards.map((g) => `<tr data-id="${esc(g.id)}">
+    <td><small>#${esc(g.id)} · ${dataHoraBR(g.criado_em)}</small>${g.destinatario_nome ? `<br><small>Para: ${esc(g.destinatario_nome)}</small>` : ''}</td>
     <td>${esc(g.comprador_nome || '')}<br><small>${esc(mascaraTelefone(g.comprador_telefone || ''))}</small></td>
-    <td><b>${g.quantidade} × ${brl(g.valor)}</b><br><small>total ${brl(g.valor * g.quantidade)}</small></td>
+    <td><b>${esc(Number(g.quantidade) || 0)} × ${brl(g.valor)}</b><br><small>total ${brl(g.valor * g.quantidade)}</small></td>
     <td><span class="tag ${g.status === 'ativo' ? 'ok' : g.status === 'cancelado' ? 'alerta' : ''}">${esc(g.status)}</span>${g.ativado_em ? `<br><small>${dataHoraBR(g.ativado_em)}</small>` : ''}</td>
     <td>${(g.codigos || []).map((c) => `<code>${esc(c)}</code>`).join(' ') || '—'}</td>
     <td class="acoes-gift">
@@ -331,10 +337,11 @@ function enviarCodigos(g) {
   if (!g?.codigos?.length) return;
   const validade = new Date(Date.now() + 365 * 864e5).toLocaleDateString('pt-BR');
   const txt = `Olá, ${(g.comprador_nome || '').split(' ')[0]}! Pagamento confirmado. Seu${g.codigos.length > 1 ? 's' : ''} gift card${g.codigos.length > 1 ? 's' : ''} Sesconetto's de ${brl(g.valor)}:\n\n${g.codigos.join('\n')}\n\nÉ só digitar o código no campo "cupom" ao fechar o pedido em ${location.host}. Vale para um pedido até ${validade}.${g.destinatario_nome ? `\nPara: ${g.destinatario_nome}` : ''}${g.mensagem ? `\nMensagem: ${g.mensagem}` : ''}`;
-  window.open(whatsappLink(g.comprador_telefone, txt), '_blank', 'noopener');
+  window.open(waLink(g.comprador_telefone, txt), '_blank', 'noopener');
 }
 
 // ------------------------------------------------------------------ aba Avaliações
+const estrelas = (n) => Math.min(5, Math.max(0, Math.round(Number(n)) || 0));
 export async function carregarAvaliacoes() {
   const filtro = qs('[data-filtro-av]').value;
   let q = supabase.from('avaliacoes').select('*').order('criado_em', { ascending: false }).limit(300);
@@ -346,8 +353,8 @@ export async function carregarAvaliacoes() {
   qs('[data-av-resumo]').textContent = `${todas.length} avaliação(ões) neste filtro · média ${media}`;
   const el = qs('[data-avaliacoes-lista]');
   el.innerHTML = todas.length ? todas.map((a) => `
-    <article class="lead ${a.aprovado ? '' : 'novo'}" data-id="${a.id}">
-      <header><span class="nota">${'★'.repeat(a.nota)}<span class="muted">${'★'.repeat(5 - a.nota)}</span></span><b>${esc(a.nome || 'Cliente')}</b><small class="muted">${a.loja ? 'loja ' + esc(a.loja) + ' · ' : ''}${dataHoraBR(a.criado_em)}</small></header>
+    <article class="lead ${a.aprovado ? '' : 'novo'}" data-id="${esc(a.id)}">
+      <header><span class="nota">${'★'.repeat(estrelas(a.nota))}<span class="muted">${'★'.repeat(5 - estrelas(a.nota))}</span></span><b>${esc(a.nome || 'Cliente')}</b><small class="muted">${a.loja ? 'loja ' + esc(a.loja) + ' · ' : ''}${dataHoraBR(a.criado_em)}</small></header>
       ${a.comentario ? `<p class="msg">${esc(a.comentario)}</p>` : '<p class="small muted">Sem comentário (só a nota entra na média do site).</p>'}
       <div class="lead-acoes">
         <label class="check"><input type="checkbox" data-aprovar ${a.aprovado ? 'checked' : ''}> Mostrar no site</label>
@@ -388,7 +395,7 @@ function renderClientes() {
   const lista = clientesFiltrados(); const el = qs('[data-clientes-lista]'); if (!el) return;
   qs('[data-total-clientes]').textContent = `${lista.length} de ${clientes.length} cliente(s)`;
   el.innerHTML = lista.length ? `<table><thead><tr><th>Nome</th><th>Celular</th><th>E-mail</th><th>Aniversário</th><th>Bairro</th><th>Promoções</th><th>Cadastro</th></tr></thead><tbody>${lista.map((c) => `<tr>
-    <td>${esc(c.nome || '')}</td><td><a href="${esc(whatsappLink('55' + c.telefone, ''))}" target="_blank" rel="noopener noreferrer">${esc(mascaraTelefone(c.telefone))}</a></td>
+    <td>${esc(c.nome || '')}</td><td><a href="${esc(waLink(c.telefone))}" target="_blank" rel="noopener noreferrer">${esc(mascaraTelefone(c.telefone))}</a></td>
     <td>${esc(c.email || '')}</td><td>${c.nascimento ? esc(c.nascimento.split('-').reverse().slice(0, 2).join('/')) : ''}</td>
     <td>${esc(c.bairro || '')}</td><td>${c.aceita_ofertas ? 'Sim' : 'Não'}</td><td>${esc(dataHoraBR(c.cadastrado_em))}</td></tr>`).join('')}</tbody></table>`
     : '<p class="muted small">Nenhum cliente cadastrado ainda. O formulário fica em Minha conta (conta.html#cadastro).</p>';

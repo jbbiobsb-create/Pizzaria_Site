@@ -1,6 +1,13 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/(.*)\\.md",
+      "destination": "/404",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/img/(.*)",

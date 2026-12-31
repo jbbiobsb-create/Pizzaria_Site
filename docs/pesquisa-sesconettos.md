@@ -20,18 +20,14 @@ Vale checar com quem registrou o domínio (registro.br): pode ter expirado ou es
 Se for de vocês, é o endereço ideal para o site novo.
 
 ## A família e a história
-- **João Sesconetto**: chef e mestre pizzaiolo, descendente de italianos, servidor público [1].
-- **Patrícia**: esposa, professora; cuida da decoração e da trilha sonora das casas [1][4].
-- **Maria Clara**: filha (19 anos em 2026), trabalha com o marketing [4].
-- **João Lucas**: filho (14 anos em 2026), aprendiz de pizzaiolo, criou a pizza **Luca** (marshmallow, chocolate
-  ao leite e uvas verdes), inspirada nas noites frias de marshmallow na fogueira [1][4].
+Os dados pessoais da família (nomes, idades, profissões e parentes) foram tirados deste documento, que fica em
+repositório público. O texto sobre a família que vai ao site é só o aprovado pela gestão, em `conteudo-site-sesconettos.md`.
 
 Linha do tempo:
 | Quando | O quê | Fonte |
 |---|---|---|
 | 2020–2021 (pandemia) | A família compra um miniforno a lenha e começa a fazer pizza napolitana em casa | [1][2][5] |
-| — | A filha queria fazer intercâmbio nos EUA; a família faz "noites de pizza" para juntar o dinheiro | [1] |
-| Fev/2022 | Abre a primeira loja na **Rua 12 de Vicente Pires**, num imóvel cedido pelos pais de Patrícia, com **8 lugares**. Mesas, cadeiras, cristaleira e armário vieram da casa da mãe de Patrícia | [1][4] |
+| Fev/2022 | Abre a primeira loja na **Rua 12 de Vicente Pires**, num imóvel da família, com **8 lugares** e móveis da família | [1][4] |
 | até 2025 | Vicente Pires cresce para **~150 lugares**; lota de terça a domingo, fila a partir de sexta | [1] |
 | 2025 (2º semestre) | Abre a unidade **SIG / Sudoeste** (SIG Quadra 8, ao lado da Escola Canadense) | [1][4] |
 | Dez/2025 | Abre a **Asa Sul** (CLS 105 Bloco B Loja 34), onde funcionava a casa de chá Flor do Abaeté; mais de 100 lugares, pedida por clientes das Asas e do Lago Sul | [3][4][5] |
@@ -65,7 +61,7 @@ Pratos citados pela imprensa (preços de jan–fev/2026):
 | **Ferrara** | parmesão, burrata de búfala de 200 g, tomate-cereja, pesto, manjericão | R$ 108 / 128 | [3] |
 | **San Polo di Piave** | homenagem ao bisavô, que veio dessa região da Itália | R$ 92 / 112 | [3][4][5] |
 | Turim · Pescata | cogumelos e manjericão · anchova e orégano | | [4] |
-| Luca (doce) | marshmallow, chocolate ao leite, uvas verdes — criação do João Lucas | | [1][4] |
+| Luca (doce) | marshmallow, chocolate ao leite, uvas verdes — criação da família | | [1][4] |
 | Novas da Asa Sul | Caprese, Alba Kinder Bueno | | [5] |
 | Receitas autorais | abóbora com carne de sol; pistache com cream cheese, amora e framboesa | | [1] |
 Também há panini napolitanos ("merecem visita própria", segundo o crítico) [3].
@@ -97,7 +93,7 @@ Delivery Vicente Pires e SIG/Asa Sul (WhatsApp), Localização das 3 lojas (Goog
 ## O que isso muda no plano do site
 1. **Nossa história com linha do tempo**: já tem material rico (pandemia → intercâmbio → 8 lugares → 3 casas).
 2. **Página do curso** (Academia Sesconetto's), que a Coco Bambu não tem.
-3. **Blog**: pautas prontas — a história da San Polo di Piave e do bisavô; a pizza Luca do João Lucas;
+3. **Blog**: pautas prontas — a história da San Polo di Piave e do bisavô; a pizza Luca;
    o que é napolitana contemporânea; por que San Marzano; 4 anos de Sesconetto's; como é o curso.
 4. **Avaliações**: usar a nota do Google/Restaurant Guru (pedir os links oficiais).
 5. Conferir com a família: fermentação 24h ou 48h, forno a lenha ou industrial, horário da Asa Sul,

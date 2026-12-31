@@ -78,7 +78,7 @@ function eventos() {
       <div class="campo"><label for="f-data">Data desejada</label><input id="f-data" name="d_data" type="date" min="${hojeISO()}"></div>
     </div>
     <div class="linha-campos">
-      <div class="campo"><label for="f-pessoas">Pessoas (aprox.)</label><input id="f-pessoas" name="d_pessoas" type="number" inputmode="numeric" min="2" max="500" placeholder="Ex.: 25"></div>
+      <div class="campo"><label for="f-pessoas">Pessoas (aprox.)</label><input id="f-pessoas" name="d_pessoas" type="number" inputmode="numeric" min="2" max="500" placeholder="Ex.: 25" aria-describedby="f-pessoas-aviso"><span class="small muted" id="f-pessoas-aviso" data-faixa-aviso aria-live="polite"></span></div>
       <div class="campo"><label for="f-periodo">Horário</label><select id="f-periodo" name="d_periodo"><option value="">Tanto faz</option><option>Entrada às 18h30</option><option>Entrada às 21h30</option></select></div>
     </div>
     ${opcoesLojas(C)}
@@ -108,6 +108,16 @@ function eventos() {
     const v = periodo.value; periodo.innerHTML = grande ? DIA : NOITE; if ([...periodo.options].some((o) => o.value === v)) periodo.value = v;
     pessoas.min = grande ? '80' : '2'; pessoas.placeholder = grande ? 'Ex.: 120' : 'Ex.: 25';
   };
+  // 41 a 79 pessoas: acima do Pacote (até 30 ou 40, conforme a loja) e abaixo dos grandes eventos (80+).
+  // Não há regra própria: vale o pedido de orçamento comum, e a equipe responde para o grupo.
+  const aviso = qs('[data-faixa-aviso]');
+  const avisar = () => {
+    const n = Number(pessoas.value || 0); const grande = /^Grande evento/.test(tipo.value);
+    aviso.textContent = grande && n > 0 && n < 80 ? 'Grandes eventos são a partir de 80 pessoas. Para menos, escolha outro tipo de evento: o orçamento segue por este formulário.'
+      : !grande && n > 40 && n < 80 ? 'Para mais de 40 e menos de 80 pessoas, envie este pedido de orçamento normalmente: a equipe responde com o que cabe na loja escolhida.'
+        : !grande && n >= 80 ? 'Com 80 pessoas ou mais, escolha "Grande evento" no tipo de evento.' : '';
+  };
+  pessoas.addEventListener('input', avisar); tipo.addEventListener('change', avisar);
   tipo.addEventListener('change', ajustar); qsa('[data-tipo-evento]').forEach((a) => a.addEventListener('click', () => setTimeout(ajustar)));
   ajustar();
 }
@@ -168,8 +178,14 @@ function giftcard() {
     qs('[data-total-gift]', form).innerHTML = v ? `Total: <b>${brl(v * q)}</b>${q > 1 ? ` (${q} × ${brl(v)})` : ''} · pago por Pix depois da confirmação` : '';
   };
   form.addEventListener('input', pintar); form.addEventListener('change', pintar); pintar();
+  // recebendo por e-mail, o e-mail deixa de ser opcional
+  const selEntrega = form.elements.d_entrega; const inpEmail = form.elements.email; const rotEmail = qs('label[for="f-email"]', form);
+  const pedirEmail = () => { const sim = selEntrega.value === 'E-mail'; inpEmail.required = sim; rotEmail.innerHTML = sim ? 'E-mail *' : 'E-mail <span class="muted">opcional</span>'; };
+  selEntrega.addEventListener('change', pedirEmail); pedirEmail();
   ligarFormulario(form, 'giftcard', {
-    validar: (f) => { const v = Number(f.elements.d_valor.value); const q = Number(f.elements.d_quantidade.value || 1); if (!v || v < 30 || v > 2000) return 'Escolha um valor entre R$ 30 e R$ 2.000.'; if (q < 1 || q > 200) return 'Quantidade entre 1 e 200.'; return ''; },
+    validar: (f) => { const v = Number(f.elements.d_valor.value); const q = Number(f.elements.d_quantidade.value || 1); if (!v || v < 30 || v > 2000) return 'Escolha um valor entre R$ 30 e R$ 2.000.'; if (q < 1 || q > 200) return 'Quantidade entre 1 e 200.';
+      if (f.elements.d_entrega.value === 'E-mail') { const e = f.elements.email.value.trim(); if (!e) return 'Informe o e-mail para receber o código do gift card.'; }
+      return ''; },
     aoEnviar: (r, p) => {
       const v = Number(p.dados.valor); const q = Number(p.dados.quantidade || 1);
       const wa = whatsappLink(C.whatsapp, `Olá! Pedi ${q > 1 ? q + ' gift cards' : 'um gift card'} de ${brl(v)} pelo site (protocolo ${r.protocolo}). Pode me mandar o Pix?`);

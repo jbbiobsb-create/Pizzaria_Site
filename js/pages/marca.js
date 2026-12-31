@@ -19,20 +19,32 @@
   window.addEventListener('resize', aoRolar);
   aoRolar();
 
-  // aberto agora? (horário de Brasília, 18h às 23h30)
-  try {
-    var partes = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
-    var h = 0, m = 0;
-    partes.forEach(function (p) { if (p.type === 'hour') h = +p.value; if (p.type === 'minute') m = +p.value; });
-    var min = h * 60 + m;
-    var aberto = min >= 18 * 60 && min < 23 * 60 + 30;
-    var selo = document.getElementById('selo');
-    if (selo) {
-      selo.classList.toggle('fechado', !aberto);
-      selo.querySelector('span').textContent = aberto ? 'Aberto agora, até as 23h30' : 'Abre hoje às 18h';
-    }
-    document.querySelectorAll('[data-abre]').forEach(function (el) { el.textContent = aberto ? 'Aberto agora' : 'Abre às 18h'; });
-  } catch (e) {}
+  // aberto agora? Mesmo status do resto do site (config().aberta, do cardápio no banco): respeita
+  // "Fechar loja" do painel e o horário cadastrado. Sem resposta do banco, fica o texto fixo do HTML.
+  // fechada pelo painel dentro do horário: não promete "acende às 18:00", que já passou
+  function dentroDoHorario(h) {
+    if (!h) return false;
+    var d = new Date(); var agora = d.getHours() * 60 + d.getMinutes();
+    var ab = h[0].split(':'), fe = h[1].split(':');
+    return agora >= +ab[0] * 60 + +ab[1] && agora < +fe[0] * 60 + +fe[1];
+  }
+  import('/js/ui.js').then(function (ui) {
+    return ui.config().then(function (c) {
+      var aberto = !!c.aberta;
+      var hoje = ui.horarioHoje(c);
+      var selo = document.getElementById('selo');
+      if (selo) {
+        selo.classList.toggle('fechado', !aberto);
+        selo.querySelector('span').textContent = aberto
+          ? (hoje ? 'Aberto agora, até as ' + hoje[1] : 'Aberto agora')
+          : (dentroDoHorario(hoje) ? 'Fechado agora' : 'Fechado agora. ' + ui.fornoTexto(c));
+      }
+      document.querySelectorAll('[data-abre]').forEach(function (el) {
+        el.textContent = aberto ? 'Aberto agora' : 'Fechado agora';
+        el.hidden = false;
+      });
+    });
+  }).catch(function () {});
 
   // gaveta
   var gaveta = document.getElementById('gaveta');

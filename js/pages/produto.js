@@ -16,6 +16,18 @@ const totalEl = qs('[data-total]');
 
 const estado = { tamanho: null, grupo: 'pizza', sabores: [], quantidade: 1, observacao: '', produto: null, escolhas: {} };
 let D;
+// toque duplo: o 2º toque em "Adicionar à sacola" punha 2 itens; agora o botão trava até sair da página
+let adicionando = false;
+btnAdd.style.touchAction = 'manipulation'; // sem zoom de toque duplo no botão
+function travarAdicionar() {
+  if (adicionando) return false;
+  adicionando = true; btnAdd.disabled = true; btnAdd.textContent = 'Adicionando…';
+  return true;
+}
+function irParaSacola(esperar) { if (esperar) setTimeout(() => { location.href = 'checkout.html'; }, 2600); else location.href = 'checkout.html'; }
+function soltarAdicionar() { adicionando = false; atualizarTotal(); }
+// volta pelo histórico (bfcache) com a página congelada em "Adicionando…": libera o botão
+window.addEventListener('pageshow', (ev) => { if (ev.persisted && adicionando) soltarAdicionar(); });
 
 (async () => {
   try {
@@ -121,7 +133,10 @@ function renderTamanhos() {
       <b>${esc(t.nome)}</b><small>${t.grupo === 'calzone' ? '1 recheio' : `${t.fatias} fatias, ${t.max_sabores > 1 ? `até ${t.max_sabores} sabores` : '1 sabor'}`}</small>
       <span class="p">${semPreco ? 'indisponível p/ este sabor' : (escolhido ? brl(escolhido) : (minimo ? 'a partir de ' + brl(minimo) : ''))}</span></button>`;
   }).join('');
+  el.style.touchAction = 'manipulation';
   qsa('[data-t]', el).forEach((b) => b.addEventListener('click', () => {
+    // toque duplo no mesmo tamanho: o 2º toque caía no botão recém-redesenhado; já escolhido, não faz nada
+    if (b.disabled || estado.tamanho === b.dataset.t) return;
     estado.tamanho = b.dataset.t;
     const max = tamanhoAtual().max_sabores;
     if (estado.sabores.length > max) estado.sabores = estado.sabores.slice(0, max);
@@ -192,6 +207,7 @@ function precoPizza() {
 
 // total + rótulo do que já foi escolhido; o botão diz exatamente o que falta
 function atualizarTotal() {
+  if (adicionando) return; // botão travado em "Adicionando…"
   const p = estado.produto ? precoProduto() : precoPizza();
   const rotulo = qs('[data-total-rotulo]');
   totalEl.textContent = brl(p * estado.quantidade);
@@ -216,20 +232,24 @@ function atualizarTotal() {
 }
 
 function adicionarPizza() {
+  if (!estado.sabores.length || !travarAdicionar()) return;
   const t = tamanhoAtual();
   const nomes = estado.sabores.map((sl) => D.saboresPorSlug[sl].nome);
   const s0 = D.saboresPorSlug[estado.sabores[0]];
-  cart.adicionar({
+  const entrou = cart.adicionar({
     tipo: 'pizza', tamanho: t.slug, sabores: [...estado.sabores],
     nome: t.grupo === 'calzone' ? `Calzone ${t.nome}` : `Pizza ${t.nome} (${t.fatias} fatias)`,
     descricao: nomes.length > 1 ? `Meio a meio: ${nomes.join(' / ')}` : nomes[0],
     imagem: s0?.imagem_url || null,
     preco: precoPizza(), quantidade: estado.quantidade, observacao: estado.observacao.trim() || null,
   });
+  // já no limite de 20 unidades: o aviso saiu (cart.js) e nada entrou
+  if (!entrou) { soltarAdicionar(); return; }
   track('add_item', { origem: 'configurador', tipo: 'pizza', tamanho: t.slug, sabores: estado.sabores.length });
   // sem sheet de upsell: vai direto para "Fechar pedido" (a faixa "Completa com" fica lá, sem bloquear)
-  toast(`${nomes.map(nomeCurto).join(' + ')} ${t.nome} na sacola`);
-  location.href = 'checkout.html';
+  if (entrou === estado.quantidade) toast(`${nomes.map(nomeCurto).join(' + ')} ${t.nome} na sacola`);
+  // entrou só uma parte (limite de 20): dá tempo de ler o aviso antes de ir para a sacola
+  irParaSacola(entrou < estado.quantidade);
 }
 
 // ------------------------------------------------------------------
@@ -279,15 +299,17 @@ function montarProduto(p) {
   qsa('[data-qtd]').forEach((b) => b.addEventListener('click', () => { estado.quantidade = Math.max(1, Math.min(10, estado.quantidade + Number(b.dataset.qtd))); qs('[data-qtd-v]').textContent = estado.quantidade; atualizarTotal(); }));
   btnAdd.addEventListener('click', () => {
     if (!p.disponivel) { toast(`${p.nome} acabou por hoje.`, 'erro'); return; }
+    if (passoFaltando() || !travarAdicionar()) return;
     const escolhas = Object.values(estado.escolhas).flat();
-    cart.adicionar({
+    const entrou = cart.adicionar({
       tipo: 'produto', slug: p.slug, escolhas, nome: p.nome,
       descricao: escolhas.map((s) => D.produtosPorSlug[s]?.nome).filter(Boolean).join(', ') || null,
       imagem: p.imagem_url, preco: Number(p.preco), quantidade: estado.quantidade, observacao: estado.observacao.trim() || null,
     });
+    if (!entrou) { soltarAdicionar(); return; }
     track('add_item', { origem: 'configurador', tipo: 'produto', slug: p.slug });
-    toast(`${p.nome} na sacola`);
-    location.href = 'checkout.html';
+    if (entrou === estado.quantidade) toast(`${p.nome} na sacola`);
+    irParaSacola(entrou < estado.quantidade);
   });
   barra.hidden = false; document.body.classList.add('tem-barra');
   atualizarTotal();

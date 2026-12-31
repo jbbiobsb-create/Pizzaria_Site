@@ -5,8 +5,17 @@ export const brl = (v) =>
 
 export const soDigitos = (s) => String(s || '').replace(/\D/g, '');
 
+// celular nacional (DDD + número): tira o +55 e o 0 do DDD que o autocompletar ou o "colar" trazem
+// ("+55 61 99999-9999" virava "(55) 61999-9999", outro número)
+export function telefoneNacional(v) {
+  let d = soDigitos(v);
+  if (d.length >= 12 && d.startsWith('55')) d = d.slice(2);
+  if (d.length >= 11 && d.startsWith('0')) d = d.slice(1);
+  return d.slice(0, 11);
+}
+
 export function mascaraTelefone(v) {
-  const d = soDigitos(v).slice(0, 11);
+  const d = telefoneNacional(v);
   if (d.length <= 2) return d;
   if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
   if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
@@ -46,13 +55,64 @@ export function resumoHorario(horario) {
   return DIAS_ORDEM.map((d) => `${DIAS[d].slice(0, 3)}: ${horario[d] ? horario[d].join(' às ') : 'fechado'}`).join(' · ');
 }
 
+// ---------- horário de Brasília ----------
+// A pizzaria funciona no horário de Brasília: agenda, "aberto agora" e horários dos pedidos usam este fuso,
+// não o do celular do cliente (quem está em outro fuso via horários trocados).
+export const FUSO = 'America/Sao_Paulo';
+let _fmtPartes = null;
+// {ano, mes, dia, hora, min, dow (0 = domingo), data: 'AAAA-MM-DD', hhmm: 'HH:MM'} de um instante, em Brasília
+export function partesBrasilia(d = new Date()) {
+  try {
+    _fmtPartes = _fmtPartes || new Intl.DateTimeFormat('en-US', { timeZone: FUSO, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'short' });
+    const p = Object.fromEntries(_fmtPartes.formatToParts(d).map((x) => [x.type, x.value]));
+    const r = { ano: Number(p.year), mes: Number(p.month), dia: Number(p.day), hora: Number(p.hour) % 24, min: Number(p.minute),
+      dow: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday) };
+    r.data = `${r.ano}-${String(r.mes).padStart(2, '0')}-${String(r.dia).padStart(2, '0')}`;
+    r.hhmm = `${String(r.hora).padStart(2, '0')}:${String(r.min).padStart(2, '0')}`;
+    return r;
+  } catch {
+    // navegador sem fuso horário no Intl: Brasília é UTC-3 (sem horário de verão desde 2019)
+    const b = new Date(d.getTime() - 3 * 3600000);
+    const r = { ano: b.getUTCFullYear(), mes: b.getUTCMonth() + 1, dia: b.getUTCDate(), hora: b.getUTCHours(), min: b.getUTCMinutes(), dow: b.getUTCDay() };
+    r.data = `${r.ano}-${String(r.mes).padStart(2, '0')}-${String(r.dia).padStart(2, '0')}`;
+    r.hhmm = `${String(r.hora).padStart(2, '0')}:${String(r.min).padStart(2, '0')}`;
+    return r;
+  }
+}
+// 'AAAA-MM-DDTHH:MM[:SS]' lido como horário de Brasília → Date (instante real)
+export function dataDeBrasilia(txt) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(txt || ''));
+  if (!m) return new Date(NaN);
+  const comoUTC = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+  const p = partesBrasilia(new Date(comoUTC));
+  const desvio = Date.UTC(p.ano, p.mes - 1, p.dia, p.hora, p.min) - comoUTC; // -3 h
+  return new Date(comoUTC - desvio);
+}
+// dia da semana (0 = domingo) de uma data 'AAAA-MM-DD' (calendário, sem fuso)
+export function diaDaSemana(data) {
+  const [a, m, d] = String(data).split('-').map(Number);
+  return new Date(Date.UTC(a, m - 1, d, 12)).getUTCDay();
+}
+// soma dias a uma data 'AAAA-MM-DD'
+export function somarDias(data, n) {
+  const [a, m, d] = String(data).split('-').map(Number);
+  const x = new Date(Date.UTC(a, m - 1, d + n, 12));
+  return `${x.getUTCFullYear()}-${String(x.getUTCMonth() + 1).padStart(2, '0')}-${String(x.getUTCDate()).padStart(2, '0')}`;
+}
+
 export function dataHoraBR(iso) {
   if (!iso) return '';
-  return new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleString('pt-BR', { timeZone: FUSO, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 export function horaBR(iso) {
   if (!iso) return '';
-  return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleTimeString('pt-BR', { timeZone: FUSO, hour: '2-digit', minute: '2-digit' });
+}
+
+// "Sair" da conta: tira do aparelho nome, celular, e-mail, endereço e o celular do Clube
+// (a sacola e o histórico de pedidos com link continuam). Chaves em js/config.js (LS).
+export function esquecerDadosDoAparelho(chaves) {
+  for (const k of chaves) { try { localStorage.removeItem(k); } catch {} }
 }
 
 export const STATUS = {

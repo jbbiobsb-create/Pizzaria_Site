@@ -3,7 +3,7 @@
 import { ligarMovimento } from './movimento.js';
 import * as cart from './cart.js';
 import { carregarCardapio, buscarCep, geocodificar, calcularEntrega } from './api.js';
-import { brl, esc, qs, qsa, mascaraCep, resumoHorario, whatsappLink, soDigitos, toast, lerLS, gravarLS, faixaMin, debounce, track } from './util.js';
+import { brl, esc, qs, qsa, mascaraCep, resumoHorario, whatsappLink, soDigitos, toast, lerLS, gravarLS, faixaMin, debounce, track, partesBrasilia } from './util.js';
 import { LS } from './config.js';
 import { icone, hidratarIcones } from './icons.js';
 import { iniciarPWA } from './pwa.js';
@@ -273,16 +273,17 @@ export function atualizarSacola() {
 
 // horário de hoje [abre, fecha] (chaves dom..sab)
 const CHAVES_DIA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
+// "hoje" é o dia em Brasília, não o do celular
 export function horarioHoje(c) {
-  const k = CHAVES_DIA[new Date().getDay()];
+  const k = CHAVES_DIA[partesBrasilia().dow];
   return c?.horario?.[k] || null;
 }
-// minutos até fechar (null se fechado/sem horário)
+// minutos até fechar (null se fechado/sem horário), no relógio de Brasília
 function minutosParaFechar(c) {
   const h = horarioHoje(c); if (!h) return null;
   const [hf, mf] = h[1].split(':').map(Number);
-  const agora = new Date(); const fim = new Date(); fim.setHours(hf, mf, 0, 0);
-  return Math.round((fim - agora) / 60000);
+  const b = partesBrasilia();
+  return hf * 60 + mf - (b.hora * 60 + b.min);
 }
 // próxima abertura ("18:00" de hoje ou o próximo dia com horário)
 export function proximaAbertura(c) {
@@ -296,9 +297,11 @@ export function fornoTexto(c) {
   if (!c) return '';
   const hoje = horarioHoje(c);
   if (c.aberta) return hoje ? `Forno aceso até ${hoje[1]}` : 'Forno aceso';
+  // loja fechada pelo painel ("Fechar loja"): hoje não abre mais
+  if (c.forcar_fechada) return 'Fechado hoje. Agende para outro dia';
   const abre = proximaAbertura(c);
   // já passou do horário de hoje (antes da meia-noite): a próxima abertura é amanhã
-  const depois = hoje && minutosParaFechar(c) < 0 && new Date().getHours() >= Number(hoje[0].slice(0, 2));
+  const depois = hoje && minutosParaFechar(c) < 0 && partesBrasilia().hora >= Number(hoje[0].slice(0, 2));
   return `Forno acende ${depois ? 'amanhã ' : ''}às ${abre}`;
 }
 // preenche todo [data-forno] da página (texto + classe .aceso para o ponto de brasa)
@@ -557,7 +560,7 @@ export function entregaHTML(idp = 'ent') {
 // monta o componente dentro de `raiz` (que já contém entregaHTML()). opts: {tipo, aoSalvar(e), noSheet}
 export function montarEntrega(raiz, opts = {}) {
   // "Entrega" já vem aberta (é o canal mais comum): o cliente só toca em "Retirar na loja" se quiser
-  const S = { tipo: opts.tipo || cart.entrega()?.tipo || 'entrega', calculando: false, ultimaChave: '' };
+  const S = { tipo: opts.tipo || cart.entrega()?.tipo || 'entrega', calculando: false, ultimaChave: '', seq: 0 };
   const $ = (sel) => qs(sel, raiz);
   const form = $('[data-form-entrega]');
   const idp = (qs('[name="cep"]', form)?.id || 'ent-cep').replace(/-cep$/, '');
@@ -604,17 +607,21 @@ export function montarEntrega(raiz, opts = {}) {
     if (!opts.noFoco) setTimeout(() => { try { form.elements.rua.focus({ preventScroll: true }); } catch {} }, 30);
   }
   async function usarLembrado(lemb) {
-    const c = await config();
+    S.tipo = 'entrega'; const minha = ++S.seq;
     cart.salvarEntrega({ tipo: 'entrega', endereco: lemb, taxa: Number(lemb.taxa || 0), a_confirmar: !!lemb.a_confirmar, distancia_km: lemb.distancia_km, loja: lemb.loja, loja_nome: lemb.loja_nome });
     pintar(); opts.aoSalvar?.(cart.entrega());
     // recalcula a taxa em segundo plano (pode ter mudado desde o último pedido)
     if (lemb.lat && lemb.lng) {
       try {
         const calc = await calcularEntrega(lemb.lat, lemb.lng);
-        if (calc?.ok) { cart.salvarEntrega({ ...cart.entrega(), taxa: Number(calc.taxa), distancia_km: calc.distancia_km, loja: calc.loja?.slug, loja_nome: calc.loja?.nome }); pintar(); }
+        // só atualiza se o cliente não trocou nada enquanto isso (ex.: tocou em "Retirar na loja": antes a
+        // retirada era regravada com a loja e a taxa da entrega e o pedido saía como entrega)
+        const agora = cart.entrega();
+        if (calc?.ok && minha === S.seq && agora?.tipo === 'entrega' && chaveDe(agora.endereco) === chaveDe(lemb)) {
+          cart.salvarEntrega({ ...agora, taxa: Number(calc.taxa), distancia_km: calc.distancia_km, loja: calc.loja?.slug, loja_nome: calc.loja?.nome }); pintar();
+        }
       } catch {}
     }
-    void c;
   }
   function pintarRetirada(e) {
     const lista = $('[data-lojas-retirada]'); const resumo = $('[data-resumo-retirada]');
@@ -633,6 +640,7 @@ export function montarEntrega(raiz, opts = {}) {
   }
   function escolherLoja(l) {
     if (!l) return;
+    S.seq++; // invalida um cálculo de taxa em andamento
     cart.salvarEntrega({ tipo: 'retirada', taxa: 0, loja: l.slug, loja_nome: l.nome });
     qsa('[data-loja]', raiz).forEach((b) => { const on = b.dataset.loja === l.slug; b.classList.toggle('ativo', on); b.setAttribute('aria-checked', String(on)); });
     track('endereco_ok', { tipo: 'retirada', loja: l.slug });
@@ -641,7 +649,7 @@ export function montarEntrega(raiz, opts = {}) {
 
   // ---- chips ----
   chips.forEach((b) => b.addEventListener('click', async () => {
-    S.tipo = b.dataset.tipo;
+    S.tipo = b.dataset.tipo; S.seq++; // um cálculo de taxa em andamento não grava mais nada
     if (S.tipo === 'retirada') {
       // 1 toque: a loja sugerida já fica escolhida (dá para trocar na lista)
       const c = await config(); const l = lojaSugerida(c, salvo());
@@ -663,7 +671,9 @@ export function montarEntrega(raiz, opts = {}) {
       if (d) { if (d.rua) form.elements.rua.value = d.rua; if (d.bairro) form.elements.bairro.value = d.bairro; if (d.cidade) form.elements.cidade.value = d.cidade; if (d.uf) form.elements.uf.value = d.uf; form.elements.numero.focus(); }
     }
   });
-  const chaveForm = () => ['rua', 'numero', 'bairro', 'cidade', 'uf', 'cep'].map((k) => form.elements[k].value.trim()).join('|');
+  const CHAVE = ['rua', 'numero', 'bairro', 'cidade', 'uf', 'cep'];
+  const chaveForm = () => CHAVE.map((k) => (form.elements[k].value.trim() || (k === 'cidade' ? 'Brasília' : ''))).join('|');
+  const chaveDe = (end) => CHAVE.map((k) => (String(end?.[k] ?? '').trim() || (k === 'cidade' ? 'Brasília' : ''))).join('|');
   function validar(mostrar = true) {
     const end = Object.fromEntries(['cep', 'rua', 'numero', 'complemento', 'bairro', 'cidade', 'uf', 'referencia'].map((k) => [k, form.elements[k].value.trim()]));
     let ok = true;
@@ -680,12 +690,17 @@ export function montarEntrega(raiz, opts = {}) {
   }
   async function calcular(end, foco = true) {
     if (S.calculando) return; S.calculando = true;
+    const minha = ++S.seq;
+    // o cliente pode tocar em "Retirar na loja" (ou mudar o endereço) enquanto a taxa é calculada: aí este
+    // cálculo não vale mais e não pode gravar uma entrega por cima da escolha nova
+    const valeAinda = () => minha === S.seq && S.tipo === 'entrega' && chaveForm() === chaveDe(end);
     const erro = $('[data-erro]'); const btn = $('[data-salvar]');
     erro.hidden = true; btn.disabled = true; btn.textContent = 'Calculando a taxa…';
     try {
       const geo = await geocodificar(end);
+      if (!valeAinda()) return;
       let calc;
-      if (geo) { end.lat = geo.lat; end.lng = geo.lng; end.aprox = !!geo.aprox; calc = await calcularEntrega(geo.lat, geo.lng); if (geo.aprox) calc.a_confirmar = true; }
+      if (geo) { end.lat = geo.lat; end.lng = geo.lng; end.aprox = !!geo.aprox; calc = await calcularEntrega(geo.lat, geo.lng); if (!valeAinda()) return; if (geo.aprox) calc.a_confirmar = true; }
       else {
         // o mapa não achou o endereço (comum em chácaras e quadras): o cliente diz qual casa fica mais perto,
         // o pedido vai para ela e a taxa fica "a confirmar" pela equipe
@@ -694,11 +709,15 @@ export function montarEntrega(raiz, opts = {}) {
         erro.hidden = false;
         qsa('[data-loja-perto]', erro).forEach((b) => b.addEventListener('click', async () => {
           const l = lojas.find((x) => x.slug === b.dataset.lojaPerto); if (!l) return;
+          // usa o que está no formulário AGORA (o cliente pode ter corrigido o número depois do aviso)
+          const atual = validar(true); if (!atual) { qs('[aria-invalid="true"]', form)?.focus(); return; }
+          const minhaLoja = ++S.seq;
           const base = await calcularEntrega(null, null).catch(() => null);
-          end.loja_escolhida = l.slug;
-          const e = { tipo: 'entrega', endereco: end, taxa: Number(base?.taxa ?? c.taxa_padrao ?? 0), a_confirmar: true, distancia_km: null, loja: l.slug, loja_nome: l.nome };
+          if (minhaLoja !== S.seq || S.tipo !== 'entrega') return;
+          atual.loja_escolhida = l.slug;
+          const e = { tipo: 'entrega', endereco: atual, taxa: Number(base?.taxa ?? c.taxa_padrao ?? 0), a_confirmar: true, distancia_km: null, loja: l.slug, loja_nome: l.nome };
           cart.salvarEntrega(e); erro.hidden = true;
-          gravarLS(LS.enderecoLembrado, { ...end, taxa: e.taxa, a_confirmar: true, loja: l.slug, loja_nome: l.nome });
+          gravarLS(LS.enderecoLembrado, { ...atual, taxa: e.taxa, a_confirmar: true, loja: l.slug, loja_nome: l.nome });
           S.ultimaChave = chaveForm(); track('endereco_ok', { tipo: 'entrega', sem_mapa: true, loja: l.slug });
           pintar(); opts.aoSalvar?.(e);
         }));
@@ -710,6 +729,7 @@ export function montarEntrega(raiz, opts = {}) {
         // o endereço salvo antes não vale mais: o cliente trocou por um fora da área
         if (cart.entrega()?.tipo === 'entrega') { cart.limparEntrega(); opts.aoSalvar?.(null); }
         const c = await config(); const l = lojaSugerida(c, null);
+        if (!valeAinda()) return;
         erro.innerHTML = `Esse endereço fica a <b>${esc(Number(calc.distancia_km).toFixed(2).replace('.', ','))} km</b> da loja mais perto, entregamos até ${calc.raio_km} km. Dá para <b>retirar na loja${l ? ' ' + esc(l.nome) : ''}</b> ou combinar pelo WhatsApp.`;
         erro.hidden = false; return;
       }
@@ -730,9 +750,20 @@ export function montarEntrega(raiz, opts = {}) {
   $('[data-salvar]').addEventListener('click', enviar);
   form.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { ev.preventDefault(); enviar(); } });
   // taxa calculada sozinha quando rua, número e bairro estão preenchidos (sem toque extra)
-  const auto = debounce(() => { if (form.hidden) return; const end = validar(false); if (!end) return; const k = chaveForm(); if (k === S.ultimaChave) return; S.ultimaChave = k; calcular(end, false); }, 700);
-  // só depois do bairro (último campo): número e complemento não ficam pela metade
-  form.elements.bairro.addEventListener('change', auto);
+  const auto = debounce(() => { if (form.hidden || S.tipo !== 'entrega') return; const end = validar(false); if (!end) return; const k = chaveForm(); if (k === S.ultimaChave) return; S.ultimaChave = k; calcular(end, false); }, 700);
+  // no "change" (ao sair do campo), nunca no meio da digitação: o número não fica pela metade. Vale para
+  // qualquer campo do endereço, para que corrigir só o número também recalcule (antes saía o endereço antigo)
+  CHAVE.forEach((k) => form.elements[k].addEventListener('change', auto));
+  // complemento e ponto de referência não mudam a taxa: entram direto no endereço já escolhido, sem recálculo
+  ['complemento', 'referencia'].forEach((k) => form.elements[k].addEventListener('input', () => {
+    const e = cart.entrega();
+    if (S.tipo !== 'entrega' || e?.tipo !== 'entrega' || !e.endereco || chaveDe(e.endereco) !== chaveForm()) return;
+    const v = form.elements[k].value.trim();
+    if ((e.endereco[k] || '') === v) return;
+    const endereco = { ...e.endereco, [k]: v };
+    cart.salvarEntrega({ ...e, endereco });
+    const lemb = enderecoLembrado(); if (lemb && chaveDe(lemb) === chaveDe(endereco)) gravarLS(LS.enderecoLembrado, { ...lemb, [k]: v });
+  }));
 
   config().then((c) => {
     $('[data-sub-entrega]').textContent = `chega em ${faixaMin(c.tempo_entrega_min, c.tempo_entrega_max)}${c.raio_entrega_km ? ` · até ${Number(c.raio_entrega_km)} km das lojas` : ''}`;
@@ -742,7 +773,15 @@ export function montarEntrega(raiz, opts = {}) {
     pintar();
   }).catch(pintar);
   pintar();
-  return { pintar, setTipo(t) { S.tipo = t; pintar(); } };
+  // formulário aberto com endereço diferente do escolhido (ex.: trocou o número e não tocou em "Ver taxa e continuar")
+  function pendente() {
+    if (S.tipo !== 'entrega' || form.hidden || $('[data-bloco-entrega]').hidden) return false;
+    if (S.calculando) return true;
+    const e = cart.entrega();
+    if (e?.tipo !== 'entrega' || !e.endereco) return false; // sem endereço: o checkout já pede "Falta o endereço"
+    return chaveDe(e.endereco) !== chaveForm();
+  }
+  return { pintar, pendente, calcularAgora: enviar, setTipo(t) { S.tipo = t; S.seq++; pintar(); } };
 }
 
 // ---- sheet (host do componente): pill do subheader, "trocar", páginas fora do fechamento ----
