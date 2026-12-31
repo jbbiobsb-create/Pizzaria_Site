@@ -1,12 +1,13 @@
 // Substituto em memória do @supabase/supabase-js: só o que as funções saipos-* usam.
 // Qualquer método, tabela ou coluna que não exista no banco estoura, para o teste pegar erro de digitação.
-// As regras de saipos_status copiam as triggers da migração 0018 (tg_pedidos_saipos, tg_pedidos_saipos_disparar,
-// tg_pedidos_saipos_alerta) e saipos_reprocessar(). Se a 0018 mudar, mudar aqui também: não é o SQL real rodando.
+// As regras copiam a migração 0021 (tg_pedidos_saipos, tg_pedidos_saipos_disparar, tg_pedidos_saipos_alerta e
+// saipos_reprocessar) e a 0023 (integracao_segredos). Se elas mudarem, mudar aqui também: não é o SQL real rodando.
 const COLUNAS = {
   pedidos: ["id", "numero", "status", "cliente_nome", "cliente_telefone", "cliente_email", "tipo_entrega", "endereco", "agendado_para",
     "observacoes", "pagamento", "troco_para", "cupom_codigo", "subtotal", "desconto", "taxa_entrega", "taxa_a_confirmar", "total",
     "tempo_min", "tempo_max", "criado_em", "atualizado_em", "pagamento_status", "pago_em", "saipos_status", "saipos_sale_number",
-    "saipos_enviado_em", "saipos_erro", "saipos_tentativas", "saipos_cancel_tentativas", "cancelado_origem", "loja_id", "cashback_usado"],
+    "saipos_enviado_em", "saipos_erro", "saipos_tentativas", "saipos_cancel_tentativas", "cancelado_origem", "saipos_cancel_status", "saipos_cancel_em",
+    "saipos_921", "saipos_sem_codigo", "chave_envio", "loja_id", "cashback_usado"],
   pedido_itens: ["id", "pedido_id", "tipo", "nome", "detalhes", "quantidade", "preco_unitario", "subtotal"],
   lojas: ["id", "slug", "nome", "saipos_cod_store"],
   tamanhos: ["id", "slug", "nome", "fatias", "codigo_saipos"],
@@ -16,7 +17,6 @@ const COLUNAS = {
   integracao_tokens: ["nome", "token", "atualizado_em"],
   saipos_eventos: ["evento", "pedido_id", "payload", "resultado"],
 };
-const SAIPOS_STATUS = [null, "enviando", "enviado", "erro", "manual"];
 const copia = (v) => structuredClone(v);
 
 export class Banco {
@@ -40,7 +40,7 @@ export class Banco {
     const novo = Object.fromEntries(COLUNAS.pedidos.map((c) => [c, null]));
     const iso = this.agora().toISOString();
     Object.assign(novo, { id: crypto.randomUUID(), numero: ++this.numero, status: "recebido", desconto: 0, taxa_entrega: 0, taxa_a_confirmar: false,
-      cashback_usado: 0, saipos_tentativas: 0, saipos_cancel_tentativas: 0, criado_em: iso, atualizado_em: iso }, p);
+      cashback_usado: 0, saipos_tentativas: 0, saipos_cancel_tentativas: 0, saipos_921: 0, criado_em: iso, atualizado_em: iso }, p);
     novo.pagamento_status = ["cartao_entrega", "dinheiro"].includes(novo.pagamento) ? "na_entrega" : "pendente";
     this._antes(novo, null);
     this.t.pedidos.push(novo);
@@ -48,44 +48,74 @@ export class Banco {
     this._depois(novo, null);
     return novo.id;
   }
+  // now() da transação e clock_timestamp(), que nunca repete
+  _relogio() { this.ultimo = Math.max(this.agora().getTime(), (this.ultimo || 0) + 1); return new Date(this.ultimo).toISOString(); }
+
+  // BEFORE: tg_pedidos_saipos (0021) + checks
   _antes(n, o) {
-    if (n.pagamento_status === "pago" && !n.pago_em) n.pago_em = this.agora().toISOString();
+    if (n.pagamento_status === "pago" && n.pago_em == null) n.pago_em = this.agora().toISOString();
     if (o) {
       if (n.saipos_status === "erro" && ["enviado", "manual"].includes(o.saipos_status))
         Object.assign(n, { saipos_status: o.saipos_status, saipos_tentativas: o.saipos_tentativas, saipos_erro: o.saipos_erro });
       if (n.saipos_status === "manual" && o.saipos_status === "enviado") throw new Error("Este pedido já entrou na Saipos");
+      if (n.saipos_tentativas === 0 && o.saipos_tentativas > 0) n.saipos_921 = 0;
     }
     if (n.saipos_status == null && ["pago", "na_entrega"].includes(n.pagamento_status) && n.status !== "cancelado")
       Object.assign(n, { saipos_status: "enviando", saipos_erro: null });
-    if (!SAIPOS_STATUS.includes(n.saipos_status)) throw new Error("pedidos_saipos_status_check: " + n.saipos_status);
+    if (o && n.status === "cancelado" && n.cancelado_origem !== "saipos") {
+      const agora = o.status !== "cancelado";
+      if ((agora && (n.saipos_status === "enviado" || (n.saipos_status === "erro" && (n.saipos_tentativas > 0 || n.saipos_921 > 0))))
+          || (!agora && n.saipos_status === "enviado" && o.saipos_status !== "enviado" && n.saipos_cancel_status !== "feito"))
+        Object.assign(n, { saipos_cancel_status: "pendente", saipos_cancel_tentativas: 1, saipos_cancel_em: this._relogio() });
+      else if (agora && n.saipos_status === "enviando")
+        Object.assign(n, { saipos_cancel_status: "pendente", saipos_cancel_tentativas: 0, saipos_cancel_em: null });
+    }
+    const check = (c, vs) => { if (n[c] != null && !vs.includes(n[c])) throw new Error(`violates check constraint pedidos_${c}_check: ${n[c]}`); };
+    check("saipos_status", ["enviando", "enviado", "erro", "manual"]);
+    check("saipos_cancel_status", ["pendente", "feito", "esgotado"]);
+    check("cancelado_origem", ["site", "painel", "saipos"]);
   }
-  _depois(n, o) {
+  // AFTER: tg_pedidos_saipos_disparar e tg_pedidos_saipos_alerta (0021). `mudou` = colunas do SET (after update of ...)
+  _depois(n, o, mudou = []) {
     if (n.saipos_status === "enviando" && o?.saipos_status !== "enviando") this.disparos.push({ pedido_id: n.id, acao: "enviar" });
-    else if (o && n.status === "cancelado" && o.status !== "cancelado" && n.saipos_status === "enviado" && n.cancelado_origem !== "saipos")
+    else if (o && n.saipos_cancel_status === "pendente" && n.saipos_cancel_em != null && n.saipos_cancel_em !== o.saipos_cancel_em)
       this.disparos.push({ pedido_id: n.id, acao: "cancelar" });
-    if (!o) return;
-    if (n.saipos_status === "erro" && n.status !== "cancelado" && n.saipos_tentativas >= 6 && o.saipos_tentativas < 6) this.alertas.push("envio_esgotado");
-    else if (n.status === "cancelado" && n.saipos_status === "enviado" && n.saipos_cancel_tentativas >= 4 && o.saipos_cancel_tentativas < 4) this.alertas.push("cancelamento_esgotado");
+    const vigiadas = ["saipos_status", "saipos_tentativas", "saipos_cancel_tentativas", "saipos_cancel_status", "saipos_erro", "saipos_sem_codigo"];
+    if (!o || !mudou.some((c) => vigiadas.includes(c))) return;
+    if (n.saipos_status === "erro" && n.status !== "cancelado" && (n.saipos_tentativas ?? 0) >= 6 && (o.saipos_tentativas ?? 0) < 6) this.alertas.push("envio_esgotado");
+    else if (n.saipos_cancel_status === "esgotado" && o.saipos_cancel_status !== "esgotado") this.alertas.push("cancelamento_esgotado");
     else if (n.saipos_status === "manual" && n.saipos_erro?.startsWith("DUPLICADO") && o.saipos_erro !== n.saipos_erro) this.alertas.push("duplicado");
+    if (o.saipos_sem_codigo == null && n.saipos_sem_codigo != null) this.alertas.push("item_sem_codigo");
   }
   atualizarPedido(id, patch) {
     const i = this.t.pedidos.findIndex((p) => p.id === id), o = this.t.pedidos[i];
     const n = { ...o, ...copia(patch), atualizado_em: this.agora().toISOString() };
-    this._antes(n, o); this.t.pedidos[i] = n; this._depois(n, o);
+    this._antes(n, o); this.t.pedidos[i] = n; this._depois(n, o, Object.keys(patch));
   }
+  // saipos_reprocessar (0021): três passos em sequência, cada um com o seu "limit 20"
   reprocessar() {
-    const min = (iso) => (this.agora() - new Date(iso)) / 60000;
-    for (const p of [...this.t.pedidos]) {
-      const janela = min(p.pago_em || p.criado_em) < 360;
-      if (p.saipos_status === "erro" && p.saipos_tentativas < 6 && p.status !== "cancelado" && janela
-          && min(p.atualizado_em) > 2 ** Math.max(p.saipos_tentativas - 1, 0)) this.atualizarPedido(p.id, { saipos_status: null });
-      else if (p.saipos_status === "enviando" && min(p.atualizado_em) > 3 && p.status !== "cancelado") {
-        const t = p.saipos_tentativas + 1;
-        this.atualizarPedido(p.id, { saipos_status: "erro", saipos_tentativas: janela ? t : Math.max(t, 6), saipos_erro: `Sem resposta do envio à Saipos (tentativa ${t}).` });
-      } else if (p.status === "cancelado" && p.saipos_status === "enviado" && p.saipos_erro?.startsWith("Cancelamento na Saipos falhou") && p.cancelado_origem !== "saipos"
-          && p.saipos_cancel_tentativas >= 1 && p.saipos_cancel_tentativas <= 3 && min(p.atualizado_em) < 360 && min(p.atualizado_em) > 2 ** p.saipos_cancel_tentativas) {
-        this.atualizarPedido(p.id, {}); this.disparos.push({ pedido_id: p.id, acao: "cancelar" });
-      }
+    const agora = this.agora();
+    const min = (iso) => (agora - new Date(iso)) / 60000;
+    const janela = (p) => min(p.pago_em ?? p.criado_em) < 360;
+    const passo = (ordem, filtro) => this.t.pedidos.filter(filtro).sort((a, b) => a[ordem].localeCompare(b[ordem])).slice(0, 20);
+
+    for (const p of passo("criado_em", (p) => p.saipos_status === "erro" && (p.saipos_tentativas ?? 0) < 6 && p.status !== "cancelado" && janela(p)
+        && min(p.atualizado_em) > (p.saipos_erro?.includes("(921)") ? 1 : 2 ** Math.max((p.saipos_tentativas ?? 1) - 1, 0))))
+      this.atualizarPedido(p.id, { saipos_status: null });
+
+    for (const p of passo("criado_em", (p) => p.saipos_status === "enviando" && min(p.atualizado_em) > 3 && p.status !== "cancelado" && min(p.criado_em) < 2880)) {
+      const t = (p.saipos_tentativas ?? 0) + 1, j = janela(p);
+      this.atualizarPedido(p.id, { saipos_status: "erro", saipos_tentativas: j ? t : Math.max(t, 6),
+        saipos_erro: `Sem resposta do envio à Saipos (tentativa ${t}).${j && t < 6 ? " Nova tentativa automática." : " Lance no PDV."}` });
+    }
+
+    for (const p of passo("atualizado_em", (p) => p.saipos_cancel_status === "pendente" && p.status === "cancelado" && p.cancelado_origem !== "saipos"
+        && (p.saipos_cancel_em == null ? min(p.atualizado_em) > 3 : min(p.saipos_cancel_em) > (p.saipos_cancel_tentativas >= 4 ? 3 : 2 ** p.saipos_cancel_tentativas)))) {
+      const t = p.saipos_cancel_tentativas, fim = t >= 4;
+      this.atualizarPedido(p.id, {
+        saipos_erro: t > 0 && !p.saipos_erro?.startsWith("Cancelamento na Saipos falhou") ? `Cancelamento na Saipos falhou (tentativa ${t}): sem resposta.` : p.saipos_erro,
+        saipos_cancel_status: fim ? "esgotado" : "pendente", saipos_cancel_tentativas: fim ? t : t + 1, saipos_cancel_em: fim ? p.saipos_cancel_em : this._relogio(),
+      });
     }
   }
 }
@@ -116,6 +146,7 @@ class Consulta {
   _f(c, fn) { coluna(this.tabela, c); this.filtros.push((l) => fn(l[c])); return this; }
   eq(c, v) { return this._f(c, (x) => x != null && x === v); }
   neq(c, v) { return this._f(c, (x) => x != null && x !== v); }   // como no SQL: null não passa no <>
+  is(c, v) { if (v !== null) throw new Error("relação não suportada: is " + v); return this._f(c, (x) => x == null); }
   in(c, vs) { return this._f(c, (x) => vs.includes(x)); }
   single() { this.um = "single"; return this; }
   maybeSingle() { this.um = "maybe"; return this; }
@@ -153,7 +184,8 @@ export function createClient() {
     rpc: async (nome) => {
       if (nome !== "integracao_segredos") throw new Error("rpc inexistente: " + nome);
       const error = b()._falha("rpc", nome);
-      return error ? { data: null, error } : { data: { ...b().segredos }, error: null };
+      // 0002 (SAIPOS_*) + 0023 (SAIPOS_ID_PARTNER_<SLUG>, SAIPOS_SECRET_<SLUG>)
+      return error ? { data: null, error } : { data: Object.fromEntries(Object.entries(b().segredos).filter(([k]) => k.startsWith("SAIPOS_"))), error: null };
     },
   };
 }

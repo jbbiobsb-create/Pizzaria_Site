@@ -34,7 +34,7 @@ async function carregar(nome) {
 const enviar = await carregar("saipos-enviar");
 const webhook = await carregar("saipos-webhook");
 
-if (!process.env.SAIPOS_LOG) console.info = console.error = () => {};
+if (!process.env.SAIPOS_LOG) console.info = console.warn = console.error = () => {};
 
 const servidor = createServer(async (req, res) => {
   let corpo = ""; for await (const p of req) corpo += p;
@@ -63,13 +63,15 @@ export async function novoAmbiente(t, { mapearCombo = false, porLoja = false, ..
   const segredos = { SAIPOS_ID_PARTNER: "parceiro-falso", SAIPOS_SECRET: "segredo-falso", SAIPOS_COD_STORE: "FAKE-PADRAO",
     SAIPOS_INTERNAL_KEY: "interna-falsa", SAIPOS_WEBHOOK_KEY: "webhook-falsa" };
   // padrão: um idPartner atende todos os códigos. porLoja: um idPartner por loja (introducao.md), com os segredos opcionais
-  // SAIPOS_ID_PARTNER_<SLUG>, nas duas grafias possíveis do slug; o secret é um só, do parceiro (guia-pratico)
+  // SAIPOS_ID_PARTNER_<SLUG> e SAIPOS_SECRET_<SLUG> (0023). Asa Sul usa a senha global; SIG tem senha própria.
   const parceiros = { "parceiro-falso": { secret: "segredo-falso", lojas: ["FAKE-PADRAO", ...LOJAS.map((l) => l.saipos_cod_store)] } };
   if (porLoja) {
     parceiros["parceiro-falso"].lojas = ["FAKE-PADRAO", LOJAS[0].saipos_cod_store];
     for (const l of LOJAS.slice(1)) {
-      parceiros[`parceiro-${l.slug}`] = { secret: "segredo-falso", lojas: [l.saipos_cod_store] };
-      for (const s of [l.slug.toUpperCase(), l.slug.toUpperCase().replaceAll("-", "_")]) segredos[`SAIPOS_ID_PARTNER_${s}`] = `parceiro-${l.slug}`;
+      const s = l.slug.toUpperCase().replaceAll("-", "_");
+      parceiros[`parceiro-${l.slug}`] = { secret: l.slug === "sig" ? "segredo-sig" : "segredo-falso", lojas: [l.saipos_cod_store] };
+      segredos[`SAIPOS_ID_PARTNER_${s}`] = `parceiro-${l.slug}`;
+      if (l.slug === "sig") segredos.SAIPOS_SECRET_SIG = "segredo-sig";
     }
   }
   const saipos = await iniciarSaipos({ parceiros, cardapio, escala: ESCALA, ...opcoes, webhookUrl: `${urlWebhook}?key=webhook-falsa` });

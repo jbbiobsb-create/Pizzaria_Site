@@ -37,7 +37,7 @@ const cent = (v) => Math.round(v * 100);
 const dormir = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 // Validação estrita. Devolve null ou {codigo, msg}.
-export function validarPedido(p, { lojas, cardapio, cepObrigatorio = false }) {
+export function validarPedido(p, { lojas, cardapio, cepObrigatorio = false, codigoLivre = false }) {
   const e = [];
   const texto = (o, k, onde, vazio = false) => { if (typeof o?.[k] !== "string" || (!vazio && !o[k].trim())) e.push(`${onde}${k}: texto obrigatório`); };
   const opcional = (o, k, onde) => { if (o?.[k] !== undefined) texto(o, k, onde, true); };
@@ -114,7 +114,7 @@ export function validarPedido(p, { lojas, cardapio, cepObrigatorio = false }) {
     if (pg.change_for && pg.code !== "DIN") return { codigo: 902, msg: "troco só em dinheiro" };
   }
   const itens = p.items.map((it) => ({ ...it, choice_items: it.choice_items || [] }));
-  for (const it of itens) {
+  if (!codigoLivre) for (const it of itens) {
     const comps = cardapio.get(it.integration_code);
     if (!comps) return { codigo: 919, msg: `item ${it.integration_code} (${it.desc_item}) não está no cardápio` };
     if (comps.size && !it.choice_items.length) return { codigo: 919, msg: `item ${it.integration_code} exige complemento` };
@@ -130,9 +130,9 @@ export function validarPedido(p, { lojas, cardapio, cepObrigatorio = false }) {
   return null;
 }
 
-// opções: parceiros: { idPartner: { secret, lojas: [cod_store] } }, comNumero (sale_number na resposta), cepObrigatorio,
+// opções: parceiros: { idPartner: { secret, lojas: [cod_store] } }, comNumero (sale_number na resposta), cepObrigatorio, codigoLivre (não confere cardápio),
 //         cardapio: Map(item -> Set(complementos)), webhookUrl, escala (1 = tempo real)
-export async function iniciarSaipos({ parceiros, cardapio, comNumero = false, cepObrigatorio = false, webhookUrl = null, escala = 1, porta = 0 }) {
+export async function iniciarSaipos({ parceiros, cardapio, comNumero = false, cepObrigatorio = false, codigoLivre = false, webhookUrl = null, escala = 1, porta = 0 }) {
   const m = {
     tokens: new Map(), logins: 0, recusas: [], chamadas: [], pedidos: new Map(), processando: new Set(), webhookUrl, venda: 1000,
     fila: [],
@@ -184,7 +184,7 @@ export async function iniciarSaipos({ parceiros, cardapio, comNumero = false, ce
       return [200, { status: true }];
     }
 
-    const invalido = validarPedido(corpo, { lojas, cardapio, cepObrigatorio });
+    const invalido = validarPedido(corpo, { lojas, cardapio, cepObrigatorio, codigoLivre });
     if (invalido) { m.recusas.push(invalido); return erro(invalido.codigo, invalido.msg); }
     if (m.processando.has(corpo.order_id)) return erro(921);
     if (m.pedidos.has(corpo.order_id)) return erro(904);

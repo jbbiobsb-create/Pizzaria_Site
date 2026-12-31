@@ -2,8 +2,8 @@
 //   node --test tests/saipos/saipos.test.mjs
 // SAIPOS_TEMPO_REAL=1 usa os 15 s de verdade; SAIPOS_LOG=1 mostra os logs das funções.
 // Testes "HOMOLOGAÇÃO" seguem criterios-de-homologacao.md; os pulados dizem por que o site não gera aquele pedido.
-// Testes "BUG" e "DOC" (divergência ou lacuna da doc) descrevem o comportamento correto e estão como todo: falham hoje sem derrubar a suíte;
-// ao corrigir a função, tirar o todo.
+// Os testes com todo descrevem o que ainda depende da loja de teste ou do cadastro: falham sem derrubar a suíte;
+// quando passarem, tirar o todo.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { novoAmbiente, LOJAS, timeoutsPedidos } from "./ambiente.mjs";
@@ -507,60 +507,209 @@ DOC("CEP é obrigatório na doc e opcional no site: pedido sem CEP não pode ir 
   await enviado(a, a.criar([a.pizza("grande", ["veneza"])], { tipo_entrega: "entrega", endereco: { rua: "Rua Fictícia", numero: "1", bairro: "Asa Sul", cidade: "Brasília", uf: "DF" } }));
 });
 
-// ---------------------------------------------------------------- bugs encontrados (comportamento correto, ainda falha)
-const BUG = (nome, fn) => test(`BUG: ${nome}`, { todo: "corrigir a função" }, fn);
+test("combo disponível no cardápio do repositório tem código Saipos", { todo: "cadastrar o código do combo-solteirao" }, async (t) => {
+  const a = await novoAmbiente(t);
+  await enviado(a, a.criar([a.produto("combo-solteirao", 1, ["coca-cola-lata"])]));
+});
 
-BUG("cada loja tem o próprio idPartner e token (SAIPOS_ID_PARTNER_<SLUG>)", async (t) => {
+// ---------------------------------------------------------------- credencial por loja (0023)
+test("cada loja usa o próprio idPartner, senha e token, no envio e no cancelamento", async (t) => {
   const a = await novoAmbiente(t, { porLoja: true });
   const ids = [];
   for (const loja_id of [1, 2, 1, 2, 3]) { const id = a.criar([a.pizza("grande", ["veneza"])], { loja_id }); ids.push(id); await enviado(a, id); }
-  assert.equal(a.saipos.logins, 3, "um login por loja");
+  assert.deepEqual(a.saipos.corpos("/auth").map((c) => [c.idPartner, c.secret]),
+    [["parceiro-falso", "segredo-falso"], ["parceiro-asa-sul", "segredo-falso"], ["parceiro-sig", "segredo-sig"]], "um login por loja");
+  assert.equal(new Set(a.db.t.integracao_tokens.map((x) => x.token)).size, 3);
   a.db.atualizarPedido(ids[1], { status: "cancelado" }); await a.rodar();
   assert.equal(a.saipos.pedidos.get(ids[1]).situacao, "cancelado");
+  assert.equal(a.saipos.logins, 3);
 });
-BUG("tempo esgotado com pedido importado e cancelado antes da nova tentativa tem de cancelar no PDV", async (t) => {
+test("token vencido de uma loja não mexe no token das outras", async (t) => {
+  const a = await novoAmbiente(t, { porLoja: true });
+  await enviado(a, a.criar([a.pizza("grande", ["veneza"])]));
+  await enviado(a, a.criar([a.pizza("grande", ["veneza"])], { loja_id: 2 }));
+  a.saipos.tokens.delete("parceiro-asa-sul");
+  await enviado(a, a.criar([a.pizza("grande", ["veneza"])], { loja_id: 2 }));
+  await enviado(a, a.criar([a.pizza("grande", ["veneza"])]));
+  assert.deepEqual(a.saipos.corpos("/auth").map((c) => c.idPartner), ["parceiro-falso", "parceiro-asa-sul", "parceiro-asa-sul"]);
+});
+test("loja com idPartner próprio mas sem COD. LOJA usa a loja e a credencial padrão", async (t) => {
+  const a = await novoAmbiente(t, { porLoja: true });
+  a.db.t.lojas[1].saipos_cod_store = null;
+  assert.equal((await enviado(a, a.criar([a.pizza("grande", ["veneza"])], { loja_id: 2 }))).cod_store, "FAKE-PADRAO");
+  assert.deepEqual(a.saipos.corpos("/auth").map((c) => c.idPartner), ["parceiro-falso"]);
+});
+
+// ---------------------------------------------------------------- cancelamento depois de tempo esgotado (0021)
+test("tempo esgotado com pedido importado e cancelado antes da nova tentativa: cancela no PDV", async (t) => {
   const a = await novoAmbiente(t);
   a.saipos.proxima("/order", { atrasoS: 25 });
   const id = a.criar([a.pizza("grande", ["veneza"])]);
   await a.rodar();
-  a.db.atualizarPedido(id, { status: "cancelado" });
-  await a.rodar();
-  await a.saipos.evento("CONFIRMED", id); await a.rodar();
-  for (let i = 0; i < 5; i++) await a.minutos(10);
-  assert.equal(a.saipos.pedidos.get(id).situacao, "cancelado", "a cozinha segue fazendo um pedido cancelado, sem aviso");
+  a.db.atualizarPedido(id, { status: "cancelado" }); await a.rodar();
+  const p = a.db.pedido(id);
+  assert.deepEqual([a.saipos.pedidos.get(id).situacao, p.saipos_cancel_status, p.saipos_status], ["cancelado", "feito", "enviado"]);
+  for (let i = 0; i < 5; i++) assert.deepEqual(await a.minutos(10), []);
 });
-BUG("falha passageira ao ler o cardápio não pode virar erro definitivo com códigos trocados pelo slug", async (t) => {
+test("cancelado com o envio ainda em andamento, que termina em tempo esgotado: a rotina cancela", async (t) => {
   const a = await novoAmbiente(t);
-  a.db.falhar("sabores", "select");
+  a.saipos.proxima("/order", { atrasoS: 25 });
+  const id = a.criar([a.pizza("grande", ["veneza"])]);
+  const envio = a.rodar();
+  while (!a.saipos.pedidos.size) await new Promise((ok) => setTimeout(ok, 5));
+  a.db.atualizarPedido(id, { status: "cancelado" });
+  await envio;
+  assert.equal(a.saipos.corpos("/cancel-order").length, 0);
+  await a.minutos(4);
+  assert.equal(a.saipos.pedidos.get(id).situacao, "cancelado");
+});
+test("tempo esgotado sem importar e cancelado: a Saipos diz duas vezes que não existe e encerra, sem alarme", async (t) => {
+  const a = await novoAmbiente(t);
+  a.saipos.proxima("/order", { http: 503 });
   const id = a.criar([a.pizza("grande", ["veneza"])]);
   await a.rodar();
-  assert.equal(a.saipos.corpos("/order").length, 0, "mandou " + JSON.stringify(a.saipos.corpos("/order")[0]?.items[0].choice_items));
+  a.db.atualizarPedido(id, { status: "cancelado" }); await a.rodar();
+  assert.equal(a.db.pedido(id).saipos_cancel_status, "pendente");
+  await a.minutos(3);
+  assert.equal(a.db.pedido(id).saipos_cancel_status, null);
+  for (let i = 0; i < 5; i++) await a.minutos(10);
+  assert.deepEqual([a.saipos.corpos("/cancel-order").length, a.db.alertas], [2, []]);
+});
+test("cancelado, e só depois o webhook prova que o pedido entrou: cancela no PDV", async (t) => {
+  const a = await novoAmbiente(t);
+  a.saipos.proxima("/order", { atrasoS: 25 });
+  const id = a.criar([a.pizza("grande", ["veneza"])]);
+  await a.rodar();
+  a.saipos.proxima("/cancel-order", { codigo: 914 }, { codigo: 914 });   // ainda não achou o pedido
+  a.db.atualizarPedido(id, { status: "cancelado" }); await a.rodar(); await a.minutos(3);
+  assert.equal(a.db.pedido(id).saipos_cancel_status, null);
+  await a.saipos.evento("CONFIRMED", id); await a.rodar();
+  assert.deepEqual([a.saipos.pedidos.get(id).situacao, a.db.pedido(id).status], ["cancelado", "cancelado"]);
+});
+
+// ---------------------------------------------------------------- lançado à mão
+test("lançado à mão e também importado: avisa DUPLICADO; CANCELLED da cópia limpa o aviso e o pedido segue", async (t) => {
+  const a = await novoAmbiente(t);
+  a.saipos.proxima("/order", { atrasoS: 25 });
+  const id = a.criar([a.pizza("grande", ["veneza"])]);
+  await a.rodar();
+  a.db.atualizarPedido(id, { saipos_status: "manual" });
+  await a.saipos.evento("CONFIRMED", id);
+  assert.match(a.db.pedido(id).saipos_erro, /^DUPLICADO/);
+  assert.deepEqual(a.db.alertas, ["duplicado"]);
+  await a.saipos.evento("CANCELLED", id); await a.rodar();
+  const p = a.db.pedido(id);
+  assert.deepEqual([p.status, p.saipos_status, p.saipos_erro, p.saipos_cancel_status, p.cancelado_origem], ["confirmado", "manual", null, "feito", null]);
+  assert.equal(a.saipos.corpos("/cancel-order").length, 0);
+  assert.deepEqual(a.db.alertas, ["duplicado"]);
+});
+
+// ---------------------------------------------------------------- falha do banco
+for (const tabela of ["tamanhos", "sabores", "produtos"]) test(`falha ao ler ${tabela}: nada vai para a Saipos e a nova tentativa entra`, async (t) => {
+  const a = await novoAmbiente(t);
+  a.db.falhar(tabela, "select");
+  const id = a.criar([a.pizza("grande", ["veneza"]), a.produto("vinho-di-mallo-tannat")]);
+  const [r] = await a.rodar();
+  assert.deepEqual([r.status, a.saipos.chamadas.length], [502, 0]);
+  const p = a.db.pedido(id);
+  assert.deepEqual([p.saipos_status, p.saipos_tentativas, p.saipos_sem_codigo, a.db.alertas], ["erro", 1, null, []]);
   await a.minutos(2);
   assert.equal(a.db.pedido(id).saipos_status, "enviado");
 });
-BUG("combo disponível no cardápio do repositório precisa de código Saipos", async (t) => {
+test("falha ao ler o pedido: 503, nada vai para a Saipos e a rotina repete", async (t) => {
   const a = await novoAmbiente(t);
-  await enviado(a, a.criar([a.produto("combo-solteirao", 1, ["coca-cola-lata"])]));
+  a.db.falhar("pedidos", "select");
+  const id = a.criar([a.pizza("grande", ["veneza"])]);
+  const [r] = await a.rodar();
+  assert.deepEqual([r.status, a.saipos.chamadas.length, a.db.pedido(id).saipos_status], [503, 0, "enviando"]);
+  await a.minutos(4); await a.minutos(2);
+  assert.equal(a.db.pedido(id).saipos_status, "enviado");
+  assert.equal((await a.chamar({ pedido_id: crypto.randomUUID() })).status, 404);
 });
-BUG("webhook: falha do banco não pode responder 200 e perder o evento", async (t) => {
+test("falha ao ler o pedido no cancelamento: continua pendente e a rotina cancela", async (t) => {
   const a = await novoAmbiente(t);
   const id = a.criar([a.pizza("grande", ["veneza"])]);
   await enviado(a, id);
-  a.db.falhar("pedidos", "update");
-  assert.ok((await a.saipos.evento("CANCELLED", id)).status >= 500, "respondeu 200: a Saipos não tem motivo para repetir");
+  a.db.atualizarPedido(id, { status: "cancelado" });
+  a.db.falhar("pedidos", "select");
+  assert.equal((await a.rodar())[0].status, 503);
+  await a.minutos(3);
+  assert.deepEqual([a.saipos.pedidos.get(id).situacao, a.db.pedido(id).saipos_cancel_status], ["cancelado", "feito"]);
 });
-BUG("resposta HTTP 200 com status:false não pode virar 'enviado' (defensivo: a doc de /order só mostra 200 {} e 400)", async (t) => {
+for (const [tabela, op] of [["pedidos", "update"], ["pedidos", "select"], ["lojas", "select"], ["rpc", "integracao_segredos"]])
+  test(`webhook: 503 quando o banco falha (${tabela} ${op}), e o mesmo evento reenviado vale`, async (t) => {
+    const a = await novoAmbiente(t);
+    const id = a.criar([a.pizza("grande", ["veneza"])]);
+    await enviado(a, id);
+    a.db.falhar(tabela, op);
+    assert.equal((await a.saipos.evento("CANCELLED", id)).status, 503);
+    assert.equal(a.db.pedido(id).status, "recebido");
+    assert.equal((await a.saipos.evento("CANCELLED", id)).status, 200);
+    assert.equal(a.db.pedido(id).status, "cancelado");
+  });
+test("webhook: falha só no histórico não derruba o evento", async (t) => {
   const a = await novoAmbiente(t);
-  a.saipos.proxima("/order", { http: 200, corpo: { status: false, errorCode: "902", errorMessage: "dados inválidos" } });
+  const id = a.criar([a.pizza("grande", ["veneza"])]);
+  await enviado(a, id);
+  a.db.falhar("saipos_eventos", "insert");
+  assert.equal((await a.saipos.evento("CONFIRMED", id)).status, 200);
+  assert.equal(a.db.pedido(id).status, "confirmado");
+});
+
+// ---------------------------------------------------------------- HTTP 200 com status:false
+// defensivo: a doc de /order só mostra 200 {} e 400
+test("200 com status:false não vira 'enviado': segue o código do corpo", async (t) => {
+  for (const [errorCode, status, tent] of [[902, "erro", 6], [undefined, "erro", 1], [904, "enviado", 1], [921, "erro", 0]]) {
+    const a = await novoAmbiente(t);
+    a.saipos.proxima("/order", { http: 200, corpo: { status: false, errorCode, errorMessage: "recusado" } });
+    const id = a.criar([a.pizza("grande", ["veneza"])]);
+    await a.rodar();
+    assert.deepEqual([a.db.pedido(id).saipos_status, a.db.pedido(id).saipos_tentativas], [status, tent], `código ${errorCode}`);
+  }
+});
+test("cancelamento com 200 status:false não conta como cancelado", async (t) => {
+  const a = await novoAmbiente(t);
+  const id = a.criar([a.pizza("grande", ["veneza"])]);
+  await enviado(a, id);
+  a.saipos.proxima("/cancel-order", { http: 200, corpo: { status: false } });
+  a.db.atualizarPedido(id, { status: "cancelado" }); await a.rodar();
+  assert.equal(a.db.pedido(id).saipos_cancel_status, "pendente");
+  await a.minutos(3);
+  assert.equal(a.db.pedido(id).saipos_cancel_status, "feito");
+});
+
+// ---------------------------------------------------------------- 921 repetido
+test("dez 921 seguidos: um por minuto, depois para e avisa a equipe uma vez; reenviar recomeça a conta", async (t) => {
+  const a = await novoAmbiente(t);
+  a.saipos.proxima("/order", ...Array(10).fill({ codigo: 921 }));
   const id = a.criar([a.pizza("grande", ["veneza"])]);
   await a.rodar();
-  assert.equal(a.db.pedido(id).saipos_status, "erro");
+  for (let i = 0; i < 8; i++) await a.minutos(1.1);
+  assert.deepEqual([a.db.pedido(id).saipos_921, a.db.pedido(id).saipos_tentativas, a.db.alertas], [9, 0, []]);
+  await a.minutos(1.1);
+  assert.deepEqual([a.db.pedido(id).saipos_921, a.db.pedido(id).saipos_tentativas, a.db.alertas], [10, 6, ["envio_esgotado"]]);
+  for (let i = 0; i < 5; i++) assert.deepEqual(await a.minutos(10), []);
+  // botão "reenviar" do painel
+  a.db.atualizarPedido(id, { saipos_status: "erro", saipos_tentativas: 0 });
+  assert.equal(a.db.pedido(id).saipos_921, 0);
+  a.db.atualizarPedido(id, { saipos_status: null }); await a.rodar();
+  assert.equal(a.db.pedido(id).saipos_status, "enviado");
 });
-BUG("921 sem fim tem de avisar a equipe em algum momento", async (t) => {
+
+// ---------------------------------------------------------------- item sem código
+test("item sem código: vai com o slug, avisa nas observações e avisa a equipe uma vez", async (t) => {
+  const a = await novoAmbiente(t, { codigoLivre: true });
+  a.saipos.proxima("/order", { http: 503 });
+  const id = a.criar([a.produto("combo-solteirao", 1, ["coca-cola-lata"]), a.pizza("grande", ["veneza"])]);
+  await a.rodar(); await a.minutos(2);
+  const c = a.saipos.pedidos.get(id).pedido;
+  assert.deepEqual(c.items.map((i) => i.integration_code), ["combo-solteirao", "5130776"]);
+  assert.match(c.notes, /ITEM SEM CÓDIGO SAIPOS: Combo Solteirão/);
+  assert.deepEqual([a.db.pedido(id).saipos_status, a.db.pedido(id).saipos_sem_codigo, a.db.alertas], ["enviado", "Combo Solteirão", ["item_sem_codigo"]]);
+});
+test("item sem código recusado pela Saipos (919): definitivo, com os dois avisos", async (t) => {
   const a = await novoAmbiente(t);
-  a.saipos.proxima("/order", ...Array(600).fill({ codigo: 921 }));
-  a.criar([a.pizza("grande", ["veneza"])]);
+  const id = a.criar([a.produto("combo-solteirao", 1, ["coca-cola-lata"])]);
   await a.rodar();
-  for (let i = 0; i < 40; i++) await a.minutos(10);
-  assert.deepEqual(a.db.alertas, ["envio_esgotado"]);
+  assert.deepEqual([a.db.pedido(id).saipos_status, a.db.pedido(id).saipos_tentativas, a.db.alertas], ["erro", 6, ["item_sem_codigo", "envio_esgotado"]]);
 });

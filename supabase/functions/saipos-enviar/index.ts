@@ -85,6 +85,7 @@ function codigoErro(j: any, bruto: string): string | null {
 
 // POST na Saipos com o token salvo. Se for recusado por token (401 ou erro 901), lê o token de novo
 // (outra chamada pode ter renovado) ou renova UMA vez: a doc avisa que muitos logins bloqueiam o /auth.
+// ok = a Saipos aceitou: HTTP 2xx e o corpo não diz status:false.
 async function saiposPost(s: Segredos, c: Credencial, caminho: string, corpo: unknown) {
   const { data } = await db.from("integracao_tokens").select("token").eq("nome", c.cacheToken).maybeSingle();
   let renovou = false;
@@ -103,14 +104,15 @@ async function saiposPost(s: Segredos, c: Credencial, caminho: string, corpo: un
     let j: any = {};
     try { j = bruto ? JSON.parse(bruto) : {}; } catch { j = {}; }
     if (j === null || typeof j !== "object") j = {};
-    const codigo = r.ok ? null : codigoErro(j, bruto);
+    const ok = r.ok && j.status !== false;
+    const codigo = ok ? null : codigoErro(j, bruto);
     const recusouToken = r.status === 401 || codigo === "901";
-    if (!recusouToken || tentativa >= 3) return { r, j, bruto, codigo };
-    await new Promise((ok) => setTimeout(ok, 300 + Math.random() * 700));
+    if (!recusouToken || tentativa >= 3) return { r, ok, j, bruto, codigo };
+    await new Promise((fim) => setTimeout(fim, 300 + Math.random() * 700));
     const { data: atual } = await db.from("integracao_tokens").select("token").eq("nome", c.cacheToken).maybeSingle();
     if (atual?.token && atual.token !== t) t = atual.token;
     else if (!renovou) { t = await novoToken(s, c); renovou = true; }
-    else return { r, j, bruto, codigo };
+    else return { r, ok, j, bruto, codigo };
   }
 }
 
@@ -125,11 +127,17 @@ async function montarItens(itens: any[]) {
       (i.detalhes.escolhas || []).forEach((e: any) => produtos.add(e.slug));
     }
   }
-  const [{ data: tams }, { data: sabs }, { data: prods }] = await Promise.all([
+  const [{ data: tams, error: eT }, { data: sabs, error: eS }, { data: prods, error: eP }] = await Promise.all([
     db.from("tamanhos").select("id, slug, codigo_saipos").in("slug", [...tamanhos]),
     db.from("sabores").select("id, slug, codigo_saipos, sabor_precos(tamanho_id, codigo_saipos)").in("slug", [...sabores]),
     db.from("produtos").select("slug, codigo_saipos").in("slug", [...produtos]),
   ]);
+  // sem o cardápio não dá para saber os códigos: não manda nada. Vira erro comum e o reprocessar tenta de novo
+  const erroLeitura = eT || eS || eP;
+  if (erroLeitura) {
+    console.error("saipos-enviar cardápio", erroLeitura.message);
+    throw new Error("Falha ao ler o cardápio no banco, nada foi enviado à Saipos. Nova tentativa automática.");
+  }
   const tamPorSlug = Object.fromEntries((tams || []).map((t) => [t.slug, t]));
   const sabPorSlug = Object.fromEntries((sabs || []).map((s) => [s.slug, s]));
   const prodPorSlug = Object.fromEntries((prods || []).map((p) => [p.slug, p]));
@@ -309,9 +317,8 @@ async function cancelar(p: any, s: Segredos) {
   const tentativa = p.saipos_cancel_tentativas || 1;
   const cred = credencial(p, s);
   try {
-    const { r, j, bruto, codigo: c } = await saiposPost(s, cred, "/cancel-order", { order_id: p.id, cod_store: cred.codStore });
-    if (!r.ok || j.status === false) {
-      const codigo = c ?? codigoErro(j, bruto);
+    const { r, ok, j, bruto, codigo } = await saiposPost(s, cred, "/cancel-order", { order_id: p.id, cod_store: cred.codStore });
+    if (!ok) {
       const jaCancelado = /j[áa] (foi |est[áa] |se encontra )?cancelad/i.test(bruto);
       // envio que ficou sem resposta e a Saipos diz que não tem o pedido: confere mais uma vez (pode ainda
       // estar entrando) e encerra. Se um evento provar depois que ele entrou, o banco volta a cancelar.
@@ -364,8 +371,13 @@ Deno.serve(async (req) => {
 
   const { pedido_id, acao = "enviar" } = await req.json().catch(() => ({}));
   if (!pedido_id) return json({ erro: "pedido_id" }, 400);
-  const { data: p, error } = await db.from("pedidos").select("*, pedido_itens(*), lojas(nome, slug, saipos_cod_store)").eq("id", pedido_id).single();
-  if (error || !p) return json({ erro: "pedido não encontrado" }, 404);
+  const { data: p, error } = await db.from("pedidos").select("*, pedido_itens(*), lojas(nome, slug, saipos_cod_store)").eq("id", pedido_id).maybeSingle();
+  if (error) {
+    // falha de leitura: nada foi enviado e o pedido segue 'enviando' (ou o cancelamento 'pendente'); a rotina de 1 min repete
+    console.error("saipos-enviar ler pedido", pedido_id, error.message);
+    return json({ erro: "Falha ao ler o pedido no banco." }, 503);
+  }
+  if (!p) return json({ erro: "pedido não encontrado" }, 404);
   if (acao === "cancelar") {
     // cancelado no próprio PDV (webhook), já cancelado lá ou nunca entrou na Saipos: nada a cancelar
     if (p.status !== "cancelado" || p.cancelado_origem === "saipos" || p.saipos_cancel_status !== "pendente") return json({ ok: true, nada_a_cancelar: true });
@@ -397,13 +409,13 @@ Deno.serve(async (req) => {
       const { error: errC } = await db.from("pedidos").update({ saipos_sem_codigo: semCodigo }).eq("id", p.id).is("saipos_sem_codigo", null);
       if (errC) console.error("saipos-enviar sem código", p.id, errC.message);
     }
-    const { r, j, bruto, codigo } = await saiposPost(s, cred, "/order", corpo);
+    const { r, ok, j, bruto, codigo } = await saiposPost(s, cred, "/order", corpo);
     const agoraIso = new Date().toISOString();
 
     // 921: a Saipos ainda está processando este order_id. Não é falha: não conta tentativa,
     // fica em 'erro' só para o reprocessar consultar de novo em 1 min (se já entrou, vem 904 = sucesso).
     // Com MAX_921 respostas dessas o pedido está preso: vai para esgotado e o banco avisa a equipe.
-    if (!r.ok && codigo === "921") {
+    if (!ok && codigo === "921") {
       const vezes = (p.saipos_921 || 0) + 1;
       const preso = vezes >= MAX_921;
       console.info("saipos-enviar 921", p.numero, vezes);
@@ -418,9 +430,9 @@ Deno.serve(async (req) => {
     }
 
     let aviso: string | null = null;
-    if (!r.ok && codigo === "904") aviso = "Já estava na Saipos (904): o envio anterior tinha entrado.";
-    else if (!r.ok && codigo && PENDENTE_NA_LOJA[codigo]) aviso = `Na Saipos, aguardando a loja ${PENDENTE_NA_LOJA[codigo]} no PDV (${codigo}).`;
-    else if (!r.ok) {
+    if (!ok && codigo === "904") aviso = "Já estava na Saipos (904): o envio anterior tinha entrado.";
+    else if (!ok && codigo && PENDENTE_NA_LOJA[codigo]) aviso = `Na Saipos, aguardando a loja ${PENDENTE_NA_LOJA[codigo]} no PDV (${codigo}).`;
+    else if (!ok) {
       const det = j.errorMessage || j.message || bruto.slice(0, 300) || "sem corpo";
       const e = new Error(`Saipos ${r.status}${codigo ? ` (${codigo})` : ""}: ${det}`) as Error & { codigo?: string | null };
       e.codigo = codigo;
