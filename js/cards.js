@@ -85,7 +85,7 @@ export function cardSabor(s, i = 99) {
       <p>${esc(descricaoCurta(s.descricao))}</p>
       <div class="rodape rodape-pizza">
         ${chips || `<span class="apartir">${s.disponivel ? '' : 'Acabou por hoje'}</span>`}
-        <a class="card-mais" href="${href}">${s.tipo === 'calzone' ? 'Observações' : 'Meio a meio ou observações'}</a>
+        <a class="card-mais" href="${href}">${s.tipo === 'calzone' || tags.includes('so-inteira') ? 'Observações' : 'Meio a meio ou observações'}</a>
       </div>
     </div>
   </article>`;

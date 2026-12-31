@@ -51,7 +51,7 @@ export const NOSSA_PIZZA = [
   ['folha', 'Massa bem hidratada', 'Massa leve e aerada, de bordas altas e miolo macio, que não pesa.'],
   ['pizza', 'Farinha italiana e San Marzano', 'Farinha de trigo italiana e tomate pelado San Marzano, de baixa acidez.'],
   ['fogo', 'Forno a lenha', 'Borda alta, macia por dentro, com as manchinhas do forno.'],
-  ['estrela', 'Pizzas salgadas, doces e calzones', 'Receitas autorais criadas pelo chef, com toque brasileiro.'],
+  ['estrela', 'Pizzas salgadas e doces', 'Receitas autorais criadas pelo chef, com toque brasileiro.'],
 ];
 
 // ------------------------------------------------------------------ eventos (estilo "4 tipos" da Coco Bambu)

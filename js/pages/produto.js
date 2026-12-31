@@ -175,11 +175,13 @@ function renderMetades() {
   const el = qs('[data-metades]');
   qs('[data-ajuda-sabor]').textContent = estado.grupo === 'calzone'
     ? 'Escolha o recheio do seu calzone.'
+    : temSoInteira() && t.max_sabores > 1
+    ? `A ${nomeCurto(D.saboresPorSlug[estado.sabores[0]].nome)} é vendida só inteira, sem meio a meio.`
     : t.max_sabores > 1
     ? `Escolha 1 sabor inteiro ou 2 sabores (meio a meio). No meio a meio cobramos o sabor de maior valor.`
     : `A ${t.nome} vai com 1 sabor. Para meio a meio, escolha a Grande.`;
-  qs('[data-contagem]').textContent = `${estado.sabores.length}/${t.max_sabores}`;
-  const slots = t.max_sabores > 1 ? ['1ª metade', '2ª metade'] : [estado.grupo === 'calzone' ? 'Recheio' : 'Sabor'];
+  qs('[data-contagem]').textContent = `${estado.sabores.length}/${maxSabores(t)}`;
+  const slots = maxSabores(t) > 1 ? ['1ª metade', '2ª metade'] : [estado.grupo === 'calzone' ? 'Recheio' : 'Sabor'];
   el.innerHTML = slots.map((rot, i) => {
     const s = estado.sabores[i] ? D.saboresPorSlug[estado.sabores[i]] : null;
     const vazio = i === 1 ? (estado.sabores.length === 1 ? 'Quer meio a meio? Escolha o 2º sabor' : 'Escolha abaixo') : 'Escolha abaixo';
@@ -202,6 +204,11 @@ function renderMetades() {
   else { delete foto.dataset.src; semFoto(foto); }
 }
 
+// sabor vendido só inteiro (ex.: Ferrara, que leva uma burrata no centro): trava o meio a meio
+const soInteira = (s) => (s?.tags || []).includes('so-inteira');
+const temSoInteira = () => estado.sabores.some((sl) => soInteira(D.saboresPorSlug[sl]));
+const maxSabores = (t) => (temSoInteira() ? 1 : t.max_sabores);
+
 function renderSabores() {
   const t = tamanhoAtual();
   const busca = (qs('[data-busca]').value || '').toLowerCase();
@@ -213,14 +220,15 @@ function renderSabores() {
     if (filtro === 'vegetariana') return s.tags?.includes('vegetariana') || s.tags?.includes('vegana');
     return true;
   }).sort((a, b) => (b.disponivel - a.disponivel) || (a.tipo === 'doce') - (b.tipo === 'doce') || a.ordem - b.ordem);
-  const cheio = estado.sabores.length >= t.max_sabores;
+  const cheio = estado.sabores.length >= maxSabores(t);
   qs('[data-lista-sabores]').innerHTML = lista.map((s) => {
     const preco = s.precos[t.slug];
     const ativo = estado.sabores.includes(s.slug);
-    const off = !s.disponivel || !preco || (cheio && !ativo);
+    const naoCombina = !ativo && estado.sabores.length > 0 && t.max_sabores > 1 && soInteira(s);
+    const off = !s.disponivel || !preco || (cheio && !ativo) || naoCombina;
     return `<button type="button" aria-pressed="${ativo}" class="sabor-item ${ativo ? 'ativo' : ''}" data-s="${esc(s.slug)}" ${off ? 'disabled' : ''}>
       ${s.imagem_url ? fotoHTML(s.imagem_url, { w: 48, cls: '' }) : `<div class="ph">${icone('pizza')}</div>`}
-      <div><b>${esc(nomeExibir(s.nome))} ${s.tipo === 'doce' ? '<span class="tag">doce</span>' : ''}${!s.disponivel ? '<span class="tag esgotado">esgotado</span>' : !preco ? '<span class="tag esgotado">não tem neste tamanho</span>' : ''}</b><small>${esc(s.descricao || '')}</small></div>
+      <div><b>${esc(nomeExibir(s.nome))} ${s.tipo === 'doce' ? '<span class="tag">doce</span>' : ''}${!s.disponivel ? '<span class="tag esgotado">esgotado</span>' : !preco ? '<span class="tag esgotado">não tem neste tamanho</span>' : soInteira(s) ? '<span class="tag">só inteira</span>' : ''}</b><small>${esc(s.descricao || '')}</small></div>
       <span class="p">${preco ? brl(preco) : ''}</span></button>`;
   }).join('') || '<p class="muted small">Nenhum sabor encontrado.</p>';
   qsa('[data-s]').forEach((b) => b.addEventListener('click', () => {

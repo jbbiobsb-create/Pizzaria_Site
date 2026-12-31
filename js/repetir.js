@@ -46,7 +46,7 @@ export async function repetirItens(itens) {
     if (it.tipo === 'pizza') {
       const t = D.tamanhosPorSlug[it.tamanho];
       const sabores = it.sabores.map((s) => D.saboresPorSlug[s]).filter(Boolean);
-      const ok = t && sabores.length && sabores.length === it.sabores.length && sabores.every((s) => s.disponivel && s.precos[t.slug]);
+      const ok = t && sabores.length && sabores.length === it.sabores.length && sabores.every((s) => s.disponivel && s.precos[t.slug] && (sabores.length === 1 || !(s.tags || []).includes('so-inteira')));
       if (!ok) { r.ignorados.push(it.nome || 'Pizza'); continue; }
       const preco = Math.max(...sabores.map((s) => Number(s.precos[t.slug])));
       const nomes = sabores.map((s) => s.nome);

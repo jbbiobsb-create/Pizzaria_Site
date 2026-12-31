@@ -1048,7 +1048,7 @@ body.modal-aberto #toast-atualizar { bottom: auto !important; top: calc(16px + e
   .hero-info { margin-top: 40px; margin-bottom: -44px; padding: 16px 20px; font-size: 14px; }
   .hero + .secao { padding-top: 76px; }
   .secao { padding: 40px 0; }
-  .atalhos { display: grid; grid-template-columns: repeat(6, 1fr); overflow: visible; margin-inline: 0; padding-inline: 0; }
+  .atalhos { display: grid; grid-template-columns: repeat(5, 1fr); overflow: visible; margin-inline: 0; padding-inline: 0; }
   .atalho { flex: none; }
   .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; background: none; border: 0; border-radius: 0; overflow: visible; }
   .card { grid-template-columns: 112px minmax(0, 1fr); border: 1px solid var(--linha); border-radius: var(--r-lg); padding: 14px 16px 14px 14px; transition: box-shadow var(--dur-2) var(--ease-std); }

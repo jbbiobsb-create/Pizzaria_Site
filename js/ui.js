@@ -1040,7 +1040,7 @@ export async function sugestoesCompleta(itens) {
 }
 
 export function tagHTML(t) {
-  const nomes = { 'mais-pedida': 'Mais pedida', novidade: 'Novidade', vegetariana: 'Vegetariana', vegana: 'Vegana', esgotado: 'Esgotado' };
+  const nomes = { 'mais-pedida': 'Mais pedida', novidade: 'Novidade', vegetariana: 'Vegetariana', vegana: 'Vegana', 'so-inteira': 'Só inteira', esgotado: 'Esgotado' };
   return `<span class="tag ${esc(t)}">${nomes[t] || esc(t)}</span>`;
 }
 
