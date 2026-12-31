@@ -179,6 +179,7 @@ export function atualizarSteppers(raiz = document) {
 }
 
 let ativado = false;
+const chipOk = new WeakMap(); // chip de tamanho mostrando "Na sacola" → {html original, timer}
 // na tela "Fechar pedido" o toast não precisa do botão "Ver sacola"
 const acaoSacola = () => (document.body.dataset.pagina === 'checkout' ? null : { rotulo: 'Ver sacola', href: 'checkout.html' });
 
@@ -201,8 +202,10 @@ export function ativarAddRapido() {
         descricao: s.nome, imagem: s.imagem_url || null, preco: Number(s.precos[t.slug]), quantidade: 1,
       });
       // feedback no próprio chip
-      const html = pizza.innerHTML; pizza.classList.add('ok'); pizza.innerHTML = `${icone('check')} <span>Na sacola</span>`;
-      setTimeout(() => { pizza.classList.remove('ok'); pizza.innerHTML = html; }, 1600);
+      // (2º toque antes de voltar: mantém o texto original guardado e só recomeça o tempo)
+      const fb = chipOk.get(pizza) || { html: pizza.innerHTML }; clearTimeout(fb.t); chipOk.set(pizza, fb);
+      pizza.classList.add('ok'); pizza.innerHTML = `${icone('check')} <span>Na sacola</span>`;
+      fb.t = setTimeout(() => { pizza.classList.remove('ok'); pizza.innerHTML = fb.html; chipOk.delete(pizza); }, 1600);
       toast(`${nomeCurto(s.nome)} ${t.nome} na sacola`, 'ok', 3200, acaoSacola());
       track('add_item', { origem: 'card', tipo: 'pizza', slug: s.slug, tamanho: t.slug });
       try { navigator.vibrate?.(10); } catch {}

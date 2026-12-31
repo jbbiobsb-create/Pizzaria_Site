@@ -49,8 +49,29 @@ export function alterarQtd(uid, delta) {
 
 export function remover(uid) { salvar(itens().filter((i) => i.uid !== uid)); }
 export function limpar() { salvar([]); }
-// volta uma lista guardada antes de remover/esvaziar ("Desfazer" do toast)
+// grava a lista inteira (preço e limite conferidos com o cardápio atual)
 export function restaurar(lista) { salvar(Array.isArray(lista) ? lista : []); }
+// "Desfazer": devolve só o que saiu, sem mexer no que mudou depois. antes = lista de antes de remover;
+// uids = o que foi removido. Volta para perto da posição antiga; se o mesmo item já voltou à sacola, soma.
+export function devolver(antes, uids) {
+  const lista = itens(); let cortou = false;
+  antes.forEach((it, pos) => {
+    if (!uids.includes(it.uid) || lista.some((i) => i.uid === it.uid)) return;
+    const igual = lista.find((i) => assinatura(i) === assinatura(it));
+    if (igual) {
+      const n = igual.quantidade + it.quantidade;
+      if (n > MAX_QTD) cortou = true;
+      igual.quantidade = Math.min(MAX_QTD, n);
+      return;
+    }
+    // entra logo depois do vizinho de cima que ainda está na sacola
+    let onde = 0;
+    for (let k = pos - 1; k >= 0; k--) { const j = lista.findIndex((i) => i.uid === antes[k].uid); if (j >= 0) { onde = j + 1; break; } }
+    lista.splice(onde, 0, it);
+  });
+  salvar(lista);
+  if (cortou) avisarLimite();
+}
 
 export function quantidadeTotal() { return itens().reduce((n, i) => n + i.quantidade, 0); }
 export function subtotal() { return itens().reduce((n, i) => n + i.preco * i.quantidade, 0); }

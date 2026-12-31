@@ -55,7 +55,7 @@ export async function validarCupom(codigo, subtotal) {
 
 export async function criarPedido(payload) {
   const { data, error } = await supabase.rpc('criar_pedido', { p: payload });
-  if (error) throw new Error(limparErro(error.message));
+  if (error) throw erroCliente(error);
   // PIN errado / saldo: o servidor devolve {ok:false, erro} sem lançar (para o contador de tentativas persistir)
   if (data && (data.ok === false || data.erro)) {
     const e = new Error(data.erro || data.motivo || 'Não foi possível concluir o pedido.');
@@ -77,10 +77,17 @@ export async function pedidosPorTelefone(telefone) {
   return data || [];
 }
 
-function limparErro(m) {
-  // mensagens do "raise exception" chegam limpas; outras a gente simplifica
-  if (!m) return 'Não foi possível concluir. Tente de novo.';
-  return m.replace(/^.*?exception:\s*/i, '');
+// Erro de RPC → erro com mensagem que o cliente pode ler. Só o "raise exception" das nossas funções (código P0001)
+// traz texto escrito para o cliente; o resto (SQL, permissão, tipo, limite do servidor) é técnico: vai para o
+// console e a tela mostra um texto geral.
+// e.rede = sem resposta confiável (conexão caiu ou 5xx): não dá para saber se a ação foi feita.
+function erroCliente(error) {
+  const rede = error.code === 'rede' || Number(error.status) >= 500;
+  const nosso = error.code === 'P0001' && error.message;
+  if (!nosso) console.error('RPC:', error.code || '', error.status || '', error.message);
+  const e = new Error(nosso ? error.message : rede ? 'Sem conexão agora. Tente de novo.' : 'Algo deu errado do nosso lado. Tente de novo em instantes ou fale com a gente no WhatsApp.');
+  e.rede = rede && !nosso; e.tecnico = !nosso;
+  return e;
 }
 
 // ---------- serviços externos (CEP e geocodificação) ----------
@@ -117,7 +124,7 @@ export async function geocodificar(end) {
 // O servidor pode recusar sem exceção ({ok:false, motivo}: pedido finalizado, limite de aparelhos, endpoint inválido) — vira erro aqui.
 export async function assinarPush(pedidoId, subscription) {
   const { data, error } = await supabase.rpc('push_assinar', { p_pedido: pedidoId, p_subscription: subscription });
-  if (error) throw new Error(limparErro(error.message));
+  if (error) throw erroCliente(error);
   if (!data || data.ok === false) {
     const e = new Error(data?.motivo || 'Não foi possível ligar os avisos.');
     e.motivo = data?.motivo || null; e.recusado = true;
@@ -128,7 +135,7 @@ export async function assinarPush(pedidoId, subscription) {
 
 export async function cancelarPush(endpoint) {
   const { error } = await supabase.rpc('push_cancelar', { p_endpoint: endpoint });
-  if (error) throw new Error(limparErro(error.message));
+  if (error) throw erroCliente(error);
   return true;
 }
 
@@ -136,27 +143,27 @@ export async function cancelarPush(endpoint) {
 // Sem PIN: só o que o checkout precisa (tem_conta, tem_pin, nível, %) — nunca o saldo.
 export async function fidelidadeResumo(telefone) {
   const { data, error } = await supabase.rpc('fidelidade_resumo', { p_telefone: soDigitos(telefone) });
-  if (error) throw new Error(limparErro(error.message));
+  if (error) throw erroCliente(error);
   return data || { ativo: false };
 }
 
 // Com PIN: saldo, nível, próximo vencimento e movimentos. Erros de PIN vêm como {ok:false, motivo, bloqueado?}.
 export async function fidelidadeSaldo(telefone, pin) {
   const { data, error } = await supabase.rpc('fidelidade_saldo', { p_telefone: soDigitos(telefone), p_pin: String(pin || '') });
-  if (error) throw new Error(limparErro(error.message));
+  if (error) throw erroCliente(error);
   return data || { ok: false, motivo: 'Não foi possível consultar agora.' };
 }
 
 // Cria o PIN provando posse do link do pedido (UUID). Só funciona se o celular ainda não tem PIN.
 export async function fidelidadeCriarPin(pedidoId, pin) {
   const { data, error } = await supabase.rpc('fidelidade_criar_pin', { p_pedido: pedidoId, p_pin: String(pin || '') });
-  if (error) throw new Error(limparErro(error.message));
+  if (error) throw erroCliente(error);
   return data || { ok: false, motivo: 'Não foi possível criar o PIN agora.' };
 }
 
 export async function fidelidadeTrocarPin(telefone, pinAtual, pinNovo) {
   const { data, error } = await supabase.rpc('fidelidade_trocar_pin', { p_telefone: soDigitos(telefone), p_pin_atual: String(pinAtual || ''), p_pin_novo: String(pinNovo || '') });
-  if (error) throw new Error(limparErro(error.message));
+  if (error) throw erroCliente(error);
   return data || { ok: false, motivo: 'Não foi possível trocar o PIN agora.' };
 }
 
@@ -166,7 +173,7 @@ let _site = null;
 export async function siteConteudo() {
   if (_site && Date.now() - _site.em < 2 * 60 * 1000) return _site.dados;
   const { data, error } = await supabase.rpc('site_conteudo');
-  if (error) throw new Error(limparErro(error.message));
+  if (error) throw erroCliente(error);
   _site = { em: Date.now(), dados: data || {} };
   return _site.dados;
 }
@@ -174,18 +181,18 @@ export async function siteConteudo() {
 // Formulários (eventos, empresas, gift card, trabalhe conosco, fale conosco). Recusa vem como {ok:false, erro}.
 export async function enviarContato(payload) {
   const { data, error } = await supabase.rpc('contato_enviar', { p: payload });
-  if (error) throw new Error(limparErro(error.message));
+  if (error) throw erroCliente(error);
   return data || { ok: false, erro: 'Não foi possível enviar agora.' };
 }
 
 export async function avaliarPedido(pedidoId, nota, comentario) {
   const { data, error } = await supabase.rpc('avaliar_pedido', { p_pedido: pedidoId, p_nota: nota, p_comentario: comentario || '' });
-  if (error) throw new Error(limparErro(error.message));
+  if (error) throw erroCliente(error);
   return data || { ok: false, erro: 'Não foi possível enviar agora.' };
 }
 
 export async function avaliacaoDoPedido(pedidoId) {
   const { data, error } = await supabase.rpc('avaliacao_do_pedido', { p_pedido: pedidoId });
-  if (error) throw new Error(limparErro(error.message));
+  if (error) throw erroCliente(error);
   return data;
 }

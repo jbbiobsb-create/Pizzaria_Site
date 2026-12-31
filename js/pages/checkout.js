@@ -1,10 +1,10 @@
 // Tela única "Fechar pedido": itens editáveis → como recebe (inline) → quem recebe → como paga → confirmar.
 // Substitui carrinho.html + checkout.html. Tudo que é opcional fica recolhido (e-mail, observações, cupom, agendar, troco).
 import { montarLayout, montarFooter, config, lojaPorSlug, hidratarIcones, entregaHTML, montarEntrega, sugestoesCompleta, fornoTexto } from '../ui.js';
-import { validarCupom, criarPedido, fidelidadeResumo, fidelidadeSaldo, carregarCardapio, pedidosPorTelefone } from '../api.js';
+import { validarCupom, criarPedido, fidelidadeResumo, fidelidadeSaldo, carregarCardapio } from '../api.js';
 import * as cart from '../cart.js';
 import { ativarAddRapido, atualizarSteppers, nomeCurto, nomeExibir, fotoHTML, sacolaTemAlcool } from '../cards.js';
-import { qs, qsa, esc, brl, toast, lerLS, gravarLS, mascaraTelefone, soDigitos, telefoneNacional, debounce, PAGAMENTOS, descPagamento, temChavePix, rotuloPagamento, horaBR, DIAS, faixaMin, track, rolarAte, whatsappLink, partesBrasilia, dataDeBrasilia, diaDaSemana, somarDias } from '../util.js';
+import { qs, qsa, esc, brl, toast, lerLS, gravarLS, mascaraTelefone, soDigitos, telefoneNacional, debounce, PAGAMENTOS, descPagamento, temChavePix, rotuloPagamento, DIAS, faixaMin, track, rolarAte, whatsappLink, partesBrasilia, dataDeBrasilia, diaDaSemana, somarDias } from '../util.js';
 import { LS } from '../config.js';
 import { regraCashback } from '../conteudo.js';
 import { icone } from '../icons.js';
@@ -33,11 +33,14 @@ if (cli.telefone) form.elements.telefone.value = mascaraTelefone(cli.telefone);
 if (cli.email) { form.elements.email.value = cli.email; qs('[data-email-detalhe]').open = true; }
 form.elements.telefone.addEventListener('input', (e) => (e.target.value = mascaraTelefone(e.target.value)));
 // nome, celular e e-mail ficam guardados enquanto o cliente digita: voltar ao cardápio no primeiro pedido não apaga
-const guardarCliente = debounce(() => {
+const guardarCliente = () => {
   const f = form.elements; const atual = lerLS(LS.cliente, {}) || {};
   gravarLS(LS.cliente, { ...atual, nome: f.nome.value.trim(), telefone: f.telefone.value, email: f.email.value.trim() || null });
-}, 400);
+};
 ['nome', 'telefone', 'email'].forEach((k) => form.elements[k].addEventListener('input', guardarCliente));
+// observações: valem só para este pedido, então ficam na sessão do checkout (apagada depois de enviar)
+if (sessao.observacoes) { form.elements.observacoes.value = sessao.observacoes; const d = form.elements.observacoes.closest('details'); if (d) d.open = true; }
+form.elements.observacoes.addEventListener('input', (e) => { sessao.observacoes = e.target.value; salvarSessao(); });
 
 const vazio = () => !cart.itens().length;
 const ajustarBarra = () => document.body.classList.toggle('tem-barra', !vazio() && matchMedia('(max-width: 900px)').matches);
@@ -120,7 +123,7 @@ function removerItem(uid, ev) {
       const p = prox && qs(`[data-uid="${CSS.escape(prox)}"] [data-rm]`);
       (p || qs('[data-titulo-itens]:not([hidden])') || qs('.vazio h2') || qs('#conteudo'))?.focus({ preventScroll: true });
     };
-    toast(`Saiu da sacola: ${nome}`, 'ok', 5000, { rotulo: 'Desfazer', focar: teclado, onClick: () => { cart.restaurar(antes); if (teclado) setTimeout(() => qs(`[data-uid="${CSS.escape(uid)}"] [data-rm]`)?.focus({ preventScroll: true }), 30); } });
+    toast(`Saiu da sacola: ${nome}`, 'ok', 5000, { rotulo: 'Desfazer', focar: teclado, onClick: () => { cart.devolver(antes, [uid]); if (teclado) setTimeout(() => qs(`[data-uid="${CSS.escape(uid)}"] [data-rm]`)?.focus({ preventScroll: true }), 30); } });
     if (!teclado) focoDepois();
   }, linha ? 150 : 0);
 }
@@ -128,7 +131,7 @@ qs('[data-limpar]').addEventListener('click', (ev) => {
   const antes = cart.itens(); if (!antes.length) return;
   const teclado = ev.detail === 0;
   cart.limpar();
-  toast('Sacola esvaziada', 'ok', 6000, { rotulo: 'Desfazer', focar: teclado, onClick: () => { cart.restaurar(antes); if (teclado) setTimeout(() => qs('[data-titulo-itens]')?.focus({ preventScroll: true }), 30); } });
+  toast('Sacola esvaziada', 'ok', 6000, { rotulo: 'Desfazer', focar: teclado, onClick: () => { cart.devolver(antes, antes.map((i) => i.uid)); if (teclado) setTimeout(() => qs('[data-titulo-itens]')?.focus({ preventScroll: true }), 30); } });
 });
 
 // ---------------------------------------------------------------
@@ -143,19 +146,24 @@ const chaves = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
 const fechadaHoje = () => !!CFG?.forcar_fechada;
 let agendaMontada = false; let avisoHorario = '';
 const fmtAgendado = (a) => (a ? `${a.slice(8, 10)}/${a.slice(5, 7)} às ${a.slice(11, 16)}` : '');
+// Horários de um dia do calendário, com a mesma conta do servidor (loja_aberta_em): a faixa do próprio dia vale das
+// "ini" às "fim"; quando fecha depois da meia-noite (fim < ini), vale das "ini" às 23:59 e das 00:00 às "fim".
+// A madrugada só aparece se a loja abriu na véspera e ainda está aberta nessa hora (o servidor aceitaria 00:30 de
+// terça olhando só a terça, mesmo com a segunda fechada).
+const emMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 function slotsDoDia(data) {
-  const faixa = CFG.horario?.[chaves[diaDaSemana(data)]]; if (!faixa) return [];
+  const faixaDe = (d) => { const f = CFG.horario?.[chaves[diaDaSemana(d)]]; return f ? f.map(emMin) : null; };
+  const faixa = faixaDe(data); if (!faixa) return [];
+  const [ini, fim] = faixa; const viraONoite = fim < ini;
+  const mins = [];
+  const vespera = somarDias(data, -1); const fv = faixaDe(vespera);
+  const vesperaFechada = fechadaHoje() && vespera === partesBrasilia().data; // "Fechar loja" vale até o fim da noite
+  if (viraONoite && fv && fv[1] < fv[0] && !vesperaFechada) for (let m = 0; m <= Math.min(fim, fv[1]); m += 15) mins.push(m);
+  // primeiro horário da noite: abertura + tempo de preparo
+  for (let m = ini + 30; m <= (viraONoite ? 1439 : Math.min(fim, 1439)); m += 15) mins.push(m);
   const minAntec = Date.now() + 40 * 60000;
-  const [ini, fim] = faixa;
-  let [h, m] = ini.split(':').map(Number); const [hf, mf] = fim.split(':').map(Number);
-  m += 30; if (m >= 60) { m -= 60; h++; } // primeiro slot: abertura + tempo de preparo
-  const out = [];
-  while (h * 60 + m <= hf * 60 + mf) {
-    const hhmm = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    if (dataDeBrasilia(`${data}T${hhmm}`).getTime() > minAntec) out.push(hhmm);
-    m += 15; if (m >= 60) { m -= 60; h++; }
-  }
-  return out;
+  return mins.map((m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`)
+    .filter((hhmm) => dataDeBrasilia(`${data}T${hhmm}`).getTime() > minAntec);
 }
 // o horário escolhido ainda vale? (antecedência, dia de hoje com a loja fechada, horário de funcionamento)
 function agendadoValido(a = sessao.agendado) {
@@ -191,7 +199,7 @@ function montarAgenda() {
   function renderHoras(restaurar) {
     hora.innerHTML = '';
     const lista = dia.value ? slotsDoDia(dia.value) : [];
-    lista.forEach((hhmm) => { const o = document.createElement('option'); o.value = hhmm; o.textContent = hhmm; hora.appendChild(o); });
+    lista.forEach((hhmm) => { const o = document.createElement('option'); o.value = hhmm; o.textContent = hhmm < '06:00' ? `${hhmm} (madrugada)` : hhmm; hora.appendChild(o); });
     const antes = restaurar ? desejado : null;
     const quer = sessao.agendado && sessao.agendado.slice(0, 10) === dia.value ? sessao.agendado.slice(11, 16) : null;
     if (!lista.length) {
@@ -524,26 +532,40 @@ async function confirmarPin() {
 // ---------------------------------------------------------------
 // Confirmar
 // ---------------------------------------------------------------
-// Pedido duplicado: cada envio ganha um id de tentativa guardado no aparelho (ses_envio). Se a internet cai
-// ou a resposta demora, o site NÃO manda tentar de novo às cegas: consulta os pedidos recentes do celular
-// (pedidos_por_telefone) e só libera o reenvio se o pedido não chegou. O payload do pedido não muda.
+// Pedido duplicado: cada envio leva uma chave (p.chave_envio) guardada no aparelho (ses_envio). Se a internet cai ou a
+// resposta demora, o mesmo pedido vai de novo com a MESMA chave: se ele já tinha chegado, o servidor devolve o pedido
+// que existe ({repetido: true}) em vez de criar outro. Conteúdo diferente ou pedido concluído = chave nova.
 const ENVIO = 'ses_envio';
 const LIMITE_ENVIO_MS = 30000;
+const VALIDADE_CHAVE_MS = 60 * 60000; // depois disso, o mesmo pedido é um pedido novo
 const caixaErro = () => qs('[data-painel-resumo] [data-erro]'); // a do resumo (a 1ª [data-erro] da página é a do endereço, escondida)
-const idTentativa = () => (crypto?.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
-const assinaturaEnvio = (pl) => JSON.stringify([telefoneNacional(pl.cliente.telefone), pl.tipo_entrega, pl.itens, pl.agendado_para, pl.pagamento]);
-const ehRede = (e) => !!e?.tempo || /failed to fetch|network|load failed|rede|fetch|HTTP 5\d\d|timeout/i.test(e?.message || '');
+// UUID v4 (crypto.randomUUID falta em navegador antigo)
+function novaChave() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+  return [...b].map((x, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + x.toString(16).padStart(2, '0')).join('');
+}
+// o que faz o pedido ser "o mesmo" (sem nome, e-mail e PIN; coordenadas ficam fora porque podem ser recalculadas)
+function assinaturaEnvio(pl) {
+  const d = pl.endereco || {};
+  return JSON.stringify([telefoneNacional(pl.cliente.telefone), pl.tipo_entrega, pl.loja,
+    [d.cep, d.rua, d.numero, d.complemento, d.bairro, d.cidade, d.referencia, d.loja_escolhida].map((x) => x || ''),
+    pl.itens, pl.agendado_para, pl.observacoes, pl.pagamento, pl.troco_para, pl.cupom, pl.usar_cashback]);
+}
+function chaveDoEnvio(pl) {
+  const assin = assinaturaEnvio(pl); const ant = lerLS(ENVIO, null);
+  const idade = Date.now() - Number(ant?.em);
+  if (ant?.chave && ant.assin === assin && idade >= 0 && idade < VALIDADE_CHAVE_MS) return ant.chave;
+  const chave = novaChave();
+  gravarLS(ENVIO, { chave, em: Date.now(), assin });
+  return chave;
+}
+const ehRede = (e) => !!(e?.tempo || e?.rede);
 function comLimite(prom, ms) {
   return new Promise((res, rej) => {
     const t = setTimeout(() => { const e = new Error('tempo esgotado'); e.tempo = true; rej(e); }, ms);
     prom.then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); rej(e); });
   });
-}
-// procura, entre os pedidos recentes do celular, um criado depois do início desta tentativa
-async function pedidoDaTentativa(t) {
-  const ps = await pedidosPorTelefone(t.tel);
-  const ultimo = lerLS(LS.ultimoPedido, null);
-  return (ps || []).find((p) => p.status !== 'cancelado' && new Date(p.criado_em).getTime() >= t.em - 60000 && String(p.numero) !== String(ultimo?.numero ?? '')) || null;
 }
 function mostrarErro(html, { tipo = 'erro', toastTxt = '' } = {}) {
   const erro = caixaErro();
@@ -559,11 +581,11 @@ const btnsConfirmar = () => [qs('[data-confirmar]'), qs('[data-confirmar-barra]'
 function travarBotoes(txt) { btnsConfirmar().forEach((b) => { b.disabled = true; b.textContent = txt; }); }
 function liberarBotoes() { enviando = false; btnsConfirmar().forEach((b) => { b.textContent = 'Confirmar pedido'; }); atualizarBarra(); }
 
-let concluido = false; let envioNoAr = null; // promessa do envio que ainda não respondeu
+let concluido = false; let envioNoAr = null; // {assin}: envio que ainda não respondeu
 function concluir(pedido, payload, e, itens) {
   if (concluido) return; concluido = true;
   localStorage.removeItem(ENVIO);
-  track('pedido_ok', { numero: pedido.numero, total: Number(pedido.total ?? total) });
+  track('pedido_ok', { numero: pedido.numero, total: Number(pedido.total ?? total), recuperado: !!pedido.repetido });
   gravarLS(LS.cliente, { nome: payload.cliente.nome, telefone: payload.cliente.telefone, email: payload.cliente.email, pagamento });
   // guarda os itens para o "Pedir de novo" (formato da sacola; revalidado contra o cardápio ao repetir)
   gravarLS(LS.ultimoPedido, {
@@ -572,23 +594,11 @@ function concluir(pedido, payload, e, itens) {
   });
   cart.limpar();
   localStorage.removeItem('ses_checkout');
-  location.href = `pedido.html?id=${pedido.id}&novo=1`;
+  location.href = `pedido.html?id=${encodeURIComponent(pedido.id)}&novo=1${pedido.repetido ? '&recuperado=1' : ''}`;
 }
-// o pedido chegou, mas a resposta se perdeu (sem o link do pedido): não reenviar; acompanhar pelo celular
-function chegouSemResposta(achado, payload) {
-  if (concluido) return; concluido = true;
-  localStorage.removeItem(ENVIO);
-  track('pedido_ok', { numero: achado.numero, recuperado: true });
-  gravarLS(LS.cliente, { nome: payload.cliente.nome, telefone: payload.cliente.telefone, email: payload.cliente.email, pagamento });
-  cart.limpar();
-  localStorage.removeItem('ses_checkout');
-  location.href = `pedido.html?achado=${encodeURIComponent(achado.numero)}&em=${encodeURIComponent(achado.criado_em || '')}`;
-}
-
 form.addEventListener('submit', async (ev) => {
   ev.preventDefault();
   if (enviando || concluido) return;
-  if (envioNoAr) { toast('Ainda esperando a resposta do envio anterior. Não precisa tocar de novo.', 'erro', 6000); return; }
   const erro = caixaErro(); erro.hidden = true; erro.className = 'aviso erro';
   const f = form.elements; const e = cart.entrega();
   const falhas = []; const invalidos = [];
@@ -646,63 +656,46 @@ form.addEventListener('submit', async (ev) => {
     pin: usarCashback ? fid.pin : null,
   };
   const assin = assinaturaEnvio(payload);
-  const tel = telefoneNacional(payload.cliente.telefone);
+  // o envio anterior, com outro conteúdo, ainda pode responder: mandar este agora viraria dois pedidos
+  if (envioNoAr && envioNoAr.assin !== assin) { toast('Ainda esperando a resposta do envio anterior. Aguarde alguns segundos.', 'erro', 6000); return; }
+  payload.chave_envio = chaveDoEnvio(payload);
   enviando = true; atualizarBarra();
-
-  // envio anterior deste mesmo pedido ficou sem resposta: confere antes de mandar de novo
-  const anterior = lerLS(ENVIO, null);
-  if (anterior && anterior.assin === assin && Date.now() - anterior.em < 15 * 60000) {
-    travarBotoes('Conferindo o pedido anterior…');
-    try {
-      const achado = await pedidoDaTentativa(anterior);
-      if (achado) { chegouSemResposta(achado, payload); return; }
-    } catch {
-      liberarBotoes();
-      mostrarErro(`<b>Sem conexão agora.</b> Ainda não sabemos se o envio anterior chegou. Para não duplicar, confira em <a href="pedido.html" style="font-weight:700;text-decoration:underline">Acompanhar pedido</a> antes de enviar de novo.${linkWhats('Olá! Tentei fazer um pedido pelo site e a internet caiu. Pode conferir se chegou?')}`, { toastTxt: 'Sem conexão. Confira se o pedido anterior chegou antes de enviar de novo.' });
-      return;
-    }
-  }
-
-  const tentativa = { id: idTentativa(), em: Date.now(), tel, assin };
-  gravarLS(ENVIO, tentativa);
   travarBotoes('Enviando pedido…');
-  track('confirmar', { tipo: e.tipo, pagamento, itens: payload.itens.length, total, agendado: !!payload.agendado_para, tentativa: tentativa.id });
+  track('confirmar', { tipo: e.tipo, pagamento, itens: payload.itens.length, total, agendado: !!payload.agendado_para, tentativa: payload.chave_envio });
   const itens = cart.itens();
-  const envio = criarPedido(payload);
-  envioNoAr = envio;
-  const soltar = () => { if (envioNoAr === envio) envioNoAr = null; };
-  envio.then(soltar, soltar); setTimeout(soltar, 90000); // conexão presa: depois de 90 s o próximo toque confere e libera
+  const enviar = () => {
+    const envio = criarPedido(payload); const noAr = { assin }; envioNoAr = noAr;
+    const soltar = () => { if (envioNoAr === noAr) envioNoAr = null; };
+    envio.then(soltar, soltar); setTimeout(soltar, 90000); // conexão presa: libera depois de 90 s
+    // resposta atrasada (depois do limite): se o pedido foi criado, segue para a página dele
+    return comLimite(envio, LIMITE_ENVIO_MS).catch((err) => { if (err.tempo) envio.then((p) => { if (vale(p)) concluir(p, payload, e, itens); }).catch(() => {}); throw err; });
+  };
+  // a chave pode devolver um pedido que já terminou (a loja cancelou, ou já foi entregue): esse não é o pedido de agora
+  const vale = (p) => p?.id && !(p.repetido && ['cancelado', 'entregue'].includes(p.status));
   try {
-    const pedido = await comLimite(envio, LIMITE_ENVIO_MS);
-    concluir(pedido, payload, e, itens);
-  } catch (err) {
-    const m = err.message || '';
-    if (ehRede(err)) {
-      // resposta lenta: se ela ainda chegar com o pedido criado, segue para a página do pedido
-      if (err.tempo) envio.then((pedido) => concluir(pedido, payload, e, itens)).catch(() => {});
+    let pedido;
+    try { pedido = await enviar(); } catch (err) {
+      if (!ehRede(err)) throw err;
+      // sem resposta: manda o mesmo pedido mais uma vez, com a mesma chave
       travarBotoes('Conferindo se o pedido chegou…');
-      try {
-        await new Promise((r) => setTimeout(r, 2500)); // dá tempo de o pedido aparecer
-        const achado = await pedidoDaTentativa(tentativa);
-        if (achado) { chegouSemResposta(achado, payload); return; }
-        if (concluido) return;
-        liberarBotoes();
-        if (err.tempo) {
-          // a resposta ainda pode chegar: ses_envio fica, e um novo toque confere antes de reenviar
-          mostrarErro(`<b>A resposta está demorando.</b> Ainda não vemos o pedido aqui. Espere alguns segundos: se ele chegar, esta tela abre o pedido sozinha. Se tocar em "Confirmar pedido", a gente confere antes de enviar, sem duplicar.${linkWhats('Olá! Estou fazendo um pedido pelo site e está demorando. Pode conferir se chegou?')}`, { toastTxt: 'A resposta está demorando. Não precisa enviar de novo ainda.' });
-          return;
-        }
-        localStorage.removeItem(ENVIO);
-        mostrarErro(`<b>O pedido não foi enviado.</b> A conexão falhou e conferimos: ele não chegou até nós. Pode tocar em "Confirmar pedido" de novo.${linkWhats('Olá! Estou tentando fazer um pedido pelo site e não está indo.')}`, { toastTxt: 'O pedido não foi enviado. Pode tentar de novo.' });
-      } catch {
-        if (concluido) return;
-        liberarBotoes(); // ses_envio fica: o próximo toque confere antes de reenviar
-        mostrarErro(`<b>A conexão caiu e não sabemos se o pedido chegou.</b> Não envie de novo ainda: confira em <a href="pedido.html" style="font-weight:700;text-decoration:underline">Acompanhar pedido</a> quando a internet voltar. Se tocar em "Confirmar pedido", a gente confere antes de enviar.${linkWhats('Olá! Tentei fazer um pedido pelo site e a internet caiu. Pode conferir se chegou?')}`, { toastTxt: 'A conexão caiu. Confira se o pedido chegou antes de enviar de novo.' });
-      }
+      await new Promise((r) => setTimeout(r, 2500));
+      if (concluido) return;
+      pedido = await enviar();
+    }
+    if (vale(pedido)) { concluir(pedido, payload, e, itens); return; }
+    if (concluido) return;
+    localStorage.removeItem(ENVIO); liberarBotoes();
+    mostrarErro(pedido?.id
+      ? `<b>O pedido #${esc(pedido.numero)}, igual a este, já foi ${pedido.status === 'cancelado' ? 'cancelado' : 'entregue'}.</b> Para fazer um pedido novo, toque em "Confirmar pedido" de novo.`
+      : `<b>Não recebemos a confirmação do pedido.</b> Confira em <a href="pedido.html" style="font-weight:700;text-decoration:underline">Acompanhar pedido</a> antes de enviar de novo.${linkWhats('Olá! Fiz um pedido pelo site e não apareceu a confirmação. Pode conferir se chegou?')}`);
+  } catch (err) {
+    if (concluido) return;
+    const m = err.message || '';
+    liberarBotoes(); // ses_envio fica: o próximo toque, com o mesmo pedido, usa a mesma chave
+    if (ehRede(err)) {
+      mostrarErro(`<b>${err.tempo ? 'A resposta está demorando' : 'A conexão caiu'} e não sabemos se o pedido chegou.</b> Quando a internet voltar, toque em "Confirmar pedido" de novo sem mudar nada: se ele já chegou, abrimos o mesmo pedido, sem duplicar.${linkWhats('Olá! Tentei fazer um pedido pelo site e a internet caiu. Pode conferir se chegou?')}`, { toastTxt: 'Não sabemos se o pedido chegou. Toque em "Confirmar pedido" de novo quando a internet voltar.' });
       return;
     }
-    localStorage.removeItem(ENVIO);
-    liberarBotoes();
     // PIN/saldo do Clube: mensagem no bloco do cashback
     if ((err.pin || /cashback|\bPIN\b/i.test(m)) && fid.usar) {
       fid.saldo = null; fid.valor = 0; fid.pin = ''; fid.erro = m;
@@ -726,7 +719,8 @@ form.addEventListener('submit', async (ev) => {
       mostrarErro(`<b>Esse pedido já chegou até nós há instantes.</b> Não precisa enviar de novo. Confira em <a href="pedido.html" style="font-weight:700;text-decoration:underline">Acompanhar pedido</a>.${linkWhats('Olá! Acabei de fazer um pedido pelo site, pode confirmar se chegou?')}`, { toastTxt: 'Esse pedido já chegou. Não precisa enviar de novo.' });
       return;
     }
-    if (/aguardando pagamento/i.test(m)) txt = `Você já tem um pedido com Pix aguardando pagamento. Pague esse pedido (${temChavePix(CFG) ? 'a chave está na página dele' : 'a chave vai pelo WhatsApp'}) ou fale com a gente no WhatsApp para liberar um pedido novo.`;
+    if (err.tecnico) txt = m;
+    else if (/aguardando pagamento/i.test(m)) txt = `Você já tem um pedido com Pix aguardando pagamento. Pague esse pedido (${temChavePix(CFG) ? 'a chave está na página dele' : 'a chave vai pelo WhatsApp'}) ou fale com a gente no WhatsApp para liberar um pedido novo.`;
     else if (/muitos pedidos|15 min/i.test(m)) txt = 'Já recebemos vários pedidos deste celular há pouco. Aguarde alguns minutos ou fale com a gente no WhatsApp.';
     else if (/não estamos recebendo/i.test(m)) { txt = 'Pausamos os pedidos para agora. Agende para outro dia.'; if (CFG) { CFG.forcar_fechada = true; CFG.aberta = false; montarAgenda(); } }
     else if (/fechad/i.test(m)) { txt = `Estamos fechados agora. ${fornoTexto(CFG)}: agende e a gente assa na hora.`; if (CFG) { CFG.aberta = false; renderQuando(); } }

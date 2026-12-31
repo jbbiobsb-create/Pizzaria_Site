@@ -15,6 +15,7 @@ montarFooter();
 const raiz = qs('[data-raiz]');
 const id = param('id');
 const novo = param('novo') === '1';
+const recuperado = param('recuperado') === '1'; // a conexão caiu no envio, mas o pedido já tinha chegado (js/pages/checkout.js)
 let timer; let ultimaAtualizacao = 0; let timerRelogio; let chaveRender = '';
 const ocupado = new Set(); // ações em andamento (ver umaVez)
 let emCurso = null; let falhasSeguidas = 0; // consulta em andamento e falhas de rede seguidas (ver carregar)
@@ -156,7 +157,7 @@ function render(p) {
     </div>` : '';
 
   raiz.innerHTML = `
-    ${novo ? `<div class="aviso ok aviso-ic" style="margin-bottom:14px">${icone('brilho')}<span><b>Pedido #${esc(p.numero)} enviado.</b> Esta página atualiza sozinha. Guarde o link. <button type="button" class="link-acao" data-salvar-link style="text-decoration:underline;font-weight:600;padding:0 4px">${icone('compartilhar')} Guardar link do pedido</button></span></div>` : ''}
+    ${novo ? `<div class="aviso ok aviso-ic" style="margin-bottom:14px">${icone('brilho')}<span><b>${recuperado ? `Seu pedido #${esc(p.numero)} já tinha chegado às ${esc(horaBR(p.criado_em))}.</b> Não precisa enviar de novo.` : `Pedido #${esc(p.numero)} enviado.</b>`} Esta página atualiza sozinha. Guarde o link. <button type="button" class="link-acao" data-salvar-link style="text-decoration:underline;font-weight:600;padding:0 4px">${icone('compartilhar')} Guardar link do pedido</button></span></div>` : ''}
     ${pixHTML}
     <div class="painel" role="status" aria-live="polite" data-status-pedido>
       <div class="status-grande">
@@ -215,7 +216,7 @@ function render(p) {
   renderAvaliacao(p);
   qs('[data-copiar]')?.addEventListener('click', () => umaVez('copiar', async () => { track('pix_copiado', { numero: p.numero }); try { await navigator.clipboard.writeText(p.pix.chave); toast('Chave Pix copiada'); } catch { toast('Selecione e copie a chave', 'erro'); } }));
   qs('[data-salvar-link]')?.addEventListener('click', () => umaVez('link', async () => {
-    const url = location.href.replace(/[?&]novo=1/, '');
+    const url = location.href.replace(/&(novo|recuperado)=1/g, '');
     try {
       if (navigator.share) await navigator.share({ title: `Pedido #${p.numero} · Sesconetto's`, url });
       else { await navigator.clipboard.writeText(url); toast('Link copiado'); }
@@ -322,10 +323,7 @@ function renderFidelidade(p, pinDigitado = []) {
 function montarBusca() {
   const cli = lerLS(LS.cliente, {});
   const ultimo = lerLS(LS.ultimoPedido);
-  // vindo do checkout: a conexão caiu depois do envio, mas o pedido chegou (sem o link dele)
-  const achado = param('achado'); const achadoEm = param('em');
   raiz.innerHTML = `
-    ${achado ? `<div class="aviso ok aviso-ic" style="margin-bottom:14px">${icone('check-circulo')}<span><b>Seu pedido #${esc(achado)} chegou${achadoEm ? ` às ${esc(horaBR(achadoEm))}` : ''}.</b> A internet caiu antes da confirmação, mas conferimos: não precisa enviar de novo. Acompanhe abaixo ou pelo WhatsApp.</span></div>` : ''}
     <div class="painel">
       <h2>Ver meu pedido</h2>
       ${ultimo ? `<a class="repetir" href="pedido.html?id=${esc(ultimo.id)}" style="margin:12px 0 16px"><div class="txt"><div class="ic">${icone('relogio')}</div><div style="min-width:0"><b>Último pedido #${esc(ultimo.numero)}</b><small>${esc(ultimo.resumo || 'Ver status e linha do tempo')}</small></div></div><span class="btn btn-sm">Ver status</span></a>` : ''}
