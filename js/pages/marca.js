@@ -117,7 +117,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
   var c = navigator.connection || {};
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || c.saveData || /2g/.test(c.effectiveType || '')) return;
   window.addEventListener('load', function () {
-    v.src = window.matchMedia('(max-width: 640px)').matches ? v.getAttribute('data-src-v') : v.getAttribute('data-src-h');
+    if (!window.matchMedia('(max-width: 640px)').matches) return; // no computador fica a foto do forno
+    v.src = v.getAttribute('data-src-v');
     v.addEventListener('playing', function () { v.classList.add('pronto'); }, { once: true });
     var p = v.play(); if (p && p.catch) p.catch(function () {});
   });

@@ -115,7 +115,7 @@ export const POSTS = [
     slug: 'confraternizacao-de-fim-de-ano-com-pizza', data: '2026-12-18', tag: 'Eventos',
     titulo: 'Confraternização de fim de ano com pizza: como funciona o Pacote Sesconetto\'s',
     resumo: 'Drink de boas-vindas, crostini, rodadas de pizza ao centro e tiramisù, com valor fechado por pessoa. Veja como reservar a festa da turma ou da equipe.',
-    img: 'img/pizza-forno.jpg',
+    img: 'img/fotos/amigos-a-mesa-com-panuozzo-e-drinks-1600.webp',
     corpo: [
       ['p', 'Dezembro chega e, com ele, a pergunta de todo grupo: onde vai ser a confra? Se a resposta é pizza, a gente já deixou tudo pronto para você só reunir o pessoal.'],
       ['h2', 'O que está incluído'],
@@ -132,7 +132,7 @@ export const POSTS = [
     slug: 'napoletana-contemporanea', data: '2026-12-11', tag: 'Nossa pizza',
     titulo: 'Napoletana contemporânea: o que é e por que a nossa massa é diferente',
     resumo: 'Fermentação de até 48 horas, 70% de hidratação, farinha Caputo e tomate San Marzano. O que cada detalhe muda na pizza que chega à sua mesa.',
-    img: 'img/hero-pizza.jpg',
+    img: 'img/fotos/pizzaiolo-abrindo-massa-napoletana-1600.webp',
     corpo: [
       ['p', 'A pizza napoletana nasceu em Nápoles e tem regras bem conhecidas. A napoletana contemporânea parte dessa tradição, mas com liberdade para criar sabores autorais. É o que a gente faz: técnica italiana com toque brasileiro.'],
       ['h2', 'O tempo é o ingrediente principal'],
@@ -165,7 +165,7 @@ export const POSTS = [
     slug: 'pizza-luca', data: '2026-11-27', tag: 'Nossa pizza',
     titulo: 'Luca: a pizza doce criada pelo João Lucas',
     resumo: 'Marshmallow, chocolate e uva, inspirada nas noites frias em família com marshmallow na fogueira. A história da doce mais querida da casa.',
-    img: 'img/pizza-calabresa.jpg',
+    img: 'img/fotos/pizza-doce-de-uva-com-brownie-1280.webp',
     corpo: [
       ['p', 'Nem toda receita da Sesconetto\'s sai da cabeça do chef. A Luca foi criada pelo João Lucas, filho do João e aprendiz de pizzaiolo.'],
       ['h2', 'Inspirada numa lembrança'],
