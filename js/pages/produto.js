@@ -89,7 +89,7 @@ function montarPizza(saborInicial) {
 
       <div class="bloco">
         <h2 class="bloco-titulo">1. Tamanho</h2>
-        <p class="ajuda">${CZ ? 'Individual serve 1 pessoa; Família serve 2 ou mais.' : 'Grande já vem marcada: 8 fatias e aceita meio a meio. A Bambina tem 4 fatias.'}</p>
+        <p class="ajuda">${CZ ? 'Individual serve 1 pessoa; Família serve 2 ou mais.' : (soInteira(sab) ? 'Grande já vem marcada, com 8 fatias. A Bambina tem 4 fatias.' : 'Grande já vem marcada: 8 fatias e aceita meio a meio. A Bambina tem 4 fatias.')}</p>
         <div class="opcoes tamanho-chips-config" data-tamanhos role="radiogroup" aria-label="Tamanho"></div>
       </div>
 
