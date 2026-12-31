@@ -123,7 +123,7 @@ async function loja() {
       servesCuisine: ['Pizza', 'Pizza napolitana'], priceRange: '$$', hasMenu: location.origin + '/cardapio',
       address: { '@type': 'PostalAddress', streetAddress: [e0.rua, e0.numero, e0.complemento].filter(Boolean).join(', '), addressLocality: e0.cidade || 'Brasília', addressRegion: e0.uf || 'DF', ...(e0.cep ? { postalCode: e0.cep } : {}), addressCountry: 'BR' },
       ...(l.lat && l.lng ? { geo: { '@type': 'GeoCoordinates', latitude: l.lat, longitude: l.lng } } : {}),
-      ...(k.whatsapp ? { telephone: '+' + String(k.whatsapp).replace(/\D/g, '') } : {}),
+      ...(info.fone || k.whatsapp ? { telephone: info.fone ? '+55 ' + info.fone.replace(/[()]/g, '') : '+' + String(k.whatsapp).replace(/\D/g, '') } : {}),
       ...(externo(reserva) ? { acceptsReservations: reserva } : { acceptsReservations: true }),
     });
     document.head.appendChild(ld);
@@ -153,7 +153,8 @@ async function loja() {
         ${info.diferenciais.length ? `<ul class="pontos">${info.diferenciais.map(([ic, t]) => `<li><span class="ic">${icone(ic)}</span><div><b>${esc(t)}</b></div></li>`).join('')}</ul>` : ''}
         <dl class="casa-dados">
           <dt>Endereço</dt><dd>${esc(enderecoCompleto(l))}</dd>
-          ${k.whatsapp ? `<dt>Telefone</dt><dd><a href="${esc(wa)}" target="_blank" rel="noopener">${esc(foneBR(k.whatsapp))}</a> (WhatsApp)</dd>` : ''}
+          ${info.fone ? `<dt>Telefone</dt><dd><a href="tel:+55${info.fone.replace(/\D/g, '')}">${esc(info.fone)}</a></dd>` : ''}
+          ${k.whatsapp ? `<dt>WhatsApp</dt><dd><a href="${esc(wa)}" target="_blank" rel="noopener">${esc(foneBR(k.whatsapp))}</a> (delivery)</dd>` : ''}
           <dt>Horário</dt><dd>${esc(horarioCurto(resumoHorario(c.horario)))}</dd>
           ${info.desde ? `<dt>Desde</dt><dd>${esc(info.desde)}</dd>` : ''}
           <dt>Pagamento</dt><dd>Cartão de crédito, débito e Pix</dd>

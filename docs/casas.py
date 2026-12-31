@@ -34,7 +34,7 @@ CASAS = [
          title="Pizzaria na Asa Sul (CLS 105) | Sesconetto's",
          desc="Sesconetto's Asa Sul: pizzaria napolitana com forno a lenha na CLS 105 Bloco B, 105 Sul. Delivery, retirada e reserva de mesa, das 18h às 23h30.",
          rua='CLS 105 Bloco B, Loja 34', bairro='Asa Sul', cep='70344-520',
-         lat=-15.8113569, lng=-47.8975066, tel='(61) 98309-9551', wa='5561983099551',
+         lat=-15.8113569, lng=-47.8975066, tel='(61) 98206-0532', wa='5561983099551',
          reserva='https://usetag.me/sesconettosnapoletana', mapa='https://maps.app.goo.gl/PcRrPHm9K6wYgx8Z6', desde='Dezembro de 2025',
          img='/img/fotos/fachada-sesconettos-105-sul-asa-sul-1600.webp', img_w=1600, img_h=1067,
          alt="Fachada amarela da Sesconetto's na 105 Sul, Asa Sul, com letreiro, arco de tijolos e flores",
@@ -44,7 +44,7 @@ CASAS = [
          title="Pizzaria no SIG, perto do Sudoeste | Sesconetto's",
          desc="Sesconetto's SIG: pizzaria napolitana com forno a lenha no SIG Quadra 8, perto do Sudoeste. Delivery, retirada e reserva de mesa, das 18h às 23h30.",
          rua='SIG Quadra 8, Lotes 2265/2275', bairro='Zona Industrial', cep='70610-480',
-         lat=-15.7953, lng=-47.9167, tel='(61) 98309-9551', wa='5561983099551',
+         lat=-15.7953, lng=-47.9167, tel='(61) 98309-9151', wa='5561983099551',
          reserva='https://usetag.me/sesconettosig', mapa='https://g.co/kgs/EPrA1ew', desde='2º semestre de 2025',
          img='/img/chef.jpg', img_w=1058, img_h=887,
          alt="Chef de boina e dólmã da Sesconetto's segurando uma pizza na tábua",
@@ -176,7 +176,8 @@ def pagina(c):
               <ul class="pontos">{dif}</ul>
               <dl class="casa-dados">
                 <dt>Endereço</dt><dd>{E(endereco(c))}</dd>
-                <dt>Telefone</dt><dd><a href="https://wa.me/{c['wa']}">{E(c['tel'])}</a> (WhatsApp)</dd>
+                <dt>Telefone</dt><dd><a href="tel:+55{''.join(filter(str.isdigit, c['tel']))}">{E(c['tel'])}</a></dd>
+                <dt>WhatsApp</dt><dd><a href="https://wa.me/{c['wa']}">({c['wa'][2:4]}) {c['wa'][4:9]}-{c['wa'][9:]}</a> (delivery)</dd>
                 <dt>Horário</dt><dd>{HORARIO_TXT}</dd>
                 <dt>Desde</dt><dd>{E(c['desde'])}</dd>
                 <dt>Pagamento</dt><dd>Cartão de crédito, débito e Pix</dd>

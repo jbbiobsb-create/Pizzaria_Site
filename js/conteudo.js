@@ -103,19 +103,19 @@ export const IMPRENSA = [
 // ------------------------------------------------------------------ cada casa (página da unidade, como /unidades/… da Coco Bambu)
 export const CASAS = {
   'asa-sul': {
-    titulo: 'Sesconetto\'s Asa Sul', desde: 'Dezembro de 2025', img: 'img/fotos/fachada-sesconettos-105-sul-asa-sul-1600.webp',
+    fone: '(61) 98206-0532', titulo: 'Sesconetto\'s Asa Sul', desde: 'Dezembro de 2025', img: 'img/fotos/fachada-sesconettos-105-sul-asa-sul-1600.webp',
     alt: 'Fachada amarela da Sesconetto\'s na 105 Sul, Asa Sul, com letreiro, arco de tijolos e flores',
     texto: 'A nossa casa mais nova fica na CLS 105 Bloco B, na Asa Sul. Salão amplo e bem iluminado, com área externa.',
     diferenciais: [['folha', 'Área externa'], ['moto', 'Delivery e retirada'], ['brinde', 'Pacote para grupos de 15 a 30 pessoas']],
   },
   sig: {
-    titulo: 'Sesconetto\'s SIG', desde: '2º semestre de 2025', img: 'img/chef.jpg',
+    fone: '(61) 98309-9151', titulo: 'Sesconetto\'s SIG', desde: '2º semestre de 2025', img: 'img/chef.jpg',
     alt: 'Chef de boina e dólmã da Sesconetto\'s segurando uma pizza na tábua',
     texto: 'No SIG Quadra 8, perto do Sudoeste. É a casa da Vivência Sesconetto\'s, o curso em que o chef ensina a massa e o forno.',
     diferenciais: [['chef', 'Sede da Vivência Sesconetto\'s'], ['moto', 'Delivery e retirada'], ['brinde', 'Pacote para grupos de 15 a 30 pessoas']],
   },
   'vicente-pires': {
-    titulo: 'Sesconetto\'s Vicente Pires', desde: 'Fevereiro de 2022', img: 'img/pizza-forno.jpg',
+    fone: '(61) 98220-5432', titulo: 'Sesconetto\'s Vicente Pires', desde: 'Fevereiro de 2022', img: 'img/pizza-forno.jpg',
     alt: 'Fatia de pizza com tomatinhos e mussarela de búfala erguida da travessa, queijo puxando',
     texto: 'A primeira casa, onde tudo começou com oito lugares e móveis da família, e que cresceu junto com os clientes.',
     diferenciais: [['casa', 'A primeira Sesconetto\'s'], ['moto', 'Delivery e retirada'], ['brinde', 'Pacote para grupos de 15 a 40 pessoas']],
