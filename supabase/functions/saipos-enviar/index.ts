@@ -19,17 +19,41 @@ function partes(codigo: string | null | undefined) {
   return { item: item || null, choice: choice || null };
 }
 
-// Cada login novo invalida o token anterior, então o token fica salvo e é reaproveitado.
-async function novoToken(s: Segredos) {
+// Na Saipos cada integração (app + loja) tem o próprio idPartner, e o token vale para aquela loja.
+// Com SAIPOS_ID_PARTNER_<SLUG> no Vault (ex.: SAIPOS_ID_PARTNER_ASA_SUL; SAIPOS_SECRET_<SLUG> se a senha também for
+// outra) o pedido usa a credencial da própria loja. Sem isso, a global.
+type Credencial = { idPartner: string; secret: string; cacheToken: string; codStore: string };
+function credencial(p: any, s: Segredos): Credencial {
+  const global = { idPartner: s.SAIPOS_ID_PARTNER, secret: s.SAIPOS_SECRET, cacheToken: "saipos" };
+  const proprio = p.lojas?.saipos_cod_store as string | null | undefined;
+  const sufixo = String(p.lojas?.slug || "").toUpperCase().replace(/[^A-Z0-9]+/g, "_");
+  const idProprio = sufixo ? s[`SAIPOS_ID_PARTNER_${sufixo}`] : undefined;
+  if (!proprio) {
+    // sem COD. LOJA próprio o pedido vai para a loja padrão: o token também tem de ser o dela
+    if (idProprio) console.warn(`saipos: SAIPOS_ID_PARTNER_${sufixo} ignorado, falta lojas.saipos_cod_store`);
+    return { ...global, codStore: s.SAIPOS_COD_STORE };
+  }
+  if (!idProprio) {
+    if (proprio !== s.SAIPOS_COD_STORE) console.warn(`saipos: loja ${sufixo} com COD. LOJA próprio e idPartner global (falta SAIPOS_ID_PARTNER_${sufixo})`);
+    return { ...global, codStore: proprio };
+  }
+  return {
+    idPartner: idProprio, secret: s[`SAIPOS_SECRET_${sufixo}`] || s.SAIPOS_SECRET, codStore: proprio,
+    cacheToken: idProprio === s.SAIPOS_ID_PARTNER ? "saipos" : `saipos:${idProprio}`,
+  };
+}
+
+// Cada login novo invalida o token anterior, então o token fica salvo (um por idPartner) e é reaproveitado.
+async function novoToken(s: Segredos, c: Credencial) {
   const r = await fetch(`${s.SAIPOS_BASE_URL}/auth`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ idPartner: s.SAIPOS_ID_PARTNER, secret: s.SAIPOS_SECRET }),
+    body: JSON.stringify({ idPartner: c.idPartner, secret: c.secret }),
     signal: AbortSignal.timeout(15000),
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.token) throw new Error(`Falha no login Saipos (${r.status}): ${JSON.stringify(j)}`);
-  await db.from("integracao_tokens").upsert({ nome: "saipos", token: j.token, atualizado_em: new Date().toISOString() });
+  await db.from("integracao_tokens").upsert({ nome: c.cacheToken, token: j.token, atualizado_em: new Date().toISOString() });
   return j.token as string;
 }
 
@@ -38,6 +62,7 @@ async function novoToken(s: Segredos) {
 // e, por último, no texto em português da descrição.
 const NOMES_ERRO: Record<string, string> = {
   AUTHENTICATION: "901", INVALID_DATA: "902", ORDER_ALREADY_EXISTS: "904", COD_STORE_NOT_FOUND: "906",
+  SALE_WITHOU_ORDER_ID: "914",   // (sic) é assim na doc
   SAIPOS_AUTHORIZATION_REQUIRED: "917", INVALID_ORDER: "919", NO_CASHIER_OPEN: "920", ALREADY_PROCESSING: "921",
   VALUE_TOO_LONG: "922", BAD_ADDRESS: "923", BAD_PHONE: "924", SAIPOS_BAD_GATEWAY: "925",
   SAIPOS_INTERNAL_SERVER_ERROR: "925", MORE_THAN_ONE_CASHIER: "926", CITY_NOT_FOUND: "927",
@@ -46,7 +71,7 @@ const NOMES_ERRO: Record<string, string> = {
   ORDER_NOT_IMPORTED_BY_RESTAURANT: "938", CONTINGENCY: "950",
 };
 const TEXTOS_ERRO: [RegExp, string][] = [
-  [/j[áa] importado/i, "904"], [/sendo processado/i, "921"], [/muito antigo/i, "937"], [/sem caixa aberto/i, "920"],
+  [/j[áa] importado/i, "904"], [/n[ãa]o existe pedido com esse identificador/i, "914"], [/sendo processado/i, "921"], [/muito antigo/i, "937"], [/sem caixa aberto/i, "920"],
 ];
 function codigoErro(j: any, bruto: string): string | null {
   const campos = [j?.errorCode, j?.error_code, j?.code, j?.codigo, j?.error?.code, j?.errors?.[0]?.code, j?.data?.code];
@@ -60,15 +85,15 @@ function codigoErro(j: any, bruto: string): string | null {
 
 // POST na Saipos com o token salvo. Se for recusado por token (401 ou erro 901), lê o token de novo
 // (outra chamada pode ter renovado) ou renova UMA vez: a doc avisa que muitos logins bloqueiam o /auth.
-async function saiposPost(s: Segredos, caminho: string, corpo: unknown) {
-  const { data } = await db.from("integracao_tokens").select("token").eq("nome", "saipos").maybeSingle();
+async function saiposPost(s: Segredos, c: Credencial, caminho: string, corpo: unknown) {
+  const { data } = await db.from("integracao_tokens").select("token").eq("nome", c.cacheToken).maybeSingle();
   let renovou = false;
   let t = data?.token as string | undefined;
-  if (!t) { t = await novoToken(s); renovou = true; }
+  if (!t) { t = await novoToken(s, c); renovou = true; }
   for (let tentativa = 1; ; tentativa++) {
     const r = await fetch(`${s.SAIPOS_BASE_URL}${caminho}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: t },
+      headers: { "Content-Type": "application/json", Authorization: String(t) },
       body: JSON.stringify(corpo),
       // sem resposta em 15 s: conta como erro; o reenvio automático tenta de novo e, se a Saipos
       // já tinha importado, responde 904 e o pedido fica como enviado (não duplica)
@@ -82,9 +107,9 @@ async function saiposPost(s: Segredos, caminho: string, corpo: unknown) {
     const recusouToken = r.status === 401 || codigo === "901";
     if (!recusouToken || tentativa >= 3) return { r, j, bruto, codigo };
     await new Promise((ok) => setTimeout(ok, 300 + Math.random() * 700));
-    const { data: atual } = await db.from("integracao_tokens").select("token").eq("nome", "saipos").maybeSingle();
+    const { data: atual } = await db.from("integracao_tokens").select("token").eq("nome", c.cacheToken).maybeSingle();
     if (atual?.token && atual.token !== t) t = atual.token;
-    else if (!renovou) { t = await novoToken(s); renovou = true; }
+    else if (!renovou) { t = await novoToken(s, c); renovou = true; }
     else return { r, j, bruto, codigo };
   }
 }
@@ -109,7 +134,9 @@ async function montarItens(itens: any[]) {
   const sabPorSlug = Object.fromEntries((sabs || []).map((s) => [s.slug, s]));
   const prodPorSlug = Object.fromEntries((prods || []).map((p) => [p.slug, p]));
 
-  return itens.map((i) => {
+  // itens e opções sem codigo_saipos: seguem com o nosso slug, mas são listados para conferência
+  const faltando = new Set<string>();
+  const lista = itens.map((i) => {
     const d = i.detalhes || {};
     if (i.tipo === "pizza") {
       const tam = tamPorSlug[d.tamanho];
@@ -120,8 +147,10 @@ async function montarItens(itens: any[]) {
         const cod = sab?.sabor_precos?.find((p: any) => p.tamanho_id === tam?.id)?.codigo_saipos || sab?.codigo_saipos;
         const p = partes(cod);
         itemCod ??= p.item;
+        if (!p.choice) faltando.add(s.nome);
         return { integration_code: p.choice || s.slug, desc_item_choice: fracao + s.nome, aditional_price: 0, quantity: 1, notes: "" };
       });
+      if (!itemCod && !tam?.codigo_saipos) faltando.add(d.tamanho_nome || d.tamanho);
       return {
         integration_code: itemCod || tam?.codigo_saipos || d.tamanho,
         desc_item: i.nome,
@@ -132,6 +161,8 @@ async function montarItens(itens: any[]) {
       };
     }
     const p = partes(prodPorSlug[d.slug]?.codigo_saipos);
+    if (!p.item) faltando.add(i.nome);
+    for (const e of d.escolhas || []) if (!prodPorSlug[e.slug]?.codigo_saipos) faltando.add(e.nome);
     const choice_items = [
       ...(p.choice ? [{ integration_code: p.choice, desc_item_choice: i.nome, aditional_price: 0, quantity: 1, notes: "" }] : []),
       ...(d.escolhas || []).map((e: any) => ({
@@ -148,6 +179,9 @@ async function montarItens(itens: any[]) {
       choice_items,
     };
   });
+  const nomes = [...faltando];
+  const semCodigo = nomes.length ? (nomes.slice(0, 5).join(", ") + (nomes.length > 5 ? ` e mais ${nomes.length - 5}` : "")) : null;
+  return { itens: lista, semCodigo };
 }
 
 const brl = (v: number) => "R$ " + n(v).toFixed(2).replace(".", ",");
@@ -188,12 +222,8 @@ async function chaveConfere(recebida: string | null, esperada: string): Promise<
   return diff === 0;
 }
 
-// código da loja no canal Saipos: o da loja do pedido, senão o padrão do Vault
-function codLoja(p: any, s: Segredos) {
-  return p.lojas?.saipos_cod_store || s.SAIPOS_COD_STORE;
-}
-
-async function montarPedido(p: any, s: Segredos) {
+async function montarPedido(p: any, cred: Credencial) {
+  const { itens, semCodigo } = await montarItens(p.pedido_itens || []);
   const e = p.endereco || {};
   const entrega = p.tipo_entrega === "entrega";
   // Pix pago depois: a hora do pagamento é quando o pedido passa a valer (evita o 937 "pedido antigo")
@@ -203,6 +233,8 @@ async function montarPedido(p: any, s: Segredos) {
   const notas = [
     // critério de homologação: data e hora do agendamento nas observações
     p.agendado_para ? `AGENDADO PARA ${dataHoraBR(p.agendado_para)}` : null,
+    // o PDV não reconhece esses itens pelo código: quem recebe precisa conferir pelo nome
+    semCodigo ? `ITEM SEM CÓDIGO SAIPOS: ${semCodigo}` : null,
     // sem código próprio na Saipos, o pedido cai no PDV padrão: avisa qual loja atende
     p.lojas?.nome && !p.lojas?.saipos_cod_store ? `LOJA: ${p.lojas.nome.toUpperCase()}` : null,
     p.observacoes,
@@ -216,7 +248,7 @@ async function montarPedido(p: any, s: Segredos) {
   const pedido: Record<string, unknown> = {
     order_id: p.id,
     display_id: String(p.numero),
-    cod_store: codLoja(p, s),
+    cod_store: cred.codStore,
     created_at: new Date(inicio).toISOString(),
     notes: notas,
     total_increase: 0,
@@ -235,7 +267,7 @@ async function montarPedido(p: any, s: Segredos) {
       scheduled: !!p.agendado_para,
       delivery_date_time: new Date(previsao).toISOString(),
     },
-    items: await montarItens(p.pedido_itens || []),
+    items: itens,
     payment_types: pagamento(p),
   };
   if (entrega) {
@@ -252,7 +284,7 @@ async function montarPedido(p: any, s: Segredos) {
       ...(e.lat && e.lng ? { coordinates: { latitude: Number(e.lat), longitude: Number(e.lng) } } : {}),
     };
   }
-  return pedido;
+  return { pedido, semCodigo };
 }
 
 // Códigos que a doc marca como "tratamento interno": a Saipos segura o pedido e importa sozinha
@@ -264,20 +296,43 @@ const PENDENTE_NA_LOJA: Record<string, string> = {
 const DEFINITIVOS = new Set(["902", "906", "917", "919", "922", "923", "924", "927", "930", "935", "936", "937"]);
 const MAX_TENTATIVAS = 6;
 
+const MAX_CANCELAMENTOS = 4;
+// respostas 921 seguidas (1 por minuto) antes de avisar a equipe
+const MAX_921 = 10;
+
+// O banco (0021) marca o pedido como saipos_cancel_status = 'pendente', conta as tentativas e repete.
+// Aqui só se chama a Saipos e se grava o resultado, sempre condicionado a 'pendente': se o webhook
+// confirmar o cancelamento nesse meio tempo ('feito'), a resposta atrasada não estraga nada.
 async function cancelar(p: any, s: Segredos) {
+  const gravar = (patch: Record<string, unknown>) =>
+    db.from("pedidos").update(patch).eq("id", p.id).eq("saipos_cancel_status", "pendente");
+  const tentativa = p.saipos_cancel_tentativas || 1;
+  const cred = credencial(p, s);
   try {
-    const { r, j, bruto, codigo } = await saiposPost(s, "/cancel-order", { order_id: p.id, cod_store: codLoja(p, s) });
+    const { r, j, bruto, codigo: c } = await saiposPost(s, cred, "/cancel-order", { order_id: p.id, cod_store: cred.codStore });
     if (!r.ok || j.status === false) {
-      throw new Error(`Saipos ${r.status}${codigo ? ` (${codigo})` : ""}: ${j.errorMessage || j.message || bruto.slice(0, 300) || "sem corpo"}`);
+      const codigo = c ?? codigoErro(j, bruto);
+      const jaCancelado = /j[áa] (foi |est[áa] |se encontra )?cancelad/i.test(bruto);
+      // envio que ficou sem resposta e a Saipos diz que não tem o pedido: confere mais uma vez (pode ainda
+      // estar entrando) e encerra. Se um evento provar depois que ele entrou, o banco volta a cancelar.
+      const naoExiste = codigo === "914" || codigo === "938";
+      if (naoExiste && p.saipos_status !== "enviado" && tentativa >= 2) {
+        const { error } = await gravar({ saipos_cancel_status: null, saipos_erro: "Pedido cancelado. A Saipos confirmou que ele não entrou no PDV." })
+          .in("saipos_status", ["erro", "enviando"]);
+        if (error) console.error("saipos-cancelar gravar", p.id, error.message);
+        return json({ ok: true, nao_estava_na_saipos: true });
+      }
+      if (!jaCancelado) throw new Error(`Saipos ${r.status}${codigo ? ` (${codigo})` : ""}: ${j.errorMessage || j.message || bruto.slice(0, 300) || "sem corpo"}`);
     }
-    await db.from("pedidos").update({ saipos_erro: null }).eq("id", p.id);
+    // cancelou, então estava lá: 'enviado' + 'feito'
+    const { error } = await gravar({ saipos_cancel_status: "feito", saipos_erro: null, ...(p.saipos_status !== "manual" ? { saipos_status: "enviado" } : {}) });
+    if (error) console.error("saipos-cancelar gravar", p.id, error.message);   // segue pendente: a rotina repete
     return json({ ok: true, cancelado: true });
   } catch (err) {
-    const tentativas = (p.saipos_cancel_tentativas || 0) + 1;
-    const msg = `Cancelamento na Saipos falhou (tentativa ${tentativas}): ${String((err as Error)?.message || err)}`.slice(0, 1000);
+    const msg = `Cancelamento na Saipos falhou (tentativa ${tentativa}): ${String((err as Error)?.message || err)}`.slice(0, 1000);
     console.error("saipos-cancelar", p.id, msg);
     // o reprocessar tenta de novo em 2, 4 e 8 min; depois disso a equipe recebe o aviso
-    await db.from("pedidos").update({ saipos_erro: msg, saipos_cancel_tentativas: tentativas }).eq("id", p.id);
+    await gravar({ saipos_erro: msg, ...(tentativa >= MAX_CANCELAMENTOS ? { saipos_cancel_status: "esgotado" } : {}) });
     return json({ ok: false, erro: msg }, 502);
   }
 }
@@ -309,11 +364,11 @@ Deno.serve(async (req) => {
 
   const { pedido_id, acao = "enviar" } = await req.json().catch(() => ({}));
   if (!pedido_id) return json({ erro: "pedido_id" }, 400);
-  const { data: p, error } = await db.from("pedidos").select("*, pedido_itens(*), lojas(nome, saipos_cod_store)").eq("id", pedido_id).single();
+  const { data: p, error } = await db.from("pedidos").select("*, pedido_itens(*), lojas(nome, slug, saipos_cod_store)").eq("id", pedido_id).single();
   if (error || !p) return json({ erro: "pedido não encontrado" }, 404);
   if (acao === "cancelar") {
-    // cancelado no próprio PDV (webhook) ou nunca entrou na Saipos: nada a cancelar lá
-    if (p.cancelado_origem === "saipos" || p.saipos_status !== "enviado") return json({ ok: true, nada_a_cancelar: true });
+    // cancelado no próprio PDV (webhook), já cancelado lá ou nunca entrou na Saipos: nada a cancelar
+    if (p.status !== "cancelado" || p.cancelado_origem === "saipos" || p.saipos_cancel_status !== "pendente") return json({ ok: true, nada_a_cancelar: true });
     return cancelar(p, s);
   }
   // só envia o que está liberado para envio. 'enviado' (já está no PDV), 'manual' (a equipe lançou à mão)
@@ -322,22 +377,43 @@ Deno.serve(async (req) => {
   if (p.saipos_status !== "enviando") return json({ ok: true, nao_enviado: p.saipos_status ?? "sem liberação" });
   // cancelado antes de ir para o PDV: não envia
   if (p.status === "cancelado") {
-    await gravarFalha(p.id, { saipos_erro: "Pedido cancelado antes do envio à Saipos (não foi enviado)." });
+    if ((p.saipos_tentativas || 0) > 0 || (p.saipos_921 || 0) > 0) {
+      // um envio anterior pode ter entrado: o cancelamento continua pendente e a rotina o manda em 3 min
+      await gravarFalha(p.id, { saipos_status: "erro", saipos_erro: "Pedido cancelado antes do reenvio. Um envio anterior pode ter entrado: o cancelamento vai para a Saipos." });
+    } else {
+      await gravarFalha(p.id, { saipos_cancel_status: null, saipos_erro: "Pedido cancelado antes do envio à Saipos (não foi enviado)." });
+    }
     return json({ ok: true, nao_enviado: "cancelado" });
   }
 
   const tentativas = (p.saipos_tentativas || 0) + 1;
   let corpo: unknown = null;
   try {
-    corpo = await montarPedido(p, s);
-    const { r, j, bruto, codigo } = await saiposPost(s, "/order", corpo);
+    const cred = credencial(p, s);
+    const { pedido, semCodigo } = await montarPedido(p, cred);
+    corpo = pedido;
+    if (semCodigo && !p.saipos_sem_codigo) {
+      // grava uma vez por pedido (o banco avisa a equipe); não mexe no status nem no erro do envio
+      const { error: errC } = await db.from("pedidos").update({ saipos_sem_codigo: semCodigo }).eq("id", p.id).is("saipos_sem_codigo", null);
+      if (errC) console.error("saipos-enviar sem código", p.id, errC.message);
+    }
+    const { r, j, bruto, codigo } = await saiposPost(s, cred, "/order", corpo);
     const agoraIso = new Date().toISOString();
 
     // 921: a Saipos ainda está processando este order_id. Não é falha: não conta tentativa,
     // fica em 'erro' só para o reprocessar consultar de novo em 1 min (se já entrou, vem 904 = sucesso).
+    // Com MAX_921 respostas dessas o pedido está preso: vai para esgotado e o banco avisa a equipe.
     if (!r.ok && codigo === "921") {
-      console.info("saipos-enviar 921", p.numero);
-      await gravarFalha(p.id, { saipos_status: "erro", saipos_erro: "A Saipos ainda está processando este pedido (921). Nova verificação automática em 1 min." });
+      const vezes = (p.saipos_921 || 0) + 1;
+      const preso = vezes >= MAX_921;
+      console.info("saipos-enviar 921", p.numero, vezes);
+      await gravarFalha(p.id, {
+        saipos_status: "erro", saipos_921: vezes,
+        saipos_erro: preso
+          ? `A Saipos respondeu ${vezes} vezes que ainda está processando este pedido (921). Confira no PDV se ele entrou; se não entrou, lance à mão.`
+          : "A Saipos ainda está processando este pedido (921). Nova verificação automática em 1 min.",
+        ...(preso ? { saipos_tentativas: Math.max(p.saipos_tentativas || 0, MAX_TENTATIVAS) } : {}),
+      });
       return json({ ok: true, em_processamento: true });
     }
 
@@ -357,6 +433,7 @@ Deno.serve(async (req) => {
       saipos_enviado_em: agoraIso,
       saipos_erro: aviso,
       saipos_tentativas: tentativas,
+      saipos_921: 0,
     };
     if (sale) patch.saipos_sale_number = sale;   // no 904 não vem número: mantém o que já houver
     const gravou = await gravarSucesso(p, patch, sale);
@@ -364,12 +441,7 @@ Deno.serve(async (req) => {
     const c = corpo as Record<string, unknown>;
     console.info("saipos-enviar ok", JSON.stringify({ pedido: p.numero, codigo, sale_number: sale, total_amount: c.total_amount, total_discount: c.total_discount, gravou }));
     if (!gravou) return json({ ok: true, duplicado_manual: true }, 200);
-    // cancelado enquanto o envio estava em andamento: cancela também no PDV
-    const { data: agora } = await db.from("pedidos").select("*, lojas(nome, saipos_cod_store)").eq("id", p.id).single();
-    if (agora?.status === "cancelado" && agora?.cancelado_origem !== "saipos") {
-      console.info("saipos-enviar cancelado durante o envio", p.numero);
-      return cancelar(agora, s);
-    }
+    // cancelado enquanto o envio estava em andamento: ao gravar 'enviado' o próprio banco dispara o cancelamento (0021)
     return json({ ok: true, saipos: j, codigo });
   } catch (err) {
     const codigo = (err as { codigo?: string | null })?.codigo ?? null;
