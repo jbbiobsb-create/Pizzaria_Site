@@ -2,8 +2,8 @@
 // bottom sheets (entrega/retirada, upsell) com puxador, arraste para fechar e rodapé fixo.
 import { ligarMovimento } from './movimento.js';
 import * as cart from './cart.js';
-import { carregarCardapio, buscarCep, geocodificar, calcularEntrega } from './api.js';
-import { brl, esc, qs, qsa, mascaraCep, resumoHorario, whatsappLink, soDigitos, toast, lerLS, gravarLS, faixaMin, debounce, track, partesBrasilia } from './util.js';
+import { carregarCardapio, buscarCep, calcularEntrega } from './api.js';
+import { brl, esc, qs, qsa, mascaraCep, resumoHorario, whatsappLink, soDigitos, toast, lerLS, gravarLS, faixaMin, track, partesBrasilia, prepararToast, horarioCurto } from './util.js';
 import { LS } from './config.js';
 import { icone, hidratarIcones } from './icons.js';
 import { iniciarPWA } from './pwa.js';
@@ -28,10 +28,16 @@ export function lojaPorSlug(c, slug) {
   const ls = c?.lojas || [];
   return ls.find((l) => l.slug === slug) || ls.find((l) => l.principal) || ls[0] || null;
 }
+// endereço completo e padronizado (NAP), igual a enderecoCompleto de js/institucional.js:
+// "CLS 105 Bloco B, Asa Sul, Brasília - DF, 70344-520" (sem " - " entre número e complemento)
 export function enderecoLoja(l) {
   const e = l?.endereco || {};
-  return [e.rua, e.numero].filter(Boolean).join(', ') + (e.complemento ? ' - ' + e.complemento : '') + (e.bairro ? `, ${e.bairro}` : '');
+  const linha = [e.rua, e.numero, e.complemento].map((x) => String(x || '').trim()).filter(Boolean).join(', ');
+  return [linha, e.bairro, [e.cidade, e.uf].filter(Boolean).join(' - '), e.cep].filter(Boolean).join(', ');
 }
+// página de cada casa (as 3 têm página própria; outra loja cai na página genérica). Igual a urlCasa de js/institucional.js
+const CASAS_ESTATICAS = ['vicente-pires', 'asa-sul', 'sig'];
+export const urlCasa = (slug) => (CASAS_ESTATICAS.includes(slug) ? `/pizzaria-${slug}` : `/loja?l=${encodeURIComponent(slug)}`);
 
 // ------------------------------------------------------------------
 // Layout
@@ -67,7 +73,7 @@ export function montarLayout({ pagina = '', subheader = true, sacola = true, mod
   const header = `
   <header class="header${site ? ' header-site' : ''}">
     <div class="container">
-      <a href="index.html" class="logo"><picture><source type="image/webp" srcset="img/logo-96.webp"><img src="img/logo.jpg" alt="${esc(nome)}" width="40" height="40" decoding="async"></picture><span>${esc(nome)}</span></a>
+      <a href="index.html" class="logo" aria-label="${esc(nome)}, página inicial"><picture><source type="image/webp" srcset="img/logo-escuro-128.webp 128w, img/logo-escuro-192.webp 192w, img/logo-escuro-256.webp 256w" sizes="40px"><img src="img/logo.jpg" alt="" width="40" height="40" decoding="async"></picture><span>${esc(nome)}</span></a>
       <nav class="nav" aria-label="${site ? 'Site' : 'Delivery'}">${nav.map(link).join('')}</nav>
       ${subheader ? `<button type="button" class="pill-end pill-topo" data-abrir-entrega>${icone('pin')}<span data-endereco-txt>Informar endereço</span>${icone('chevron-baixo', 'chevron')}</button>` : ''}
       <div class="header-right">
@@ -96,7 +102,8 @@ export function montarLayout({ pagina = '', subheader = true, sacola = true, mod
   document.body.insertAdjacentHTML('afterbegin', header);
   const skip = qs('.skip-link'); if (skip) document.body.prepend(skip);
   document.body.insertAdjacentHTML('beforeend', tabbar + menuSiteHTML(pagina) + (site ? '' : barraSacolaHTML() + modalEntregaHTML()));
-  qsa('[data-abrir-menu]').forEach((b) => b.addEventListener('click', () => abrirModal('menu-site')));
+  qsa('[data-abrir-menu]').forEach((b) => b.addEventListener('click', () => { montarPostsMenu(); abrirModal('menu-site'); }));
+  prepararToast(); // região "live" do toast já no carregamento (leitor de tela lê a 1ª mensagem)
   if (site) { const s = qs('[data-sacola-site]'); const mostrar = () => { if (s) s.hidden = !cart.itens().length; }; mostrar(); cart.onChange(mostrar); }
   hidratarIcones();
   atualizarBadge();
@@ -154,7 +161,7 @@ function observarFixos() {
 
 export function montarFooter() {
   config().then((c) => {
-    const lojas = (c.lojas || []).map((l) => `<p><b>${esc(l.nome)}</b>: ${esc(enderecoLoja(l))}</p>`).join('');
+    const lojas = (c.lojas || []).map((l) => `<p><a href="${esc(urlCasa(l.slug))}"><b>${esc(l.nome)}</b></a>: ${esc(enderecoLoja(l))}</p>`).join('');
     const nomes = (c.lojas || []).map((l) => l.nome);
     const inst = c.institucional || {};
     const https = (u) => (/^https:\/\/[^\s"'<>]+$/i.test(String(u || '').trim()) ? String(u).trim() : '');
@@ -225,7 +232,8 @@ export function montarFooter() {
 let nBadge = -1;
 // aviso de cookies no rodapé (como no site da Coco Bambu). O site só usa armazenamento essencial; a escolha fica guardada.
 function avisoCookies() {
-  if (lerLS('ses_cookies', null) || qs('.aviso-cookies')) return;
+  // no "Fechar pedido" o aviso cobria o campo do celular: lá ele não aparece (aparece na próxima página)
+  if (lerLS('ses_cookies', null) || qs('.aviso-cookies') || PAGINA === 'checkout') return;
   document.body.insertAdjacentHTML('beforeend', `
     <div class="aviso-cookies" role="region" aria-label="Aviso de cookies">
       <p>Usamos só o armazenamento essencial do navegador para guardar sua sacola e deixar o site rápido. <a href="cookies.html">Política de cookies</a></p>
@@ -285,10 +293,32 @@ function minutosParaFechar(c) {
   const b = partesBrasilia();
   return hf * 60 + mf - (b.hora * 60 + b.min);
 }
-// próxima abertura ("18:00" de hoje ou o próximo dia com horário)
-export function proximaAbertura(c) {
+// próxima abertura ("18:00" de hoje ou do próximo dia com horário). Depois do fechamento de hoje, é a de amanhã
+// (ou do próximo dia aberto): antes devolvia a de hoje e o texto dizia "Abrimos às 18:00" às 23:50.
+function jaFechouHoje(c) {
+  const h = horarioHoje(c); if (!h) return true;
+  return minutosParaFechar(c) < 0 && partesBrasilia().hora >= Number(h[0].slice(0, 2));
+}
+function proximoDiaAberto(c) {
+  const dow = partesBrasilia().dow;
+  for (let i = 1; i <= 7; i++) { const h = c?.horario?.[CHAVES_DIA[(dow + i) % 7]]; if (h) return { dias: i, h }; }
+  return null;
+}
+function proximaAberturaHHMM(c) {
   const h = horarioHoje(c);
-  return h ? h[0] : (c?.horario?.seg?.[0] || '18:00');
+  if (h && !jaFechouHoje(c)) return h[0];
+  return proximoDiaAberto(c)?.h[0] || h?.[0] || '18:00';
+}
+// texto exibido: "18h" / "18h30" (só exibição; nenhum cálculo usa este retorno)
+export function proximaAbertura(c) { return horarioCurto(proximaAberturaHHMM(c)); }
+// "hoje às 18:00", "amanhã às 18:00" ou "sábado às 18:00": para frases do tipo "Abrimos ..." / "Agende para ..."
+const NOMES_DIA = { dom: 'domingo', seg: 'segunda', ter: 'terça', qua: 'quarta', qui: 'quinta', sex: 'sexta', sab: 'sábado' };
+export function quandoAbre(c) {
+  const h = horarioHoje(c);
+  if (h && !jaFechouHoje(c)) return `hoje às ${horarioCurto(h[0])}`;
+  const p = proximoDiaAberto(c); if (!p) return `às ${proximaAbertura(c)}`;
+  const k = CHAVES_DIA[(partesBrasilia().dow + p.dias) % 7];
+  return `${p.dias === 1 ? 'amanhã' : NOMES_DIA[k]} às ${horarioCurto(p.h[0])}`;
 }
 
 // Assinatura "forno aceso" (docs/plano-frontend-master.md): o estado real da casa, pelo config.aberta e pelo horário.
@@ -296,13 +326,12 @@ export function proximaAbertura(c) {
 export function fornoTexto(c) {
   if (!c) return '';
   const hoje = horarioHoje(c);
-  if (c.aberta) return hoje ? `Forno aceso até ${hoje[1]}` : 'Forno aceso';
-  // loja fechada pelo painel ("Fechar loja"): hoje não abre mais
-  if (c.forcar_fechada) return 'Fechado hoje. Agende para outro dia';
-  const abre = proximaAbertura(c);
-  // já passou do horário de hoje (antes da meia-noite): a próxima abertura é amanhã
-  const depois = hoje && minutosParaFechar(c) < 0 && partesBrasilia().hora >= Number(hoje[0].slice(0, 2));
-  return `Forno acende ${depois ? 'amanhã ' : ''}às ${abre}`;
+  if (c.aberta) return hoje ? `Forno aceso até ${horarioCurto(hoje[1])}` : 'Forno aceso';
+  // loja fechada pelo painel ("Fechar loja"): a chave é manual e pode ficar ligada depois da meia-noite,
+  // então o texto não diz "hoje"
+  if (c.forcar_fechada) return 'Pedidos pausados agora. Agende para outro dia';
+  const q = quandoAbre(c);
+  return `Forno acende ${q.startsWith('hoje ') ? q.slice(5) : q}`;
 }
 // preenche todo [data-forno] da página (texto + classe .aceso para o ponto de brasa)
 export function pintarForno(c) {
@@ -352,7 +381,7 @@ export function atualizarSubheader() {
       // uma linha só (a faixa é fixa, 40px): o detalhe está no hero e no ticket da home
       if (!C.aberta) faixa.innerHTML = `<div class="faixa-fechada"><div class="container">${icone('relogio')}<span>${esc(fornoTexto(C))}</span><a href="cardapio.html">Agendar pedido</a></div></div>`;
       // urgência só quando é real: menos de 60 min para fechar
-      else if (min != null && min > 0 && min < 60 && hoje) faixa.innerHTML = `<div class="faixa-fechada faixa-fechando"><div class="container">${icone('relogio')}<span>Forno aceso até ${esc(hoje[1])}. Pedidos até ${esc(horaMenos(hoje[1], 30))}</span><a href="cardapio.html">Pedir agora</a></div></div>`;
+      else if (min != null && min > 0 && min < 60 && hoje) faixa.innerHTML = `<div class="faixa-fechada faixa-fechando"><div class="container">${icone('relogio')}<span>Forno aceso até ${esc(horarioCurto(hoje[1]))}. Pedidos até ${esc(horarioCurto(horaMenos(hoje[1], 30)))}</span><a href="cardapio.html">Pedir agora</a></div></div>`;
       else faixa.innerHTML = '';
       // o CSS reserva a altura da faixa (--faixa-h) por esta classe; js/pre.js já a marca antes do 1º paint quando há cache
       document.documentElement.classList.toggle('tem-faixa', !!faixa.firstChild);
@@ -385,8 +414,15 @@ export function abrirModal(id) {
   inerteFundo(true);
   const corpo = qs('.modal-corpo', m); if (corpo) corpo.scrollTop = 0;
   const sheet = qs('.modal', m); if (sheet) sheet.style.transform = '';
-  // foco inicial: título do sheet (leitores de tela anunciam) sem abrir teclado
-  const h = qs('h2', m); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  // foco inicial: título do sheet (leitores de tela anunciam) sem abrir teclado. Com "Reduzir movimento" a
+  // visibilidade do sheet muda no fim da transição e o focus() imediato falhava: tenta de novo no próximo
+  // quadro e depois da transição
+  const h = qs('h2', m);
+  if (h) {
+    h.tabIndex = -1;
+    const focar = () => { if (m.classList.contains('aberto') && !m.contains(document.activeElement)) { try { h.focus({ preventScroll: true }); } catch {} } };
+    focar(); requestAnimationFrame(focar); setTimeout(focar, 120); setTimeout(focar, 420);
+  }
 }
 export function fecharModal(id) {
   const m = qs('#' + id); if (!m) return;
@@ -424,6 +460,42 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('keydown', (ev) => {
   if (ev.key !== 'Escape') return;
   const aberto = qs('.modal-bg.aberto'); if (aberto) { ev.preventDefault(); fecharModal(aberto.id); }
+});
+
+// Foco do teclado nunca fica escondido atrás das barras fixas (WCAG 2.4.11): cabeçalho/subheader/faixa no topo,
+// tabbar, barra de confirmar e aviso de cookies embaixo. Complementa o scroll-padding do CSS (que não cobre tudo:
+// barras de altura variável e o aviso de cookies).
+function areaLivre() {
+  let topo = 0; let base = innerHeight;
+  qsa('.header, .subheader, .faixa-fechada').forEach((el) => {
+    const cs = getComputedStyle(el); if (!['fixed', 'sticky'].includes(cs.position) || cs.display === 'none' || cs.visibility === 'hidden') return;
+    const r = el.getBoundingClientRect(); if (r.height && r.top <= 1 && r.bottom > topo && r.bottom < innerHeight / 2) topo = r.bottom;
+  });
+  qsa('.tabbar, .barra-fixa, .aviso-cookies, .banner-instalar').forEach((el) => {
+    if (el.hidden) return; const cs = getComputedStyle(el); if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return;
+    const r = el.getBoundingClientRect(); if (r.height && r.top > innerHeight / 2 && r.top < base) base = r.top;
+  });
+  return { topo, base };
+}
+let tFocoVisivel = 0;
+function garantirFocoVisivel(el) {
+  if (!el.isConnected || document.activeElement !== el) return;
+  const r = el.getBoundingClientRect(); const { topo, base } = areaLivre(); const folga = 12;
+  if (r.height > base - topo) return;
+  if (r.bottom > base - folga) window.scrollBy({ top: r.bottom - base + folga, behavior: 'instant' });
+  else if (r.top < topo + folga) window.scrollBy({ top: r.top - topo - folga, behavior: 'instant' });
+}
+document.addEventListener('focusin', (ev) => {
+  const el = ev.target;
+  if (!(el instanceof HTMLElement) || el === document.body || el.closest('.modal-bg, .header, .subheader, .tabbar, .barra-fixa, .aviso-cookies, .banner-instalar, #toast')) return;
+  try { if (!el.matches(':focus-visible')) return; } catch {}
+  // a rolagem do próprio navegador ao focar pode ser suave (html { scroll-behavior: smooth }): confere quando ela termina
+  clearTimeout(tFocoVisivel);
+  let feito = false; const y0 = window.scrollY;
+  const conferir = () => { if (feito) return; feito = true; window.removeEventListener('scrollend', conferir); clearTimeout(tFocoVisivel); garantirFocoVisivel(el); };
+  window.addEventListener('scrollend', conferir, { once: true });
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (!feito && Math.abs(window.scrollY - y0) < 1) { tFocoVisivel = setTimeout(conferir, 60); } }));
+  tFocoVisivel = setTimeout(conferir, 450);
 });
 
 // arrastar o sheet para baixo fecha (só quando o corpo está no topo); limiares: 100 px ou > 0,5 px/ms
@@ -482,8 +554,16 @@ function menuSiteHTML(pagina) {
   ];
   const corpo = grupos.map(([t, itens]) => `<p class="menu-grupo">${t}</p><div class="menu-lista">${itens.map(([h, ic, rot]) =>
     `<a href="${h}"${h.startsWith(pagina + '.') ? ' aria-current="page"' : ''}>${icone(ic)}<span>${rot}</span>${icone('chevron-dir', 'seta')}</a>`).join('')}</div>`).join('');
-  const posts = POSTS.slice(0, 2).map((p) => `<a class="menu-post" href="post.html?p=${esc(p.slug)}"><img src="${esc(p.img)}" alt="" loading="lazy" decoding="async"><span><b>${esc(p.titulo)}</b><small>${esc(dataPost(p.data))}</small></span></a>`).join('');
-  return sheetHTML('menu-site', { titulo: 'Menu', corpo: `<nav class="menu-site" aria-label="Menu do site">${corpo}<p class="menu-grupo">Confira nossos posts mais recentes</p><div class="menu-posts">${posts}</div></nav>` });
+  // as fotos dos posts só entram quando o menu abre (montarPostsMenu): o sheet fechado fica fora da tela, mas
+  // dentro da distância de pré-carga do lazy, e baixava ~245 KB em toda página
+  return sheetHTML('menu-site', { titulo: 'Menu', corpo: `<nav class="menu-site" aria-label="Menu do site">${corpo}<p class="menu-grupo">Confira nossos posts mais recentes</p><div class="menu-posts" data-menu-posts></div></nav>` });
+}
+// fotos -800 (o card mostra ~170 px); a -1600 do blog é para a página do post
+const fotoMenu = (u) => String(u || '').replace(/-(1600|1920)\.webp$/, '-800.webp');
+function montarPostsMenu() {
+  const el = qs('[data-menu-posts]'); if (!el || el.dataset.ok) return;
+  el.dataset.ok = '1';
+  el.innerHTML = POSTS.slice(0, 2).map((p) => `<a class="menu-post" href="post.html?p=${esc(p.slug)}"><img src="${esc(fotoMenu(p.img))}" alt="" width="800" height="500" loading="lazy" decoding="async"><span><b>${esc(p.titulo)}</b><small>${esc(dataPost(p.data))}</small></span></a>`).join('');
 }
 
 // cria (uma vez) um sheet dinâmico com a estrutura padrão e devolve o elemento.
@@ -514,6 +594,88 @@ export function lojaSugerida(c, atual) {
   return lojaPorSlug({ lojas }, slug);
 }
 
+// ------------------------------------------------------------------
+// Achar o endereço no mapa (Nominatim/OpenStreetMap), antes de cair no centro do bairro.
+// O DF escreve endereço por sigla de quadra ("SQS 308 Bloco C", "CLS 105 Bloco B", "QI 9 Conjunto 18"), que o
+// mapa não acha com número e bloco. Ordem: endereço completo; rua do CEP (ViaCEP); a quadra sozinha (com a
+// quadra residencial vizinha para os comércios CLS/CLN); o CEP. Só no fim, o centro do bairro (aprox: true).
+// Resultado de quadra só vale se o mapa devolver a MESMA quadra (o mapa responde "CLS 404/405" para "CLS 105").
+// Uma busca por segundo, como pede o Nominatim.
+// ------------------------------------------------------------------
+const DF_VIEWBOX = '-48.30,-15.48,-47.30,-16.06';
+const SIGLAS_QUADRA = 'SQSW|SQNW|SQS|SQN|SCLSW|SCLNW|SCLS|SCLN|CLSW|CLNW|CLS|CLN|SCRS|SCRN|CRS|CRN|EQS|EQN|SHCGS|SHCGN|SHIS|SHIN|SMPW|SMDB|SHCES|QRSW|QMSW|CCSW|QNM|QNN|QNL|QND|QNA|QNB|QNC|QNE|QNF|QNG|QNH|QNJ|QNO|QNP|QNQ|QNR|QSA|QSB|QSC|QSD|QSE|QSF|QE|QI|QL|QS|QN|QR|QC|QD|AE';
+const RX_QUADRA = new RegExp(`\\b(${SIGLAS_QUADRA})\\s*[-.]?\\s*(\\d{1,4})\\b`, 'i');
+// comércio local ou entrequadra → superquadra residencial de mesmo número (fica do lado)
+const VIZINHA = { CLS: 'SQS', SCLS: 'SQS', CLN: 'SQN', SCLN: 'SQN', CLSW: 'SQSW', SCLSW: 'SQSW', CLNW: 'SQNW', SCLNW: 'SQNW', EQS: 'SQS', EQN: 'SQN' };
+const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+let ultimaBuscaMapa = 0;
+async function buscarMapa(q, df) {
+  const falta = 1050 - (Date.now() - ultimaBuscaMapa); if (falta > 0) await esperar(falta);
+  ultimaBuscaMapa = Date.now();
+  const u = new URL('https://nominatim.openstreetmap.org/search');
+  u.searchParams.set('format', 'json'); u.searchParams.set('limit', '3'); u.searchParams.set('countrycodes', 'br'); u.searchParams.set('q', q);
+  if (df) { u.searchParams.set('viewbox', DF_VIEWBOX); u.searchParams.set('bounded', '1'); }
+  const ctl = 'AbortController' in window ? new AbortController() : null; const t = ctl ? setTimeout(() => ctl.abort(), 7000) : 0;
+  try {
+    const r = await fetch(u.toString(), { headers: { 'Accept-Language': 'pt-BR' }, signal: ctl?.signal });
+    const j = await r.json();
+    return Array.isArray(j) ? j : [];
+  } catch { return []; } finally { clearTimeout(t); }
+}
+async function localizarEndereco(end) {
+  const df = /^DF$/i.test(String(end.uf || 'DF').trim());
+  const cidade = end.cidade || 'Brasília'; const uf = end.uf || 'DF';
+  const ruas = [end.rua];
+  // rua oficial do CEP (o cliente pode ter escrito diferente, ou o CEP diz a quadra certa)
+  if (soDigitos(end.cep).length === 8) {
+    try { const v = await buscarCep(end.cep); if (v?.rua && semAcento(v.rua) !== semAcento(end.rua)) ruas.push(v.rua); } catch {}
+  }
+  const tentativas = []; // [consulta, validar(resultado) | null]
+  const juntar = (...p) => p.filter(Boolean).join(', ');
+  // endereço com sigla de quadra: até a busca completa precisa devolver a mesma quadra
+  const conferirQuadra = (rua) => {
+    const m = RX_QUADRA.exec(rua || ''); if (!m) return null;
+    const alvo = `${m[1].toUpperCase()}\\s*${Number(m[2])}`;
+    return (x) => new RegExp(`\\b${alvo}\\b(?!\\s*/)`).test(semAcento(x.display_name));
+  };
+  tentativas.push([juntar(end.rua, end.numero, end.bairro, cidade, uf, 'Brasil'), conferirQuadra(end.rua)]);
+  const comBairro = []; const semBairro = [];
+  for (const rua of ruas) {
+    const m = RX_QUADRA.exec(rua || '');
+    if (!m) continue;
+    const sigla = m[1].toUpperCase(); const num = String(Number(m[2]));
+    const quadras = [`${sigla} ${num}`]; if (VIZINHA[sigla]) quadras.push(`${VIZINHA[sigla]} ${num}`);
+    for (const qd of quadras) {
+      const alvo = semAcento(qd);
+      const confere = (x) => new RegExp(`\\b${alvo.replace(' ', '\\s*')}\\b(?!\\s*/)`).test(semAcento(x.display_name));
+      if (end.bairro) comBairro.push([juntar(qd, end.bairro, cidade, uf), confere]);
+      semBairro.push([juntar(qd, cidade, uf), confere]);
+    }
+  }
+  tentativas.push(...comBairro, ...semBairro);
+  if (ruas[1]) tentativas.push([juntar(ruas[1], end.numero, cidade, uf, 'Brasil'), conferirQuadra(ruas[1])]);
+  tentativas.push([juntar(end.rua, end.bairro, cidade, uf, 'Brasil'), conferirQuadra(end.rua)]);
+  if (soDigitos(end.cep).length === 8) {
+    const cep = soDigitos(end.cep); const cepFmt = `${cep.slice(0, 5)}-${cep.slice(5)}`;
+    tentativas.push([`${cepFmt}, Brasil`, (x) => soDigitos(x.display_name).includes(cep)]);
+  }
+  const vistos = new Set(); let feitas = 0;
+  for (const [q, valida] of tentativas) {
+    const k = semAcento(q) + (valida ? '|v' : ''); if (vistos.has(k)) continue; vistos.add(k);
+    if (++feitas > 7) break; // ~7 s no máximo antes do centro do bairro
+    const lista = await buscarMapa(q, df);
+    const r = valida ? lista.find(valida) : lista[0];
+    if (r) return { lat: Number(r.lat), lng: Number(r.lon), aprox: false, fonte: q };
+  }
+  // último recurso: centro do bairro (marcado como aproximado: não serve para taxa nem para "fora da área")
+  if (end.bairro) {
+    const lista = await buscarMapa(juntar(end.bairro, cidade, uf, 'Brasil'), df);
+    if (lista[0]) return { lat: Number(lista[0].lat), lng: Number(lista[0].lon), aprox: true };
+  }
+  return null;
+}
+
 let seqEntrega = 0;
 export function entregaHTML(idp = 'ent') {
   return `
@@ -527,21 +689,21 @@ export function entregaHTML(idp = 'ent') {
       <div class="form-entrega" data-form-entrega hidden>
         <p class="small muted" style="margin:10px 0 8px">Onde entregamos?</p>
         <div class="campo"><label for="${idp}-cep">CEP <span class="muted">opcional, preenche rua e bairro</span></label><input id="${idp}-cep" name="cep" inputmode="numeric" placeholder="70000-000" autocomplete="postal-code"></div>
-        <div class="campo"><label for="${idp}-rua">Rua ou quadra</label><input id="${idp}-rua" name="rua" placeholder="Rua, quadra, chácara" autocomplete="street-address"><span class="erro-msg" data-erro-campo="rua" hidden>Falta a rua ou quadra</span></div>
+        <div class="campo"><label for="${idp}-rua">Rua ou quadra</label><input id="${idp}-rua" name="rua" placeholder="Rua, quadra, chácara" autocomplete="address-line1"><span class="erro-msg" data-erro-campo="rua" hidden>Falta a rua ou quadra</span></div>
         <div class="linha-campos">
           <div class="campo"><label for="${idp}-numero">Número</label><input id="${idp}-numero" name="numero" placeholder="Ex.: 12" autocomplete="off"><span class="erro-msg" data-erro-campo="numero" hidden>Falta o número</span></div>
-          <div class="campo"><label for="${idp}-compl">Complemento</label><input id="${idp}-compl" name="complemento" placeholder="Apto, bloco, casa"></div>
+          <div class="campo"><label for="${idp}-compl">Complemento</label><input id="${idp}-compl" name="complemento" placeholder="Apto, bloco, casa" autocomplete="address-line2"></div>
         </div>
-        <div class="campo"><label for="${idp}-bairro">Bairro</label><input id="${idp}-bairro" name="bairro" placeholder="Bairro"><span class="erro-msg" data-erro-campo="bairro" hidden>Falta o bairro</span></div>
+        <div class="campo"><label for="${idp}-bairro">Bairro</label><input id="${idp}-bairro" name="bairro" placeholder="Bairro" autocomplete="address-level3"><span class="erro-msg" data-erro-campo="bairro" hidden>Falta o bairro</span></div>
         <details class="detalhe" data-ref>
           <summary>${icone('mais')} Ponto de referência</summary>
-          <div class="campo"><label for="${idp}-ref">Ponto de referência</label><input id="${idp}-ref" name="referencia" placeholder="Ex.: portão verde, ao lado da padaria"></div>
+          <div class="campo"><label for="${idp}-ref">Ponto de referência</label><input id="${idp}-ref" name="referencia" placeholder="Ex.: portão verde, ao lado da padaria" autocomplete="off"></div>
         </details>
         <details class="detalhe" data-cidade>
           <summary>${icone('mais')} Não é em Brasília/DF?</summary>
           <div class="linha-campos cidade-uf">
-            <div class="campo"><label for="${idp}-cidade">Cidade</label><input id="${idp}-cidade" name="cidade" value="Brasília"></div>
-            <div class="campo"><label for="${idp}-uf">UF</label><input id="${idp}-uf" name="uf" value="DF" maxlength="2"></div>
+            <div class="campo"><label for="${idp}-cidade">Cidade</label><input id="${idp}-cidade" name="cidade" value="Brasília" autocomplete="address-level2"></div>
+            <div class="campo"><label for="${idp}-uf">UF</label><input id="${idp}-uf" name="uf" value="DF" maxlength="2" autocomplete="address-level1"></div>
           </div>
         </details>
         <div class="aviso erro" data-erro role="alert" hidden></div>
@@ -560,7 +722,7 @@ export function entregaHTML(idp = 'ent') {
 // monta o componente dentro de `raiz` (que já contém entregaHTML()). opts: {tipo, aoSalvar(e), noSheet}
 export function montarEntrega(raiz, opts = {}) {
   // "Entrega" já vem aberta (é o canal mais comum): o cliente só toca em "Retirar na loja" se quiser
-  const S = { tipo: opts.tipo || cart.entrega()?.tipo || 'entrega', calculando: false, ultimaChave: '', seq: 0 };
+  const S = { tipo: opts.tipo || cart.entrega()?.tipo || 'entrega', calculando: false, ultimaChave: '', seq: 0, fecharForm: false };
   const $ = (sel) => qs(sel, raiz);
   const form = $('[data-form-entrega]');
   const idp = (qs('[name="cep"]', form)?.id || 'ent-cep').replace(/-cep$/, '');
@@ -583,11 +745,22 @@ export function montarEntrega(raiz, opts = {}) {
     const lembrado = $('[data-endereco-lembrado]'); const resumo = $('[data-resumo]');
     const emUso = e?.tipo === 'entrega' && e.endereco;
     const lemb = !emUso ? enderecoLembrado() : null;
-    if (emUso) {
+    // a taxa saiu sozinha enquanto o cliente ainda digita (complemento, referência): o formulário NÃO fecha no meio
+    // da digitação (o teclado fechava e as letras se perdiam). O resumo aparece junto e o formulário fecha quando
+    // o foco sai dele ou no "Ver taxa e continuar".
+    const digitando = emUso && !form.hidden && !S.fecharForm && form.contains(document.activeElement) && chaveDe(e.endereco) === chaveForm();
+    S.fecharForm = false;
+    if (digitando) {
+      lembrado.hidden = true; resumo.hidden = false;
+      resumo.innerHTML = `<span class="taxa-linha">Taxa <b>${brl(e.taxa)}</b>${e.a_confirmar ? ' <span class="muted">(a confirmar pela pizzaria)</span>' : e.distancia_km ? ` · ${esc(Number(e.distancia_km).toFixed(2).replace('.', ','))} km` : ''}${e.loja_nome ? ` · sai da loja ${esc(e.loja_nome)}` : ''}</span>`;
+    } else if (emUso) {
       // já escolhido: resumo com taxa e "trocar" (0 toques)
+      const tinhaFoco = !form.hidden && form.contains(document.activeElement);
       form.hidden = true; lembrado.hidden = true; resumo.hidden = false;
       resumo.innerHTML = `<b>${esc(resumoEndereco(e.endereco))}</b> · ${esc(e.endereco.bairro || '')}<br><span class="taxa-linha">Taxa <b>${brl(e.taxa)}</b>${e.a_confirmar ? ' <span class="muted">(a confirmar pela pizzaria)</span>' : e.distancia_km ? ` · ${esc(Number(e.distancia_km).toFixed(2).replace('.', ','))} km` : ''}${e.loja_nome ? ` · sai da loja ${esc(e.loja_nome)}` : ''}${CFG ? ` · chega em ${esc(faixaMin(CFG.tempo_entrega_min, CFG.tempo_entrega_max))} depois de confirmar` : ''}</span> <button type="button" class="btn btn-ghost btn-sm" data-trocar-endereco>${icone('lapis')} trocar</button>`;
       qs('[data-trocar-endereco]', resumo).addEventListener('click', () => { abrirForm(e.endereco); });
+      // o botão que tinha o foco sumiu com o formulário: o foco vai para o "trocar" do resumo (não cai no <body>)
+      if (tinhaFoco) qs('[data-trocar-endereco]', resumo)?.focus({ preventScroll: true });
     } else if (lemb && lemb.rua) {
       // endereço lembrado do último pedido: "Usar este" em 1 toque
       form.hidden = true; resumo.hidden = true; lembrado.hidden = false;
@@ -688,6 +861,34 @@ export function montarEntrega(raiz, opts = {}) {
     if (!end.cidade) { end.cidade = 'Brasília'; }
     return ok ? end : null;
   }
+  // complemento e referência não mudam a taxa, mas o cliente pode continuar digitando enquanto ela é calculada:
+  // o que vai salvo é o que está no formulário na hora de salvar (antes: o que havia quando o cálculo começou)
+  const comExtrasAtuais = (end) => ({ ...end, complemento: form.elements.complemento.value.trim(), referencia: form.elements.referencia.value.trim() });
+  // endereço que o mapa não acha com precisão (chácaras, quadras do Plano Piloto): o cliente diz qual casa fica
+  // mais perto, o pedido vai para ela com a taxa padrão "a confirmar". Sem nova chamada à rede no toque
+  // (no 4G lento a chamada perdia a corrida para o recálculo automático e o toque não fazia nada).
+  function oferecerCasaMaisPerto(c, msg, perto) {
+    const erro = $('[data-erro]');
+    const lojas = (c.lojas || []).filter((l) => l.aceita_entrega !== false);
+    // a casa mais perto da posição aproximada (centro do bairro/quadra) vem primeiro
+    const ordem = perto ? [...lojas].sort((x, y) => (x.lat != null && y.lat != null ? dist(x, perto) - dist(y, perto) : 0)) : lojas;
+    erro.innerHTML = `${msg}<span class="lojas-perto">${ordem.map((l, i) => `<button type="button" class="btn btn-sm btn-outline" data-loja-perto="${esc(l.slug)}">${esc(l.nome)}${perto && i === 0 ? ' <span class="muted">(mais perto)</span>' : ''}</button>`).join('')}</span>`;
+    erro.hidden = false;
+    qsa('[data-loja-perto]', erro).forEach((b) => b.addEventListener('click', () => {
+      const l = lojas.find((x) => x.slug === b.dataset.lojaPerto); if (!l) return;
+      // usa o que está no formulário AGORA (o cliente pode ter corrigido o número depois do aviso)
+      const atual = validar(true); if (!atual) { qs('[aria-invalid="true"]', form)?.focus(); return; }
+      // o recálculo automático (que roda ao sair do campo) não pode passar por cima desta escolha
+      cancelarAuto(); S.seq++; S.ultimaChave = chaveForm();
+      atual.loja_escolhida = l.slug;
+      const e = { tipo: 'entrega', endereco: atual, taxa: Number(c.taxa_padrao ?? 0), a_confirmar: true, distancia_km: null, loja: l.slug, loja_nome: l.nome };
+      cart.salvarEntrega(e); erro.hidden = true;
+      gravarLS(LS.enderecoLembrado, { ...atual, taxa: e.taxa, a_confirmar: true, loja: l.slug, loja_nome: l.nome });
+      track('endereco_ok', { tipo: 'entrega', sem_mapa: true, loja: l.slug });
+      S.fecharForm = true; pintar(); opts.aoSalvar?.(e);
+    }));
+    if (cart.entrega()?.tipo === 'entrega') { cart.limparEntrega(); opts.aoSalvar?.(null); }
+  }
   async function calcular(end, foco = true) {
     if (S.calculando) return; S.calculando = true;
     const minha = ++S.seq;
@@ -697,46 +898,34 @@ export function montarEntrega(raiz, opts = {}) {
     const erro = $('[data-erro]'); const btn = $('[data-salvar]');
     erro.hidden = true; btn.disabled = true; btn.textContent = 'Calculando a taxa…';
     try {
-      const geo = await geocodificar(end);
+      const geo = await localizarEndereco(end);
       if (!valeAinda()) return;
-      let calc;
-      if (geo) { end.lat = geo.lat; end.lng = geo.lng; end.aprox = !!geo.aprox; calc = await calcularEntrega(geo.lat, geo.lng); if (!valeAinda()) return; if (geo.aprox) calc.a_confirmar = true; }
-      else {
-        // o mapa não achou o endereço (comum em chácaras e quadras): o cliente diz qual casa fica mais perto,
-        // o pedido vai para ela e a taxa fica "a confirmar" pela equipe
-        const c = await config(); const lojas = (c.lojas || []).filter((l) => l.aceita_entrega !== false);
-        erro.innerHTML = `Não achamos esse endereço no mapa. Confira rua, número e bairro ou escolha a casa mais perto de você (a taxa a equipe confirma pelo WhatsApp):<span class="lojas-perto">${lojas.map((l) => `<button type="button" class="btn btn-sm btn-outline" data-loja-perto="${esc(l.slug)}">${esc(l.nome)}</button>`).join('')}</span>`;
-        erro.hidden = false;
-        qsa('[data-loja-perto]', erro).forEach((b) => b.addEventListener('click', async () => {
-          const l = lojas.find((x) => x.slug === b.dataset.lojaPerto); if (!l) return;
-          // usa o que está no formulário AGORA (o cliente pode ter corrigido o número depois do aviso)
-          const atual = validar(true); if (!atual) { qs('[aria-invalid="true"]', form)?.focus(); return; }
-          const minhaLoja = ++S.seq;
-          const base = await calcularEntrega(null, null).catch(() => null);
-          if (minhaLoja !== S.seq || S.tipo !== 'entrega') return;
-          atual.loja_escolhida = l.slug;
-          const e = { tipo: 'entrega', endereco: atual, taxa: Number(base?.taxa ?? c.taxa_padrao ?? 0), a_confirmar: true, distancia_km: null, loja: l.slug, loja_nome: l.nome };
-          cart.salvarEntrega(e); erro.hidden = true;
-          gravarLS(LS.enderecoLembrado, { ...atual, taxa: e.taxa, a_confirmar: true, loja: l.slug, loja_nome: l.nome });
-          S.ultimaChave = chaveForm(); track('endereco_ok', { tipo: 'entrega', sem_mapa: true, loja: l.slug });
-          pintar(); opts.aoSalvar?.(e);
-        }));
-        if (cart.entrega()?.tipo === 'entrega') { cart.limparEntrega(); opts.aoSalvar?.(null); }
+      const c = await config();
+      if (!geo || geo.aprox) {
+        // sem o ponto exato não dá para calcular a taxa nem dizer "fora da área": o centro do bairro pode
+        // ficar a 5 km do endereço (Asa Sul) ou fora do raio (Lago Norte) com o endereço dentro
+        const msg = geo
+          ? 'Não achamos o número exato no mapa (acontece nas quadras e chácaras). Escolha a casa mais perto de você; a equipe confirma a taxa pelo WhatsApp:'
+          : 'Não achamos esse endereço no mapa. Confira rua, número e bairro ou escolha a casa mais perto de você (a equipe confirma a taxa pelo WhatsApp):';
+        oferecerCasaMaisPerto(c, msg, geo);
         return;
       }
+      end.lat = geo.lat; end.lng = geo.lng; end.aprox = false;
+      const calc = await calcularEntrega(geo.lat, geo.lng); if (!valeAinda()) return;
       if (!calc.ok && calc.motivo === 'sem_loja') { erro.textContent = 'Hoje nenhuma loja está entregando. Dá para retirar na loja ou falar com a gente no WhatsApp.'; erro.hidden = false; return; }
       if (!calc.ok) {
         // o endereço salvo antes não vale mais: o cliente trocou por um fora da área
         if (cart.entrega()?.tipo === 'entrega') { cart.limparEntrega(); opts.aoSalvar?.(null); }
-        const c = await config(); const l = lojaSugerida(c, null);
+        const l = lojaSugerida(c, { endereco: end }); // a casa mais perto deste endereço (não a do último pedido)
         if (!valeAinda()) return;
         erro.innerHTML = `Esse endereço fica a <b>${esc(Number(calc.distancia_km).toFixed(2).replace('.', ','))} km</b> da loja mais perto, entregamos até ${calc.raio_km} km. Dá para <b>retirar na loja${l ? ' ' + esc(l.nome) : ''}</b> ou combinar pelo WhatsApp.`;
         erro.hidden = false; return;
       }
-      end.distancia_km = calc.distancia_km;
-      const e = { tipo: 'entrega', endereco: end, taxa: Number(calc.taxa), a_confirmar: !!calc.a_confirmar, distancia_km: calc.distancia_km, loja: calc.loja?.slug, loja_nome: calc.loja?.nome };
+      const final = comExtrasAtuais(end);
+      final.distancia_km = calc.distancia_km;
+      const e = { tipo: 'entrega', endereco: final, taxa: Number(calc.taxa), a_confirmar: !!calc.a_confirmar, distancia_km: calc.distancia_km, loja: calc.loja?.slug, loja_nome: calc.loja?.nome };
       cart.salvarEntrega(e);
-      gravarLS(LS.enderecoLembrado, { ...end, taxa: e.taxa, a_confirmar: e.a_confirmar, distancia_km: e.distancia_km, loja: e.loja, loja_nome: e.loja_nome });
+      gravarLS(LS.enderecoLembrado, { ...final, taxa: e.taxa, a_confirmar: e.a_confirmar, distancia_km: e.distancia_km, loja: e.loja, loja_nome: e.loja_nome });
       S.ultimaChave = chaveForm();
       track('endereco_ok', { tipo: 'entrega', taxa: e.taxa, km: e.distancia_km });
       pintar();
@@ -745,12 +934,18 @@ export function montarEntrega(raiz, opts = {}) {
       erro.textContent = 'Não conseguimos calcular a taxa agora. Tente de novo em instantes, o pedido continua salvo.'; erro.hidden = false;
     } finally { S.calculando = false; btn.disabled = false; btn.textContent = 'Ver taxa e continuar'; if (!erro.hidden && foco) erro.scrollIntoView({ block: 'nearest' }); }
   }
-  const enviar = () => { const end = validar(true); if (!end) { qs('[aria-invalid="true"]', form)?.focus(); return; } calcular(end); };
+  const enviar = () => { const end = validar(true); if (!end) { qs('[aria-invalid="true"]', form)?.focus(); return; } S.fecharForm = true; cancelarAuto(); calcular(end); };
   ['rua', 'numero', 'bairro'].forEach((k) => form.elements[k].addEventListener('input', () => { if (form.elements[k].value.trim()) { form.elements[k].removeAttribute('aria-invalid'); const el = qs(`[data-erro-campo="${k}"]`, form); if (el) el.hidden = true; } }));
   $('[data-salvar]').addEventListener('click', enviar);
   form.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { ev.preventDefault(); enviar(); } });
-  // taxa calculada sozinha quando rua, número e bairro estão preenchidos (sem toque extra)
-  const auto = debounce(() => { if (form.hidden || S.tipo !== 'entrega') return; const end = validar(false); if (!end) return; const k = chaveForm(); if (k === S.ultimaChave) return; S.ultimaChave = k; calcular(end, false); }, 700);
+  // taxa calculada sozinha quando rua, número e bairro estão preenchidos (sem toque extra). Timer próprio (não o
+  // debounce do util) para poder ser cancelado pelo toque na casa mais perto e pelo "Ver taxa e continuar"
+  let tAuto = 0;
+  const cancelarAuto = () => clearTimeout(tAuto);
+  const auto = () => {
+    clearTimeout(tAuto);
+    tAuto = setTimeout(() => { S.fecharForm = false; if (form.hidden || S.tipo !== 'entrega') return; const end = validar(false); if (!end) return; const k = chaveForm(); if (k === S.ultimaChave) return; S.ultimaChave = k; calcular(end, false); }, 700);
+  };
   // no "change" (ao sair do campo), nunca no meio da digitação: o número não fica pela metade. Vale para
   // qualquer campo do endereço, para que corrigir só o número também recalcule (antes saía o endereço antigo)
   CHAVE.forEach((k) => form.elements[k].addEventListener('change', auto));
@@ -764,6 +959,15 @@ export function montarEntrega(raiz, opts = {}) {
     cart.salvarEntrega({ ...e, endereco });
     const lemb = enderecoLembrado(); if (lemb && chaveDe(lemb) === chaveDe(endereco)) gravarLS(LS.enderecoLembrado, { ...lemb, [k]: v });
   }));
+  // o formulário ficou aberto porque o cliente digitava quando a taxa saiu: fecha quando o foco sai dele
+  form.addEventListener('focusout', (ev) => {
+    if (form.contains(ev.relatedTarget)) return;
+    setTimeout(() => {
+      if (form.hidden || form.contains(document.activeElement) || S.calculando) return;
+      const e = cart.entrega();
+      if (S.tipo === 'entrega' && e?.tipo === 'entrega' && e.endereco && chaveDe(e.endereco) === chaveForm()) pintar();
+    }, 200);
+  });
 
   config().then((c) => {
     $('[data-sub-entrega]').textContent = `chega em ${faixaMin(c.tempo_entrega_min, c.tempo_entrega_max)}${c.raio_entrega_km ? ` · até ${Number(c.raio_entrega_km)} km das lojas` : ''}`;

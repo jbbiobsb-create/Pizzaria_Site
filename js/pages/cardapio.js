@@ -1,6 +1,6 @@
 import { montarLayout, montarFooter, skeletonCards } from '../ui.js';
 import { carregarCardapio } from '../api.js';
-import { cardSabor, cardProduto, cardMonte, ativarAddRapido, atualizarSteppers, normalizar } from '../cards.js';
+import { cardSabor, cardProduto, cardMonte, ativarAddRapido, atualizarSteppers, normalizar, AVISO_ALCOOL } from '../cards.js';
 import { qs, qsa, esc, debounce, param, track, rolarAte } from '../util.js';
 import { icone } from '../icons.js';
 
@@ -13,6 +13,9 @@ const SO_CAT = param('cat');
 
 const ICONES = { pizza: 'pizza', doce: 'doce', calzone: 'calzone', combo: 'combo', entrada: 'entrada', sanduiche: 'sanduiche', sobremesa: 'sobremesa', molho: 'molho', bebida: 'bebida', cerveja: 'cerveja', vinho: 'vinho', drink: 'drink', 'mais-pedidas': 'estrela' };
 const LIMITE_COLAPSO = 12; // categorias maiores que isso mostram "ver todos"
+// categorias com bebida alcoólica: aviso legal (Lei 9.294) logo abaixo do título da seção
+const CAT_ALCOOL = ['vinhos', 'cervejas', 'drinks'];
+
 
 // o skeleton inicial já vem no cardapio.html (antes do JS); aqui só garante quando a página é reaproveitada
 if (!qs('[data-secoes] .skeleton-card')) qs('[data-secoes]').innerHTML = `<div class="grade" aria-busy="true">${skeletonCards(6, true)}</div>`;
@@ -25,18 +28,21 @@ if (!qs('[data-secoes] .skeleton-card')) qs('[data-secoes]').innerHTML = `<div c
     if (maisPedidas.length) secoes.push({ slug: 'mais-pedidas', nome: 'Mais pedidas', icone: 'mais-pedidas', html: maisPedidas.map((x, i) => (x.precos ? cardSabor(x, i) : cardProduto(x, i))).join(''), n: maisPedidas.length });
 
     for (const c of d.categorias) {
-      let html = ''; let n = 0;
+      let html = ''; let n = 0; let semFoto = false;
       if (c.tipo === 'pizza') {
         const tipo = c.grupo || (c.slug === 'pizzas-doces' ? 'doce' : 'salgada');
         const lista = d.sabores.filter((s) => s.tipo === tipo).sort((a, b) => (b.disponivel - a.disponivel) || a.ordem - b.ordem);
         const monte = c.slug === 'pizzas' ? cardMonte(d.tamanhos.filter((t) => t.grupo !== 'calzone').map((t) => ({ ...t, precoMin: Math.min(...d.sabores.filter((s) => s.disponivel && s.precos[t.slug]).map((s) => Number(s.precos[t.slug]))) }))) : '';
         const primeira = !secoes.length; // sem "mais pedidas": as 3 primeiras fotos desta seção são as candidatas a LCP
         html = monte + lista.map((s, i) => cardSabor(s, primeira ? i : 99)).join(''); n = lista.length + (monte ? 1 : 0);
+        semFoto = lista.length > 0 && lista.filter((s) => !s.imagem_url).length >= lista.length * 0.8;
       } else {
         const lista = d.produtos.filter((p) => p.categoria === c.slug).sort((a, b) => (b.disponivel - a.disponivel) || a.ordem - b.ordem);
         html = lista.map((p, i) => cardProduto(p, !secoes.length ? i : 99)).join(''); n = lista.length;
+        semFoto = lista.length > 0 && lista.filter((p) => !p.imagem_url).length >= lista.length * 0.8;
       }
-      if (html) secoes.push({ slug: c.slug, nome: c.nome, icone: c.icone, html, n });
+      // seção inteira sem foto (calzones, entradas, vinhos…): lista de menu impresso, só texto (classe sem-fotos, estilo em css/style.css)
+      if (html) secoes.push({ slug: c.slug, nome: c.nome, icone: c.icone, html, n, semFoto });
     }
 
     const visiveis = SO_CAT && secoes.some((s) => s.slug === SO_CAT) ? secoes.filter((s) => s.slug === SO_CAT) : secoes;
@@ -45,7 +51,8 @@ if (!qs('[data-secoes] .skeleton-card')) qs('[data-secoes]').innerHTML = `<div c
     qs('[data-secoes]').innerHTML = visiveis.map((s) => `
       <section class="secao" id="${esc(s.slug)}" style="padding: 22px 0 10px" data-secao="${esc(s.slug)}">
         <div class="secao-titulo"><h2>${esc(s.nome)}</h2>${s.slug === 'pizzas' || s.slug === 'pizzas-doces' ? '<span class="muted small">Bambina de 4 fatias, Grande de 8</span>' : s.slug === 'calzones' ? '<span class="muted small">Individual ou Família</span>' : `<span class="muted small">${s.n} ${s.n === 1 ? 'item' : 'itens'}</span>`}</div>
-        <div class="grade ${s.n > LIMITE_COLAPSO ? 'colapsada' : ''}">${s.html}</div>
+        ${CAT_ALCOOL.includes(s.slug) ? `<p class="small muted" style="margin:-4px 0 12px">${AVISO_ALCOOL}</p>` : ''}
+        <div class="grade${s.semFoto ? ' sem-fotos' : ''} ${s.n > LIMITE_COLAPSO ? 'colapsada' : ''}">${s.html}</div>
         ${s.n > LIMITE_COLAPSO ? `<button type="button" class="btn btn-outline ver-todos" data-ver-todos>Ver todos (${s.n})</button>` : ''}
       </section>`).join('') + (d.config.aviso_preparo ? `<p class="aviso aviso-ic" style="margin-top:20px">${icone('ampulheta')}<span>${esc(d.config.aviso_preparo)}</span></p>` : '');
     qs('[data-secoes]').removeAttribute('aria-busy');

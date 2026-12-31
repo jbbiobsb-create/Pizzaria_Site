@@ -1,11 +1,12 @@
 // Tela única "Fechar pedido": itens editáveis → como recebe (inline) → quem recebe → como paga → confirmar.
 // Substitui carrinho.html + checkout.html. Tudo que é opcional fica recolhido (e-mail, observações, cupom, agendar, troco).
-import { montarLayout, montarFooter, config, lojaPorSlug, enderecoLoja, hidratarIcones, entregaHTML, montarEntrega, sugestoesCompleta, proximaAbertura, fornoTexto } from '../ui.js';
+import { montarLayout, montarFooter, config, lojaPorSlug, hidratarIcones, entregaHTML, montarEntrega, sugestoesCompleta, fornoTexto } from '../ui.js';
 import { validarCupom, criarPedido, fidelidadeResumo, fidelidadeSaldo, carregarCardapio, pedidosPorTelefone } from '../api.js';
 import * as cart from '../cart.js';
-import { ativarAddRapido, atualizarSteppers, nomeCurto, nomeExibir, fotoHTML } from '../cards.js';
-import { qs, qsa, esc, brl, toast, lerLS, gravarLS, mascaraTelefone, soDigitos, telefoneNacional, debounce, PAGAMENTOS, rotuloPagamento, horaBR, DIAS, faixaMin, track, rolarAte, whatsappLink, partesBrasilia, dataDeBrasilia, diaDaSemana, somarDias } from '../util.js';
+import { ativarAddRapido, atualizarSteppers, nomeCurto, nomeExibir, fotoHTML, sacolaTemAlcool } from '../cards.js';
+import { qs, qsa, esc, brl, toast, lerLS, gravarLS, mascaraTelefone, soDigitos, telefoneNacional, debounce, PAGAMENTOS, descPagamento, temChavePix, rotuloPagamento, horaBR, DIAS, faixaMin, track, rolarAte, whatsappLink, partesBrasilia, dataDeBrasilia, diaDaSemana, somarDias } from '../util.js';
 import { LS } from '../config.js';
+import { regraCashback } from '../conteudo.js';
 import { icone } from '../icons.js';
 import { resumoItens, ultimoPedidoLocal, itensDoUltimoPedido, repetirItens, mensagemRepetir } from '../repetir.js';
 import { cfgFidelidade, programaAtivo, nivelBase, calcularPrevisto, calcularUso, minResgate, maxPctPedido, validadeDias, ligarCampoPin, abrirRegulamento, abrirEsqueciPin, salvarTelefone } from '../fidelidade.js';
@@ -19,6 +20,7 @@ const sessao = lerLS('ses_checkout', { quando: 'agora', agendado: null, cupom: n
 function salvarSessao() { gravarLS('ses_checkout', sessao); }
 let CFG = null; let desconto = 0; let pagamento = null; let total = 0; let enviando = false;
 let sub = 0; let taxa = 0; let cupomInfo = null;
+let CARDAPIO = null; // cardápio atual (para saber se a sacola tem bebida alcoólica)
 const indisponiveis = new Set(); // uids de itens da sacola que esgotaram (conferido com o cardápio atual)
 
 // Clube Sesconetto's (cashback): resumo do celular (sem saldo), saldo (com PIN) e o que o cliente decidiu usar
@@ -59,7 +61,7 @@ function renderItens() {
     const u = ultimoPedidoLocal();
     const fechada = CFG && !CFG.aberta;
     el.innerHTML = `<div class="vazio"><div class="ic">${icone('sacola')}</div><h2>Ainda sem pizza por aqui.</h2>
-      <p class="muted">${fechada ? `Abrimos às ${esc(proximaAbertura(CFG))}. Monte o pedido e agende que a gente assa na hora.` : `As mais pedidas saem do forno em ${CFG ? Number(CFG.tempo_entrega_min) : 40} minutos.`}</p>
+      <p class="muted">${fechada ? `${esc(fornoTexto(CFG))}. Monte o pedido e agende que a gente assa na hora.` : `A entrega leva de ${CFG ? esc(faixaMin(CFG.tempo_entrega_min, CFG.tempo_entrega_max)) : '40 a 60 min'}.`}</p>
       <div class="acoes"><a class="btn btn-lg" href="cardapio.html#mais-pedidas">${fechada ? 'Ver cardápio e agendar' : 'Ver as mais pedidas'}</a>${u ? `<button type="button" class="btn btn-outline btn-lg" data-repetir>${icone('repetir')} Repetir o pedido #${esc(u.numero)}${u.total ? ` · ${brl(u.total)}` : ''}</button>` : ''}</div></div>`;
     qs('[data-repetir]', el)?.addEventListener('click', async (ev) => {
       const b = ev.currentTarget; b.disabled = true;
@@ -69,30 +71,64 @@ function renderItens() {
     });
     return;
   }
-  el.innerHTML = itens.map((i) => `
-    <div class="item-carrinho">
+  // a lista é redesenhada a cada mudança: guarda qual botão tinha o foco (teclado/leitor de tela) e devolve
+  // depois, em vez de deixar o foco cair no <body>
+  const ativo = document.activeElement;
+  const foco = el.contains(ativo) && ativo?.dataset ? (ativo.dataset.q ? { uid: ativo.dataset.q, d: ativo.dataset.d } : ativo.dataset.rm ? { uid: ativo.dataset.rm, rm: true } : null) : null;
+  el.innerHTML = itens.map((i) => {
+    const nome = nomeExibir(i.nome);
+    const rotulo = i.tipo === 'pizza' && i.descricao ? `${nome}, ${nomeExibir(i.descricao)}` : nome; // leitor de tela: qual pizza
+    const um = Number(i.quantidade) <= 1;
+    return `
+    <div class="item-carrinho" data-uid="${esc(i.uid)}">
       ${i.imagem ? fotoHTML(i.imagem, { w: 56, cls: '' }) : `<div class="ph">${icone(i.tipo === 'pizza' ? 'pizza' : 'bebida')}</div>`}
       <div>
-        <b>${esc(nomeExibir(i.nome))}</b>
-        ${i.descricao ? `<small>${esc(i.descricao)}</small>` : ''}
+        <b>${esc(nome)}</b>
+        ${i.descricao ? `<small>${esc(nomeExibir(i.descricao))}</small>` : ''}
         ${i.observacao ? `<small>Obs.: ${esc(i.observacao)}</small>` : ''}
         ${indisponiveis.has(i.uid) ? `<small class="erro-msg" style="display:block;color:var(--erro);font-weight:600">Esgotado agora. Remova este item para continuar.</small>` : ''}
-        <div class="qtd qtd-sm"><button type="button" data-q="${esc(i.uid)}" data-d="-1" aria-label="Diminuir quantidade">${icone('menos')}</button><span aria-live="polite">${esc(i.quantidade)}</span><button type="button" data-q="${esc(i.uid)}" data-d="1" aria-label="Aumentar quantidade">${icone('mais')}</button></div>
+        <div class="qtd qtd-sm"><button type="button" data-q="${esc(i.uid)}" data-d="-1" aria-label="${um ? `Remover ${esc(rotulo)}` : `Diminuir quantidade de ${esc(rotulo)}`}">${icone(um ? 'lixeira' : 'menos')}</button><span aria-live="polite">${esc(i.quantidade)}</span><button type="button" data-q="${esc(i.uid)}" data-d="1" aria-label="Aumentar quantidade de ${esc(rotulo)}">${icone('mais')}</button></div>
       </div>
-      <div class="acoes"><span class="p">${brl(i.preco * i.quantidade)}</span><button type="button" class="remover" data-rm="${esc(i.uid)}" aria-label="Remover ${esc(i.nome)}">${icone('lixeira')}</button></div>
-    </div>`).join('');
-  qsa('[data-q]', el).forEach((b) => b.addEventListener('click', () => cart.alterarQtd(b.dataset.q, Number(b.dataset.d))));
-  qsa('[data-rm]', el).forEach((b) => b.addEventListener('click', () => {
-    const antes = cart.itens(); const linha = b.closest('.item-carrinho');
-    // saída curta antes de sumir; "Desfazer" devolve a sacola como estava
-    if (linha && !matchMedia('(prefers-reduced-motion: reduce)').matches) { linha.style.transition = 'opacity 160ms, transform 160ms'; linha.style.opacity = '0'; linha.style.transform = 'translateX(-12px)'; }
-    setTimeout(() => { cart.remover(b.dataset.rm); toast('Item removido', 'ok', 5000, { rotulo: 'Desfazer', onClick: () => cart.restaurar(antes) }); }, linha ? 150 : 0);
+      <div class="acoes"><span class="p">${brl(i.preco * i.quantidade)}</span><button type="button" class="remover" data-rm="${esc(i.uid)}" aria-label="Remover ${esc(rotulo)}">${icone('lixeira')}</button></div>
+    </div>`;
+  }).join('');
+  qsa('[data-q]', el).forEach((b) => b.addEventListener('click', (ev) => {
+    const it = cart.itens().find((x) => x.uid === b.dataset.q);
+    // "−" com 1 unidade é o mesmo que a lixeira: sai com "Desfazer" (antes sumia sem aviso)
+    if (Number(b.dataset.d) < 0 && it && Number(it.quantidade) <= 1) { removerItem(b.dataset.q, ev); return; }
+    cart.alterarQtd(b.dataset.q, Number(b.dataset.d));
   }));
+  qsa('[data-rm]', el).forEach((b) => b.addEventListener('click', (ev) => removerItem(b.dataset.rm, ev)));
+  if (foco) {
+    const linha = qs(`[data-uid="${CSS.escape(foco.uid)}"]`, el);
+    const alvo = linha && (foco.rm ? qs('[data-rm]', linha) : qs(`[data-d="${foco.d}"]`, linha));
+    alvo?.focus({ preventScroll: true });
+  }
 }
-qs('[data-limpar]').addEventListener('click', () => {
+// remover (lixeira ou "−" com 1 unidade): saída curta, toast com "Desfazer". Pelo teclado (ev.detail === 0), o
+// foco vai para o "Desfazer" e o toast espera enquanto ele tem o foco; o foco seguinte é o "remover" do próximo item.
+function removerItem(uid, ev) {
+  const antes = cart.itens(); const el = qs('[data-itens]');
+  const linha = qs(`[data-uid="${CSS.escape(uid)}"]`, el);
+  const teclado = ev && ev.detail === 0;
+  const prox = linha?.nextElementSibling?.dataset?.uid || linha?.previousElementSibling?.dataset?.uid || null;
+  const nome = nomeExibir(antes.find((i) => i.uid === uid)?.nome || 'Item');
+  if (linha && !matchMedia('(prefers-reduced-motion: reduce)').matches) { linha.style.transition = 'opacity 160ms, transform 160ms'; linha.style.opacity = '0'; linha.style.transform = 'translateX(-12px)'; }
+  setTimeout(() => {
+    cart.remover(uid);
+    const focoDepois = () => {
+      const p = prox && qs(`[data-uid="${CSS.escape(prox)}"] [data-rm]`);
+      (p || qs('[data-titulo-itens]:not([hidden])') || qs('.vazio h2') || qs('#conteudo'))?.focus({ preventScroll: true });
+    };
+    toast(`Saiu da sacola: ${nome}`, 'ok', 5000, { rotulo: 'Desfazer', focar: teclado, onClick: () => { cart.restaurar(antes); if (teclado) setTimeout(() => qs(`[data-uid="${CSS.escape(uid)}"] [data-rm]`)?.focus({ preventScroll: true }), 30); } });
+    if (!teclado) focoDepois();
+  }, linha ? 150 : 0);
+}
+qs('[data-limpar]').addEventListener('click', (ev) => {
   const antes = cart.itens(); if (!antes.length) return;
+  const teclado = ev.detail === 0;
   cart.limpar();
-  toast('Sacola esvaziada', 'ok', 6000, { rotulo: 'Desfazer', onClick: () => cart.restaurar(antes) });
+  toast('Sacola esvaziada', 'ok', 6000, { rotulo: 'Desfazer', focar: teclado, onClick: () => { cart.restaurar(antes); if (teclado) setTimeout(() => qs('[data-titulo-itens]')?.focus({ preventScroll: true }), 30); } });
 });
 
 // ---------------------------------------------------------------
@@ -199,7 +235,7 @@ function renderQuando() {
     if (!detAgendar.open) detAgendar.open = true; // o evento "toggle" monta a agenda
     qs('[data-agendar-cancelar]').hidden = true;
     txt.innerHTML = fechadaHoje()
-      ? `${icone('relogio')} <b>Hoje não estamos recebendo pedidos.</b> Agende para outro dia e a gente assa na hora.${aviso}`
+      ? `${icone('relogio')} <b>Pausamos os pedidos para agora.</b> Agende para outro dia e a gente assa na hora.${aviso}`
       : `${icone('relogio')} <b>Estamos fechados agora. ${esc(fornoTexto(CFG))}.</b> Escolha o horário e a gente assa na hora.${aviso}`;
   } else {
     qs('[data-agendar-cancelar]').hidden = false;
@@ -218,14 +254,18 @@ function renderPagamentos() {
   const lista = qs('[data-pagamentos]');
   const e = cart.entrega();
   lista.setAttribute('role', 'radiogroup'); lista.setAttribute('aria-label', 'Como você paga');
-  lista.innerHTML = (CFG.pagamentos || []).map((p) => PAGAMENTOS[p] ? `<button type="button" role="radio" aria-checked="${pagamento === p}" class="opcao ${pagamento === p ? 'ativo' : ''}" data-pg="${p}"><b>${icone(PAGAMENTOS[p].icone)} ${esc(rotuloPagamento(p, e?.tipo))}</b><small>${esc(PAGAMENTOS[p].desc)}</small></button>` : '').join('');
+  lista.innerHTML = (CFG.pagamentos || []).map((p) => PAGAMENTOS[p] ? `<button type="button" role="radio" aria-checked="${pagamento === p}" class="opcao ${pagamento === p ? 'ativo' : ''}" data-pg="${p}"><b>${icone(PAGAMENTOS[p].icone)} ${esc(rotuloPagamento(p, e?.tipo))}</b><small>${esc(descPagamento(p, CFG))}</small></button>` : '').join('');
   qsa('[data-pg]', lista).forEach((b) => b.addEventListener('click', () => escolherPagamento(b.dataset.pg)));
 }
 function escolherPagamento(p) {
   pagamento = p;
   qsa('[data-pg]').forEach((x) => { const on = x.dataset.pg === p; x.classList.toggle('ativo', on); x.setAttribute('aria-checked', String(on)); });
   qs('[data-troco]').hidden = p !== 'dinheiro';
-  qs('[data-aviso-pix]').hidden = p !== 'pix';
+  const avisoPix = qs('[data-aviso-pix]'); avisoPix.hidden = p !== 'pix';
+  // config.chave_pix vazia: a chave vai pelo WhatsApp logo depois de confirmar; cadastrada, aparece na tela do pedido
+  avisoPix.textContent = temChavePix(CFG)
+    ? `Pix: a chave${CFG.pix_nome ? ` (${CFG.pix_nome})` : ''} aparece na tela do pedido assim que você confirmar. Pague e mande o comprovante no WhatsApp. Assim que o pagamento cair, o pedido vai para o forno.`
+    : 'Pix: logo depois de confirmar, mandamos a chave pelo WhatsApp. Assim que o pagamento cair, o pedido vai para o forno.';
   track('pagamento_escolhido', { pagamento: p });
   atualizarBarra();
 }
@@ -269,7 +309,9 @@ function renderTotais() {
   sub = cart.subtotal();
   taxa = e?.tipo === 'entrega' ? Number(e.taxa || 0) : 0;
   qs('[data-subtotal]').textContent = brl(sub);
-  qs('[data-taxa]').textContent = !e ? 'a calcular' : taxa === 0 ? 'grátis' : brl(taxa) + (e.a_confirmar ? '*' : '');
+  // retirada não tem entrega: a linha diz "Retirada na loja: sem taxa" (antes: "Taxa de entrega: grátis")
+  qs('[data-taxa-rotulo]').textContent = e?.tipo === 'retirada' ? 'Retirada na loja' : 'Taxa de entrega';
+  qs('[data-taxa]').textContent = !e ? 'a calcular' : e.tipo === 'retirada' ? 'sem taxa' : taxa === 0 ? 'grátis' : brl(taxa) + (e.a_confirmar ? '*' : '');
   const min = Number(CFG?.pedido_minimo || 0);
   qs('[data-aviso-minimo]').textContent = min && sub < min ? `Pedido mínimo para entrega: ${brl(min)}. Faltam ${brl(min - sub)}, uma bebida resolve.` : (e?.a_confirmar ? '* Taxa estimada; a pizzaria confirma pelo WhatsApp.' : '');
   if (CFG) renderPagamentos();
@@ -319,18 +361,41 @@ function pendencia() {
   if (f.nome.value.trim().length < 2) return 'Falta seu nome';
   if (telefoneNacional(f.telefone.value).length < 10) return 'Falta o celular';
   if (!pagamento) return 'Escolha como paga';
+  if (temAlcool() && !f.maior18.checked) return 'Confirme que tem 18 anos ou mais';
+  if (pagamento === 'dinheiro' && lerTroco().erro) return 'Confira o troco';
   if (fid.usar && !fid.saldo) return 'Confirme o PIN do cashback (ou desligue "usar cashback")';
   return '';
 }
+// Os botões de confirmar ficam sempre ativos (botão desativado não recebe foco e some para quem usa teclado);
+// o toque com pendência cai na validação do envio, que diz o que falta e põe o foco no campo.
+const ACEITE = 'Ao confirmar, você aceita os <a href="termos.html" target="_blank" rel="noopener" style="text-decoration:underline">Termos de uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener" style="text-decoration:underline">Política de privacidade</a>.';
 function atualizarBarra() {
   const p = pendencia();
-  const b = qs('[data-confirmar-barra]'); const falta = qs('[data-falta]');
-  b.disabled = !!p || enviando;
-  qs('[data-confirmar]').disabled = !!p || enviando;
-  falta.textContent = p || 'Ao confirmar, você aceita o horário e a área de entrega.';
+  const b = qs('[data-confirmar-barra]'); const falta = qs('[data-falta]'); const desk = qs('[data-falta-desk]');
+  [b, qs('[data-confirmar]')].forEach((x) => { x.disabled = enviando; if (p) x.setAttribute('aria-disabled', 'true'); else x.removeAttribute('aria-disabled'); });
+  const txt = p || '';
+  if (falta.dataset.txt !== txt) { falta.dataset.txt = txt; if (p) falta.textContent = p; else falta.innerHTML = ACEITE; }
   falta.classList.toggle('pronto', !p);
+  if (desk && desk.textContent !== txt) { desk.textContent = txt; desk.style.color = p ? 'var(--erro)' : ''; }
   qs('[data-total-barra]').textContent = brl(total);
+  const idade = qs('[data-painel-idade]'); if (idade) idade.hidden = vazio() || !temAlcool();
 }
+// sacola com vinho, cerveja ou drink com álcool (pela categoria do cardápio): pede "Tenho 18 anos ou mais"
+function temAlcool() { return sacolaTemAlcool(cart.itens(), CARDAPIO); }
+// troco: aceita "100", "R$ 100", "100,00", "1.000" e "50,50". Texto que não vira número é erro no campo
+function lerTroco() {
+  const bruto = String(form.elements.troco_para.value || '').trim();
+  if (!bruto) return { valor: null };
+  let t = bruto.replace(/[^\d,.]/g, '');
+  if (/,\d{1,2}$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');        // 1.000,50
+  else if (/\.\d{1,2}$/.test(t) && !/\.\d{3}$/.test(t)) t = t.replace(/,/g, ''); // 100.50
+  else t = t.replace(/[.,]/g, '');                                             // 1.000 ou 1,000
+  const v = Number(t);
+  if (!t || !isFinite(v) || v <= 0) return { valor: null, erro: 'Escreva o valor em números, ex.: 100' };
+  if (v < total) return { valor: v, erro: `O troco precisa ser para um valor maior que o total (${brl(total)}).` };
+  return { valor: Math.round(v * 100) / 100 };
+}
+form.elements.troco_para.addEventListener('input', () => { qs('[data-troco-erro]').hidden = true; form.elements.troco_para.removeAttribute('aria-invalid'); });
 form.addEventListener('input', atualizarBarra);
 form.addEventListener('change', atualizarBarra);
 qs('[data-confirmar-barra]').addEventListener('click', () => form.requestSubmit());
@@ -385,7 +450,8 @@ function renderCashback() {
   if (r.ativo === false) { painel.hidden = true; return; }
   const pct = r.pct ?? nivelBase(F).pct; const nivel = r.nivel || nivelBase(F).nome;
   const base = sub - desconto;
-  const rodape = `<div class="rodape">Creditado quando o pedido é entregue · vale ${validadeDias(F)} dias · <button type="button" data-regulamento>Regulamento</button></div>`;
+  // mesma regra (texto) do resto do site: regraCashback de js/conteudo.js
+  const rodape = `<div class="rodape">${esc(regraCashback(F))} <button type="button" data-regulamento>Regulamento</button></div>`;
 
   if (!r.tem_pin) {
     const ganho = calcularPrevisto(F, pct, base);
@@ -484,6 +550,8 @@ function mostrarErro(html, { tipo = 'erro', toastTxt = '' } = {}) {
   erro.className = `aviso ${tipo === 'ok' ? 'ok' : 'erro'}`;
   erro.innerHTML = html; erro.hidden = false;
   rolarAte(erro, { block: 'center' });
+  // o botão que tinha o foco foi travado no envio: o foco vai para a mensagem (lida pelo leitor de tela)
+  erro.tabIndex = -1; try { erro.focus({ preventScroll: true }); } catch {}
   if (toastTxt) toast(toastTxt, tipo === 'ok' ? 'ok' : 'erro', 7000);
 }
 const linkWhats = (msg) => (CFG?.whatsapp ? ` <a href="${whatsappLink(CFG.whatsapp, msg)}" target="_blank" rel="noopener" style="font-weight:700;text-decoration:underline">Falar no WhatsApp</a>` : '');
@@ -524,24 +592,38 @@ form.addEventListener('submit', async (ev) => {
   const erro = caixaErro(); erro.hidden = true; erro.className = 'aviso erro';
   const f = form.elements; const e = cart.entrega();
   const falhas = []; const invalidos = [];
-  ['nome', 'telefone'].forEach((k) => { f[k].removeAttribute('aria-invalid'); f[k].removeAttribute('aria-describedby'); });
+  ['nome', 'telefone', 'maior18'].forEach((k) => { f[k].removeAttribute('aria-invalid'); f[k].removeAttribute('aria-describedby'); });
+  f.troco_para.removeAttribute('aria-invalid'); f.troco_para.setAttribute('aria-describedby', 'ck-troco-ajuda'); qs('[data-troco-erro]').hidden = true;
   if (vazio()) falhas.push('Sua sacola está vazia.');
   if (!e) falhas.push('Escolha entrega ou retirada.');
   if (entrega.pendente()) falhas.push('Você mudou o endereço. Toque em "Ver taxa e continuar" para conferir a taxa antes de confirmar.');
   if (cart.itens().some((i) => indisponiveis.has(i.uid))) falhas.push('Um item da sacola esgotou. Remova para continuar.');
-  if (CFG && !CFG.aberta && !sessao.agendado) falhas.push(fechadaHoje() ? 'Hoje não estamos recebendo pedidos. Agende para outro dia.' : `Fechamos por hoje. Agende para a partir das ${proximaAbertura(CFG)} e a gente assa na hora.`);
+  if (CFG && !CFG.aberta && !sessao.agendado) falhas.push(fechadaHoje() ? 'Pausamos os pedidos para agora. Agende para outro dia.' : `Estamos fechados agora. ${fornoTexto(CFG)}: escolha o horário e a gente assa na hora.`);
   // o horário pode ter passado enquanto a página ficou aberta (ou a loja foi fechada hoje no painel)
   if (CFG && sessao.quando === 'agendar' && sessao.agendado && !agendadoValido()) { montarAgenda(); falhas.push('O horário agendado não está mais disponível. Confira o novo horário.'); }
   if (f.nome.value.trim().length < 2) { falhas.push('Falta seu nome. Como devemos te chamar?'); invalidos.push(f.nome); }
   if (telefoneNacional(f.telefone.value).length < 10) { falhas.push('Confere o celular? Precisa do DDD, ex.: (61) 99999-9999.'); invalidos.push(f.telefone); }
   if (!pagamento) falhas.push('Escolha como você paga.');
+  if (pagamento === 'dinheiro') {
+    const tr = lerTroco();
+    if (tr.erro) { falhas.push(tr.erro); const m = qs('[data-troco-erro]'); m.textContent = tr.erro; m.hidden = false; f.troco_para.setAttribute('aria-invalid', 'true'); f.troco_para.setAttribute('aria-describedby', 'ck-troco-erro ck-troco-ajuda'); invalidos.push(f.troco_para); }
+  }
+  if (temAlcool() && !f.maior18.checked) { falhas.push('Na sacola tem bebida alcoólica: confirme que você tem 18 anos ou mais.'); invalidos.push(f.maior18); }
   if (fid.usar && !fid.saldo) falhas.push('Confirme o PIN do cashback ou desligue "Usar meu cashback".');
   if (cupomConferindo) falhas.push('Espere um instante: estamos conferindo o cupom.');
+  // o que a barra mostra como pendência e não tem mensagem acima (endereço sem conferir, pedido mínimo…)
+  const pend = pendencia();
+  if (pend && !falhas.length) falhas.push(pend + '.');
   if (falhas.length) {
     erro.id = erro.id || 'ck-erro'; erro.innerHTML = falhas.map(esc).join('<br>'); erro.hidden = false;
     invalidos.forEach((c) => { c.setAttribute('aria-invalid', 'true'); c.setAttribute('aria-describedby', erro.id); });
     if (invalidos[0]) { rolarAte(invalidos[0], { block: 'center' }); invalidos[0].focus({ preventScroll: true }); }
-    else rolarAte(erro, { block: 'center' });
+    else {
+      // sem campo para focar: endereço/loja → o bloco "Como você recebe"; o resto → a mensagem
+      const alvoEnt = (!e || /endere|loja|taxa/i.test(falhas[0])) ? qs('[data-entrega-inline] [data-form-entrega]:not([hidden]) input[name="rua"]') || qs('[data-entrega-inline] [data-tipo-entrega] .ativo, [data-entrega-inline] [data-tipo-entrega] button') : null;
+      rolarAte(alvoEnt || erro, { block: 'center' });
+      if (alvoEnt) alvoEnt.focus({ preventScroll: true }); else { erro.tabIndex = -1; erro.focus({ preventScroll: true }); }
+    }
     toast(falhas[0], 'erro', 6000); return;
   }
 
@@ -555,7 +637,7 @@ form.addEventListener('submit', async (ev) => {
     agendado_para: sessao.quando === 'agendar' && sessao.agendado ? dataDeBrasilia(sessao.agendado).toISOString() : null,
     observacoes: f.observacoes.value.trim() || null,
     pagamento,
-    troco_para: pagamento === 'dinheiro' && f.troco_para.value ? Number(String(f.troco_para.value).replace(',', '.')) : null,
+    troco_para: pagamento === 'dinheiro' ? lerTroco().valor : null,
     // cupom abaixo do mínimo fica guardado na tela, mas não vai (o servidor recusaria o pedido inteiro)
     cupom: sessao.cupom && !cupomAbaixoMinimo ? sessao.cupom : null,
     itens: cart.paraPedido(),
@@ -644,13 +726,13 @@ form.addEventListener('submit', async (ev) => {
       mostrarErro(`<b>Esse pedido já chegou até nós há instantes.</b> Não precisa enviar de novo. Confira em <a href="pedido.html" style="font-weight:700;text-decoration:underline">Acompanhar pedido</a>.${linkWhats('Olá! Acabei de fazer um pedido pelo site, pode confirmar se chegou?')}`, { toastTxt: 'Esse pedido já chegou. Não precisa enviar de novo.' });
       return;
     }
-    if (/aguardando pagamento/i.test(m)) txt = 'Você já tem um pedido com Pix aguardando pagamento. Pague esse pedido (a chave está na página dele) ou fale com a gente no WhatsApp para liberar um pedido novo.';
+    if (/aguardando pagamento/i.test(m)) txt = `Você já tem um pedido com Pix aguardando pagamento. Pague esse pedido (${temChavePix(CFG) ? 'a chave está na página dele' : 'a chave vai pelo WhatsApp'}) ou fale com a gente no WhatsApp para liberar um pedido novo.`;
     else if (/muitos pedidos|15 min/i.test(m)) txt = 'Já recebemos vários pedidos deste celular há pouco. Aguarde alguns minutos ou fale com a gente no WhatsApp.';
-    else if (/não estamos recebendo/i.test(m)) { txt = 'Hoje não estamos recebendo pedidos. Agende para outro dia.'; if (CFG) { CFG.forcar_fechada = true; CFG.aberta = false; montarAgenda(); } }
-    else if (/fechad/i.test(m)) { txt = `Estamos fechados agora. Agende para a partir das ${proximaAbertura(CFG)} e a gente assa na hora.`; if (CFG) { CFG.aberta = false; renderQuando(); } }
+    else if (/não estamos recebendo/i.test(m)) { txt = 'Pausamos os pedidos para agora. Agende para outro dia.'; if (CFG) { CFG.forcar_fechada = true; CFG.aberta = false; montarAgenda(); } }
+    else if (/fechad/i.test(m)) { txt = `Estamos fechados agora. ${fornoTexto(CFG)}: agende e a gente assa na hora.`; if (CFG) { CFG.aberta = false; renderQuando(); } }
     else if (/hor[aá]rio|agendamento|anteced/i.test(m)) { txt = `${m} Escolha outro horário.`; if (CFG && sessao.quando === 'agendar') montarAgenda(); }
     else if (/indispon[ií]vel|esgot/i.test(m)) { txt = `${m} Atualizamos a sacola: remova o item esgotado e confirme de novo.`; conferirSacola(true); }
-    else txt = m || 'Não deu para enviar o pedido agora. Tente de novo em alguns segundos. Se continuar, manda no WhatsApp que a gente anota.';
+    else txt = m || 'Não deu para enviar o pedido agora. Tente de novo em alguns segundos. Se continuar, mande pelo WhatsApp que a gente anota.';
     mostrarErro(esc(txt) + linkWhats('Olá! Estou tentando fazer um pedido pelo site.'), { toastTxt: txt });
   }
 });
@@ -673,6 +755,7 @@ function precoAtual(D, i) {
 async function conferirSacola(forcar = false) {
   let D;
   try { D = await carregarCardapio(forcar); } catch { return; }
+  CARDAPIO = D;
   if (CFG && D) { CFG.aberta = D.aberta; CFG.forcar_fechada = !!D.config?.forcar_fechada; }
   const lista = cart.itens(); let mudou = false; const novosPrecos = []; let limitou = false;
   indisponiveis.clear();
@@ -704,6 +787,7 @@ cart.onChange(() => {
 });
 window.addEventListener('ses:entrega', () => { renderQuando(); renderTotais(); });
 tudo();
+carregarCardapio().then((d) => { CARDAPIO = d; atualizarBarra(); }).catch(() => {});
 config().then((c) => {
   CFG = c;
   if (!c.aberta && sessao.quando !== 'agendar') { sessao.quando = 'agendar'; salvarSessao(); }

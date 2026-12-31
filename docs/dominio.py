@@ -18,8 +18,13 @@ DOMINIO = 'https://pizzaria-site-git-claude-blissful-brown-1fzt9s-sesconetto.ver
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 
+# domínios usados antes (além de qualquer *.vercel.app): links do próprio site com eles são trocados pelo DOMINIO
+DOMINIOS_ANTIGOS = []
+
 # páginas públicas que entram no sitemap (sem admin, checkout, carrinho, pedido, conta, offline, 404)
-PAGINAS = ['/', '/delivery', '/cardapio', '/sobre', '/historia', '/lojas', '/eventos', '/empresas',
+# as páginas das casas são geradas por docs/casas.py; o antigo loja?l= redireciona para elas (vercel.json)
+PAGINAS = ['/', '/delivery', '/cardapio', '/sobre', '/historia', '/lojas',
+           '/pizzaria-vicente-pires', '/pizzaria-asa-sul', '/pizzaria-sig', '/eventos', '/empresas',
            '/giftcard', '/promocoes', '/reservas', '/vivencia', '/trabalhe-conosco', '/blog',
            '/privacidade', '/termos', '/cookies']
 # páginas que mudam pelo endereço (?p= / ?l=): sem og:url nem canonical fixos, para cada post ou loja
@@ -29,6 +34,19 @@ SEM_CANONICAL = DINAMICAS | {'404.html', 'offline.html', 'carrinho.html', 'check
                              'conta.html', 'produto.html'}
 
 ABS = re.compile(r'^https?://[^/"]+')
+
+
+def do_site(url):
+    """Endereço relativo ou do próprio site (domínio atual, antigo ou preview da Vercel)? Links de terceiros
+    (TagMe, Instagram, Linktree, Google Maps, schema.org…) ficam como estão."""
+    if url.startswith('/'):
+        return True
+    m = re.match(r'^https?://([^/"]+)', url)
+    if not m:
+        return False
+    host = m.group(1).lower()
+    atual = re.sub(r'^https?://', '', DOMINIO).lower()
+    return host == atual or host.endswith('.vercel.app') or host in [re.sub(r'^https?://', '', d).lower() for d in DOMINIOS_ANTIGOS]
 
 
 def absoluto(caminho):
@@ -44,8 +62,7 @@ def tag_meta(html, prop):
 def ld_json(html):
     def bloco(m):
         corpo = re.sub(r'"((?:https?://[^/"]+)?/[^"]*)"', lambda s: '"' + absoluto(s.group(1)) + '"'
-                       if not s.group(1).startswith(('https://instagram', 'https://www.instagram', 'https://g.co', 'https://maps'))
-                       else s.group(0), m.group(2))
+                       if do_site(s.group(1)) else s.group(0), m.group(2))
         return m.group(1) + corpo + m.group(3)
     return re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)', bloco, html, flags=re.S)
 
@@ -72,11 +89,9 @@ def pagina(arq):
 def sitemap():
     conteudo = (RAIZ / 'js' / 'conteudo.js').read_text(encoding='utf-8')
     posts = re.findall(r"slug: '([a-z0-9-]+)', data: '(\d{4}-\d{2}-\d{2})'", conteudo)
-    casas = re.findall(r"^  '?([a-z-]+)'?: \{\n    titulo:", conteudo, flags=re.M)
     hoje = datetime.date.today().isoformat()
     urls = [(p, hoje) for p in PAGINAS]
     urls += [('/post?p=' + s, d) for s, d in posts]
-    urls += [('/loja?l=' + s, hoje) for s in casas]
     linhas = ['<?xml version="1.0" encoding="UTF-8"?>',
               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, d in urls:

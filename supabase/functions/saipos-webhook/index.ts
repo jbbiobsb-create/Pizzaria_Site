@@ -1,4 +1,4 @@
-// Recebe os avisos da Saipos (CONFIRMED, DISPATCHED, CONCLUDED, CANCELLED) e atualiza o status do pedido.
+// Recebe os avisos da Saipos (CONFIRMED, READY_TO_DELIVER, DISPATCHED, CONCLUDED, CANCELLED) e atualiza o status do pedido.
 // URL cadastrada no Saipos Developer: .../functions/v1/saipos-webhook?key=<SAIPOS_WEBHOOK_KEY>
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -12,13 +12,17 @@ const json = (dados: unknown, status = 200) =>
 const ORDEM = ["recebido", "confirmado", "preparando", "no_forno", "saiu_entrega", "pronto_retirada", "entregue"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function novoStatus(evento: string, pedido: { status: string; tipo_entrega: string }) {
+// undefined = evento desconhecido; null = evento conhecido que não muda o status deste tipo de pedido
+function novoStatus(evento: string, pedido: { status: string; tipo_entrega: string }): string | null | undefined {
+  const entrega = pedido.tipo_entrega === "entrega";
   switch (evento) {
     case "CONFIRMED": return "confirmado";
-    case "DISPATCHED": return pedido.tipo_entrega === "entrega" ? "saiu_entrega" : "pronto_retirada";
+    // "Pedido aguardando entrega": no balcão é o "pronto para retirar"; na entrega espera o DISPATCHED
+    case "READY_TO_DELIVER": return entrega ? null : "pronto_retirada";
+    case "DISPATCHED": return entrega ? "saiu_entrega" : "pronto_retirada";
     case "CONCLUDED": return "entregue";
     case "CANCELLED": return "cancelado";
-    default: return null;
+    default: return undefined;
   }
 }
 
@@ -52,16 +56,48 @@ Deno.serve(async (req) => {
   let resultado = "ignorado";
 
   if (pedidoId) {
-    const { data: p } = await db.from("pedidos").select("id, status, tipo_entrega").eq("id", pedidoId).maybeSingle();
+    const { data: p } = await db.from("pedidos")
+      .select("id, status, tipo_entrega, saipos_status, saipos_erro, saipos_sale_number, lojas(saipos_cod_store)")
+      .eq("id", pedidoId).maybeSingle();
     if (!p) resultado = "pedido não encontrado";
-    else {
+    else if (String(payload.cod_store) !== String((p as any).lojas?.saipos_cod_store || s.SAIPOS_COD_STORE)
+             && String(payload.cod_store) !== String(s.SAIPOS_COD_STORE)) {
+      // o evento tem de vir da loja Saipos deste pedido
+      resultado = "recusado: cod_store não é o do pedido";
+    } else {
       const alvo = novoStatus(evento, p);
-      if (!alvo) resultado = "evento desconhecido";
+      const patch: Record<string, unknown> = {};
+      const notas: string[] = [];
+      // qualquer evento prova que o pedido está no PDV
+      if (alvo !== undefined) {
+        if (p.saipos_status === "enviando" || p.saipos_status === "erro") {
+          patch.saipos_status = "enviado"; patch.saipos_erro = null; notas.push("saipos -> enviado");
+        } else if (p.saipos_status === "manual" && !String(p.saipos_erro || "").startsWith("DUPLICADO")) {
+          // lançado à mão e também entrou pela integração: pedido em dobro (o banco avisa a equipe)
+          patch.saipos_erro = "DUPLICADO: este pedido foi lançado à mão e também entrou na Saipos. Cancele um dos dois no PDV.";
+          notas.push("duplicado");
+        } else if (evento === "CONFIRMED" && String(p.saipos_erro || "").startsWith("Na Saipos, aguardando")) {
+          patch.saipos_erro = null;   // a loja abriu o caixa / escolheu o bairro e aceitou
+        }
+      }
+      if (alvo === undefined) resultado = "evento desconhecido";
+      else if (alvo === null) resultado = "sem mudança de status (entrega aguarda o DISPATCHED)";
       else if (p.status === "cancelado" || p.status === alvo) resultado = "sem mudança";
       else if (alvo !== "cancelado" && ORDEM.indexOf(alvo) < ORDEM.indexOf(p.status)) resultado = `mantido em ${p.status}`;
       else {
-        const { error } = await db.from("pedidos").update({ status: alvo }).eq("id", p.id);
-        resultado = error ? `erro: ${error.message}` : `${p.status} -> ${alvo}`;
+        patch.status = alvo;
+        if (alvo === "cancelado") {
+          // cancelado/rejeitado no PDV: marca a origem para o banco não mandar cancelar de volta
+          // e limpa o erro para o painel não tocar o alarme "o cancelamento não chegou à Saipos"
+          patch.cancelado_origem = "saipos";
+          if (!String(patch.saipos_erro ?? "").startsWith("DUPLICADO")) patch.saipos_erro = null;
+        }
+        resultado = `${p.status} -> ${alvo}`;
+      }
+      if (Object.keys(patch).length) {
+        const { error } = await db.from("pedidos").update(patch).eq("id", p.id);
+        if (error) resultado = `erro: ${error.message}`;
+        else if (notas.length) resultado += ` (${notas.join(", ")})`;
       }
     }
   } else resultado = "order_id fora do site";

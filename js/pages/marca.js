@@ -34,6 +34,7 @@
       var hoje = ui.horarioHoje(c);
       var selo = document.getElementById('selo');
       if (selo) {
+        selo.classList.remove('neutro');
         selo.classList.toggle('fechado', !aberto);
         selo.querySelector('span').textContent = aberto
           ? (hoje ? 'Aberto agora, até as ' + hoje[1] : 'Aberto agora')
@@ -43,6 +44,41 @@
         el.textContent = aberto ? 'Aberto agora' : 'Fechado agora';
         el.hidden = false;
       });
+    });
+  }).catch(function () {});
+
+  // destaques do cardápio: confere no banco ao carregar. Sabor indisponível (ou fora do cardápio) some,
+  // os preços vêm do banco e ficam no máximo 6 cards. Sem resposta do banco, ficam os 6 do HTML.
+  var grade = document.querySelector('[data-destaques]');
+  if (grade) import('/js/api.js').then(function (api) {
+    return api.carregarCardapio().then(function (d) {
+      var porSlug = (d && d.saboresPorSlug) || {};
+      var brl = function (v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ','); };
+      var mostrados = 0;
+      grade.querySelectorAll('[data-sabor]').forEach(function (card) {
+        var s = porSlug[card.getAttribute('data-sabor')];
+        var ok = !!(s && s.disponivel && s.precos && s.precos.grande);
+        if (ok && mostrados < 6) {
+          mostrados++;
+          card.hidden = false;
+          var pr = card.querySelector('[data-preco]');
+          if (pr) {
+            pr.textContent = brl(s.precos.grande);
+            if (s.precos.bambina) { var sm = document.createElement('small'); sm.textContent = 'Bambina ' + brl(s.precos.bambina); pr.appendChild(sm); }
+          }
+        } else card.hidden = true;
+      });
+      if (!mostrados) { var sec = grade.closest('section'); if (sec) sec.hidden = true; }
+    });
+  }).catch(function () {});
+
+  // regra do cashback com os números do banco (config.fidelidade): o texto do HTML é o mesmo, com os valores de hoje
+  import('/js/conteudo.js').then(function (m) {
+    return import('/js/ui.js').then(function (ui) { return ui.config(); }).then(function (c) {
+      var F = c && c.fidelidade;
+      if (!F || F.ativo === false) { var s = document.querySelector('.cashback'); if (s) s.hidden = true; return; }
+      var t = m.regraCashback(F);
+      document.querySelectorAll('[data-regra-cashback]').forEach(function (el) { el.textContent = t; });
     });
   }).catch(function () {});
 
@@ -87,8 +123,9 @@
     f.title = 'Mapa da unidade';
     f.loading = 'lazy';
     f.referrerPolicy = 'no-referrer-when-downgrade';
+    // o pino fica até o mapa carregar: se o Google demorar ou falhar, o cartão não fica vazio
+    f.addEventListener('load', function () { var pino = box.querySelector('.pino'); if (pino) pino.remove(); }, { once: true });
     box.insertBefore(f, box.firstChild);
-    var pino = box.querySelector('.pino'); if (pino) pino.remove();
   }
   var mapas = document.querySelectorAll('.unidade-mapa');
   if ('IntersectionObserver' in window) {
@@ -120,8 +157,8 @@
   }
 })();
 
-// PWA: mesmo service worker do resto do site
-if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {}); });
+// PWA: o js/pwa.js registra o service worker (depois do load, em ocioso), como no resto do site
+import('/js/pwa.js').then(function (m) { m.iniciarPWA(); }).catch(function () {});
 
 // vídeo do forno na abertura: só depois que a página carregou, sem economia de dados e sem movimento reduzido
 (function () {

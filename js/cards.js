@@ -1,7 +1,7 @@
 // Cards de sabor e de produto usados na home e no cardápio.
 // Produto simples (sem passos) tem "Adicionar" rápido no próprio card, que vira um stepper
 // quando o item já está na sacola. Pizzas e combos abrem o configurador (produto.html).
-import { brl, esc, qs, qsa, toast, track } from './util.js';
+import { brl, esc, qs, qsa, toast, track, nomeExibir } from './util.js';
 import { tagHTML } from './ui.js';
 import { icone } from './icons.js';
 import * as cart from './cart.js';
@@ -24,15 +24,12 @@ document.addEventListener('error', (ev) => {
   const src = img.getAttribute('src'); img.removeAttribute('srcset'); img.src = src; // força nova tentativa com o JPG
 }, true);
 
-const FOTO_PADRAO = { pizza: 'pizza', bebida: 'bebida', combo: 'combo', molho: 'molho', sanduiche: 'sanduiche', entrada: 'entrada', sobremesa: 'sobremesa', cerveja: 'cerveja', vinho: 'vinho', drink: 'drink' };
-
 // texto usado pela busca do cardápio (sem acento, minúsculo)
 export const normalizar = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
+// nomeExibir (travessão do painel vira vírgula) mora em util.js; reexportado aqui para quem já importa de cards.js
+export { nomeExibir };
 // nome sem o parêntese ("Nápoles (Napolitana)" → "Nápoles")
-// nome para exibir: o cardápio do painel usa travessão entre marca e uva ("Boscato Cave — Merlot"); no site vira vírgula.
-// Só exibição: o pedido leva slug e quantidade (cart.paraPedido), o nome não vai para a Saipos.
-export const nomeExibir = (n) => String(n || '').replace(/\s*[—–]\s*/g, ', ');
 export const nomeCurto = (n) => nomeExibir(String(n || '').split(' (')[0]);
 // descrição começando pelo que diferencia: a frase da massa/molho, igual em todos, fica só no configurador
 const PREFIXOS = [/^massa artesanal aberta à mão,\s*/i, /^massa napolitana de longa fermentação,\s*/i, /^calzone recheado com:\s*/i, /^molho de tomate caseiro,\s*/i, /^pomodoro pelat+i italiano,\s*/i];
@@ -41,6 +38,25 @@ export function descricaoCurta(d) {
   let mudou = true;
   while (mudou) { mudou = false; for (const rx of PREFIXOS) { const n = t.replace(rx, ''); if (n !== t) { t = n; mudou = true; } } }
   return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+}
+// bebida alcoólica: vinhos, cervejas (menos as sem álcool), drinks com álcool e combos com vinho/cerveja.
+// O banco não tem marcação própria; a regra usa a categoria e o texto (tag "alcoolica" vale se o painel passar a usar).
+export function ehAlcoolico(p) {
+  if (!p) return false;
+  const txt = `${p.nome || ''} ${p.descricao || ''}`;
+  if ((p.tags || []).includes('alcoolica')) return true;
+  if (/sem [aá]lcool|0,0%|n[aã]o alco/i.test(txt)) return false;
+  if (p.categoria === 'vinhos') return true;
+  if (p.categoria === 'cervejas') return !/\bzero\b/i.test(p.nome || '');
+  if (/menores de 18/i.test(txt)) return true;
+  if (p.categoria === 'combos' && /\b(vinho|cerveja|espumante|chopp?)\b/i.test(txt)) return true;
+  return false;
+}
+export const AVISO_ALCOOL = 'Aprecie com moderação. Se beber, não dirija. Venda proibida para menores de 18 anos.';
+// item da sacola tem bebida alcoólica? (produto ou alguma escolha do combo)
+export function sacolaTemAlcool(itens, D) {
+  if (!D) return false;
+  return (itens || []).some((i) => i.tipo === 'produto' && (ehAlcoolico(D.produtosPorSlug?.[i.slug]) || (i.escolhas || []).some((sl) => ehAlcoolico(D.produtosPorSlug?.[sl]))));
 }
 // tamanhos de um sabor, na ordem em que aparecem no card (menor → maior; o maior é a âncora à direita)
 const ORDEM_TAM = ['bambina', 'grande', 'calzone-individual', 'calzone-familia'];
@@ -53,14 +69,15 @@ export function tamanhosDoSabor(s) {
 export function cardSabor(s, i = 99) {
   const tags = s.tags || [];
   const href = `produto.html?sabor=${esc(s.slug)}`;
-  const foto = s.imagem_url ? fotoHTML(s.imagem_url, { eager: i < 3, alt: /^(pizza|calzone)\b/i.test(nomeCurto(s.nome)) ? nomeCurto(s.nome) : `${s.tipo === 'calzone' ? 'Calzone' : 'Pizza'} ${nomeCurto(s.nome)}` }) : `<div class="foto vazia">${icone(s.tipo === 'calzone' ? 'calzone' : 'pizza')}</div>`;
+  // sem foto: nada de quadrado cinza com ícone; o card vira linha de menu impresso (classe card-sem-foto)
+  const foto = s.imagem_url ? fotoHTML(s.imagem_url, { eager: i < 3, alt: /^(pizza|calzone)\b/i.test(nomeCurto(s.nome)) ? nomeCurto(s.nome) : `${s.tipo === 'calzone' ? 'Calzone' : 'Pizza'} ${nomeCurto(s.nome)}` }) : '';
   const tam = tamanhosDoSabor(s);
   // chips: cada um adiciona a pizza inteira em 1 toque; o corpo do card abre o configurador (meio a meio / observações)
   const chips = s.disponivel && tam.length
-    ? `<div class="tamanho-chips" role="group" aria-label="Adicionar ${esc(nomeCurto(s.nome))}">${tam.map(([t, v]) => `<button type="button" class="chip-tamanho" data-add-pizza="${esc(s.slug)}" data-tamanho="${esc(t)}" aria-label="Adicionar ${esc(nomeCurto(s.nome))} ${esc(NOME_TAM[t] || t)} por ${brl(v)}"><span>${esc(NOME_TAM[t] || t)}</span><b>${brl(v)}</b></button>`).join('')}</div>`
+    ? `<div class="tamanho-chips" role="group" aria-label="Adicionar ${esc(nomeCurto(s.nome))}">${tam.map(([t, v]) => `<button type="button" class="chip-tamanho" data-add-pizza="${esc(s.slug)}" data-tamanho="${esc(t)}" aria-label="Adicionar ${esc(nomeCurto(s.nome))} ${esc(NOME_TAM[t] || t)} ${brl(v)}"><span>${esc(NOME_TAM[t] || t)}</span><b>${brl(v)}</b></button>`).join('')}</div>`
     : '';
   return `
-  <article class="card card-pizza ${s.disponivel ? '' : 'indisponivel'}" data-busca="${esc(normalizar(s.nome + ' ' + (s.descricao || '')))}">
+  <article class="card card-pizza${foto ? '' : ' card-sem-foto'} ${s.disponivel ? '' : 'indisponivel'}" data-busca="${esc(normalizar(s.nome + ' ' + (s.descricao || '')))}">
     ${foto}
     <div class="corpo">
       <div class="tags">${tags.map(tagHTML).join('')}${s.disponivel ? '' : tagHTML('esgotado')}</div>
@@ -75,21 +92,21 @@ export function cardSabor(s, i = 99) {
 }
 
 export function cardProduto(p, i = 99) {
-  const ic = FOTO_PADRAO[p.categoria?.replace(/s$/, '')] || 'pizza';
   const href = `produto.html?p=${esc(p.slug)}`;
   const simples = !(Array.isArray(p.passos) && p.passos.length);
   // latas, garrafas, combos: recorte em fundo branco → multiply sobre o papel (DESIGN.md §8)
   const recorte = ['bebidas', 'cervejas', 'vinhos', 'combos', 'drinks'].includes(p.categoria) ? ' foto--recorte' : '';
-  const foto = p.imagem_url ? fotoHTML(p.imagem_url, { cls: 'foto' + recorte, eager: i < 3, alt: nomeExibir(p.nome) }) : `<div class="foto vazia">${icone(ic)}</div>`;
+  const nome = nomeExibir(p.nome);
+  const foto = p.imagem_url ? fotoHTML(p.imagem_url, { cls: 'foto' + recorte, eager: i < 3, alt: nome }) : '';
   const acao = simples
-    ? `<span data-rapido="${esc(p.slug)}"><button type="button" class="add" data-add-rapido="${esc(p.slug)}" aria-label="Adicionar ${esc(p.nome)}">${icone('mais')}</button></span>`
-    : `<a class="add" href="${href}" aria-label="Montar ${esc(p.nome)}">${icone('mais')}</a>`;
+    ? `<span data-rapido="${esc(p.slug)}"><button type="button" class="add" data-add-rapido="${esc(p.slug)}" aria-label="Adicionar ${esc(nome)}">${icone('mais')}</button></span>`
+    : `<a class="add" href="${href}" aria-label="Montar ${esc(nome)}">${icone('mais')}</a>`;
   return `
-  <article class="card ${p.disponivel ? '' : 'indisponivel'}" data-busca="${esc(normalizar(p.nome + ' ' + (p.descricao || '')))}">
+  <article class="card${foto ? '' : ' card-sem-foto'} ${p.disponivel ? '' : 'indisponivel'}" data-busca="${esc(normalizar(p.nome + ' ' + (p.descricao || '')))}">
     ${foto}
     <div class="corpo">
       <div class="tags">${(p.tags || []).map(tagHTML).join('')}${p.disponivel ? '' : tagHTML('esgotado')}</div>
-      <h3><a class="card-link" href="${href}">${esc(nomeExibir(p.nome))}</a></h3>
+      <h3><a class="card-link" href="${href}">${esc(nome)}</a></h3>
       <p>${esc(p.descricao || '')}</p>
       <div class="rodape">
         <span class="apartir"><b>${brl(p.preco)}</b></span>
@@ -129,22 +146,35 @@ export function atualizarSteppers(raiz = document) {
     if (el.dataset.ok) return; // "✓" de confirmação em curso: vira stepper daqui a pouco (ver ativarAddRapido)
     const slug = el.dataset.rapido; const n = qtd.get(slug) || 0;
     const nome = el.closest('.card, .completa-item')?.querySelector('h3, b')?.textContent || '';
+    // o "+" vira stepper (e volta) trocando o HTML: quem estava com o foco nele (teclado, leitor de tela)
+    // continua no controle equivalente, em vez de cair no <body>
+    const focado = el.contains(document.activeElement) ? document.activeElement : null;
+    const passo = focado?.dataset?.step || null;
     if (!n) {
-      if (!qs('[data-add-rapido]', el)) el.innerHTML = `<button type="button" class="add" data-add-rapido="${esc(slug)}" aria-label="Adicionar ${esc(nome)}">${icone('mais')}</button>`;
+      if (!qs('[data-add-rapido]', el)) {
+        el.innerHTML = `<button type="button" class="add" data-add-rapido="${esc(slug)}" aria-label="Adicionar ${esc(nome)}">${icone('mais')}</button>`;
+        if (focado) qs('[data-add-rapido]', el)?.focus({ preventScroll: true });
+      }
       return;
     }
     const out = qs('output', el);
     if (out) { out.textContent = n; return; }
     el.innerHTML = `<div class="stepper" data-stepper="${esc(slug)}">
-      <button type="button" data-step="-1" aria-label="Tirar um ${esc(nome)}">${icone(n === 1 ? 'lixeira' : 'menos')}</button>
+      <button type="button" data-step="-1" aria-label="${n === 1 ? `Tirar ${esc(nome)} da sacola` : `Tirar um ${esc(nome)}`}">${icone(n === 1 ? 'lixeira' : 'menos')}</button>
       <output aria-live="polite">${n}</output>
       <button type="button" data-step="1" aria-label="Adicionar mais um ${esc(nome)}">${icone('mais')}</button>
     </div>`;
+    if (focado) qs(`[data-step="${passo === '-1' ? '-1' : '1'}"]`, el)?.focus({ preventScroll: true });
   });
   // ícone do "−" vira lixeira quando resta 1
   qsa('[data-stepper]', raiz).forEach((st) => {
     const n = qtd.get(st.dataset.stepper) || 0;
-    const menos = qs('[data-step="-1"]', st); if (menos) menos.innerHTML = icone(n === 1 ? 'lixeira' : 'menos');
+    const menos = qs('[data-step="-1"]', st);
+    if (menos) {
+      menos.innerHTML = icone(n === 1 ? 'lixeira' : 'menos');
+      const nome = st.closest('.card, .completa-item')?.querySelector('h3, b')?.textContent || '';
+      menos.setAttribute('aria-label', n === 1 ? `Tirar ${nome} da sacola` : `Tirar um ${nome}`);
+    }
   });
 }
 
@@ -183,7 +213,7 @@ export function ativarAddRapido() {
       if (!p || !p.disponivel) { toast('Esse item acabou por hoje.', 'erro'); return; }
       // o botão vira ✓ ANTES de mudar a sacola (o onChange redesenharia o botão no mesmo tick) e só depois vira stepper
       const wrap = add.closest('[data-rapido]');
-      add.classList.add('ok'); add.innerHTML = icone('check'); add.setAttribute('aria-label', `${p.nome} adicionado`);
+      add.classList.add('ok'); add.innerHTML = icone('check'); add.setAttribute('aria-label', `${nomeExibir(p.nome)} adicionado`);
       if (wrap) { wrap.dataset.ok = '1'; setTimeout(() => { delete wrap.dataset.ok; atualizarSteppers(wrap.parentElement || document); }, 500); }
       cart.adicionar({ tipo: 'produto', slug: p.slug, escolhas: [], nome: p.nome, imagem: p.imagem_url, preco: Number(p.preco), quantidade: 1 });
       toast(`${nomeExibir(p.nome)} na sacola`, 'ok', 3200, acaoSacola());

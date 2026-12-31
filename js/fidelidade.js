@@ -37,7 +37,7 @@ export function maxPctPedido(cfg) { return Number(cfg?.max_pct_pedido || 0); }
 
 // ---------- cálculos ----------
 // trunca no centavo (a favor da casa, igual ao servidor)
-export function truncar2(v) { return Math.floor(Math.round(Number(v || 0) * 1000) / 10) / 100; }
+export function truncar2(v) { return Math.floor(Math.round(Number(v || 0) * 1e6) / 1e4) / 100; } // 2,1597 → 2,15 (antes 2,16)
 
 // cashback previsto para uma base (subtotal − cupom − cashback usado) e um % de nível
 export function calcularPrevisto(cfg, nivelPct, base) {

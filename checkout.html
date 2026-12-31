@@ -14,6 +14,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Sesconetto's">
+  <link rel="preconnect" href="https://jifjovojwmlnsgoqdloh.supabase.co" crossorigin>
   <link rel="preload" href="/fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/cormorant-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
@@ -37,7 +38,7 @@
         <h1 class="titulo-pagina">Fechar pedido</h1>
         <!-- 1. itens editáveis -->
         <div class="painel" data-painel-itens>
-          <div class="secao-titulo" style="margin-bottom:4px"><h1 class="titulo-secao-h1">Seu pedido</h1><button type="button" class="btn btn-ghost btn-sm" data-limpar hidden>Esvaziar</button></div>
+          <div class="secao-titulo" style="margin-bottom:4px"><h2 class="titulo-secao-h1" tabindex="-1" data-titulo-itens>Seu pedido</h2><button type="button" class="btn btn-ghost btn-sm" data-limpar hidden>Esvaziar</button></div>
           <div data-itens></div>
           <a class="link-acao small link-mais-itens" href="cardapio.html" data-mais-itens hidden><span class="ic-w" data-icone="mais"></span> Adicionar mais itens</a>
         </div>
@@ -66,7 +67,7 @@
           <div class="campo"><label for="ck-nome">Nome</label><input id="ck-nome" name="nome" autocomplete="name" enterkeyhint="next" placeholder="Como devemos te chamar?" required></div>
           <div class="campo"><label for="ck-tel">Celular (WhatsApp)</label><input id="ck-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" enterkeyhint="next" placeholder="(61) 99999-9999" required></div>
           <details class="detalhe" data-email-detalhe>
-            <summary><span class="ic-w" data-icone="mais"></span> E-mail (recibo)</summary>
+            <summary><span class="ic-w" data-icone="mais"></span> E-mail</summary>
             <div class="campo"><label for="ck-email">E-mail <span class="muted">opcional</span></label><input id="ck-email" name="email" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" enterkeyhint="done" placeholder="voce@email.com"></div>
           </details>
         </div>
@@ -74,8 +75,14 @@
         <div class="painel" data-painel-pagamento hidden>
           <h2>Como você paga</h2>
           <div class="radio-lista pagamento-opcoes" data-pagamentos></div>
-          <div class="campo" data-troco hidden style="margin-top:12px"><label for="ck-troco">Troco para quanto?</label><input id="ck-troco" name="troco_para" inputmode="decimal" enterkeyhint="done" placeholder="Ex.: 100"><span class="small muted">Deixe em branco se não precisar de troco.</span></div>
-          <p class="aviso" data-aviso-pix hidden style="margin-top:12px">Pix: a chave aparece assim que você confirmar. Pague e mande o comprovante no WhatsApp, o pedido entra no forno quando a gente confirma.</p>
+          <div class="campo" data-troco hidden style="margin-top:12px"><label for="ck-troco">Troco para quanto?</label><input id="ck-troco" name="troco_para" inputmode="decimal" enterkeyhint="done" placeholder="Ex.: 100" aria-describedby="ck-troco-ajuda"><span class="small muted" id="ck-troco-ajuda">Deixe em branco se não precisar de troco.</span><span class="erro-msg" id="ck-troco-erro" data-troco-erro hidden></span></div>
+          <p class="aviso" data-aviso-pix hidden style="margin-top:12px">Pix: logo depois de confirmar, mandamos a chave pelo WhatsApp. Assim que o pagamento cair, o pedido vai para o forno.</p>
+        </div>
+        <!-- bebida alcoólica na sacola: confirmação de idade obrigatória (js/pages/checkout.js, sacolaTemAlcool) -->
+        <div class="painel" data-painel-idade hidden>
+          <h2>Bebida alcoólica</h2>
+          <label class="check" for="ck-maior18"><input type="checkbox" id="ck-maior18" name="maior18"> <span>Tenho 18 anos ou mais. Sei que a bebida alcoólica só é entregue a maiores de 18 anos, com documento.</span></label>
+          <p class="small muted">Aprecie com moderação. Se beber, não dirija.</p>
         </div>
         <!-- Clube Sesconetto's: aparece quando o programa está ativo e o celular foi preenchido (js/pages/checkout.js) -->
         <div class="painel" data-painel-cashback hidden>
@@ -91,7 +98,7 @@
           <details class="detalhe" data-cupom-detalhe>
             <summary><span class="ic-w" data-icone="mais"></span> Tem cupom?</summary>
             <div class="cupom"><input placeholder="Digite o cupom" data-cupom-input maxlength="30" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Cupom de desconto"><button type="button" class="btn btn-outline btn-sm" data-cupom-btn>Aplicar</button></div>
-            <p class="small" data-cupom-msg style="margin-top:6px"></p>
+            <p class="small" data-cupom-msg role="status" style="margin-top:6px"></p>
           </details>
         </div>
         <!-- upsell sem bloquear: 3 sugestões com "+" de 1 toque -->
@@ -107,15 +114,16 @@
             <div><span>Itens</span><span data-subtotal></span></div>
             <div class="desconto" data-linha-desconto hidden><span>Desconto (<span data-cupom-nome></span>)</span><span data-desconto></span></div>
             <div class="cashback" data-linha-cashback hidden><span>Cashback usado</span><span data-cashback-usado></span></div>
-            <div><span>Taxa de entrega</span><span data-taxa></span></div>
+            <div data-linha-taxa><span data-taxa-rotulo>Taxa de entrega</span><span data-taxa></span></div>
             <div class="total"><span>Total</span><span data-total></span></div>
             <div class="ganho" data-linha-ganho hidden></div>
           </div>
           <p class="small muted" data-quando style="margin-top:8px"></p>
           <p class="small muted" data-aviso-minimo></p>
           <div class="aviso erro" data-erro role="alert" hidden style="margin-top:12px"></div>
-          <button class="btn btn-lg btn-block esconder-mobile" type="submit" data-confirmar style="margin-top:14px">Confirmar pedido</button>
-          <p class="small muted reasseguro" style="margin-top:10px">Deu algo errado? É só chamar no WhatsApp: a gente ajusta. Ao confirmar, você aceita o horário e a área de entrega.</p>
+          <p class="small falta-desk esconder-mobile" data-falta-desk id="ck-falta-desk" aria-live="polite" style="margin-top:12px;font-weight:600"></p>
+          <button class="btn btn-lg btn-block esconder-mobile" type="submit" data-confirmar aria-describedby="ck-falta-desk" style="margin-top:8px">Confirmar pedido</button>
+          <p class="small muted reasseguro" style="margin-top:10px">Ao confirmar, você aceita os <a href="termos.html" target="_blank" rel="noopener" style="text-decoration:underline">Termos de uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener" style="text-decoration:underline">Política de privacidade</a>. Deu algo errado? Fale com a gente no WhatsApp: a gente ajusta.</p>
         </div>
       </div>
     </form>
@@ -124,9 +132,9 @@
   <div class="barra-fixa so-mobile" data-barra-confirmar hidden>
     <div class="container">
       <div class="total"><small>Total</small><b data-total-barra>R$ 0,00</b></div>
-      <button type="button" class="btn btn-lg" data-confirmar-barra disabled>Confirmar pedido</button>
+      <button type="button" class="btn btn-lg" data-confirmar-barra aria-describedby="ck-falta">Confirmar pedido</button>
     </div>
-    <div class="container"><small class="falta" data-falta></small></div>
+    <div class="container"><small class="falta" data-falta id="ck-falta" aria-live="polite"></small></div>
   </div>
   <script type="module" src="js/pages/checkout.js"></script>
 </body>

@@ -4,7 +4,7 @@
 // pela RPC consultar_pedido (itens com `detalhes`).
 import * as cart from './cart.js';
 import { carregarCardapio, consultarPedido } from './api.js';
-import { brl, lerLS, gravarLS } from './util.js';
+import { brl, lerLS, gravarLS, nomeExibir } from './util.js';
 import { LS } from './config.js';
 
 // normaliza um item para {tipo, tamanho, sabores[], slug, escolhas[], quantidade, observacao, nome}
@@ -34,7 +34,7 @@ export async function itensDoUltimoPedido() {
 
 // "1× Pizza Grande Napolitana · 2× Coca-Cola" (curto, para o card)
 export function resumoItens(itens) {
-  return (itens || []).map((i) => `${i.quantidade}× ${i.nome}${i.descricao ? ' ' + i.descricao : ''}`).join(' · ');
+  return (itens || []).map((i) => `${i.quantidade}× ${nomeExibir(i.nome)}${i.descricao ? ' ' + nomeExibir(i.descricao) : ''}`).join(' · ');
 }
 
 // adiciona os itens à sacola. Retorna {adicionados, ignorados:[nomes], alterados:[nomes]}
@@ -79,6 +79,6 @@ export async function repetirItens(itens) {
 // mensagem curta para o toast depois de repetir
 export function mensagemRepetir(r) {
   if (!r.adicionados) return { msg: 'Nenhum item desse pedido está disponível hoje.', tipo: 'erro' };
-  if (r.ignorados.length) return { msg: `Adicionado. Fora do cardápio hoje: ${r.ignorados.join(', ')}.`, tipo: 'ok' };
+  if (r.ignorados.length) return { msg: `Adicionado. Fora do cardápio hoje: ${r.ignorados.map(nomeExibir).join(', ')}.`, tipo: 'ok' };
   return { msg: `${r.adicionados} ${r.adicionados === 1 ? 'item adicionado' : 'itens adicionados'} à sacola · ${brl(cart.subtotal())}`, tipo: 'ok' };
 }

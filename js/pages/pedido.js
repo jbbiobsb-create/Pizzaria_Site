@@ -3,6 +3,7 @@ import { consultarPedido, pedidosPorTelefone, fidelidadeCriarPin, avaliarPedido,
 import { campoEstrelasHTML, estrelasHTML } from '../institucional.js';
 import { qs, qsa, esc, brl, param, toast, lerLS, mascaraTelefone, STATUS, FLUXO_ENTREGA, FLUXO_RETIRADA, rotuloPagamento, dataHoraBR, horaBR, whatsappLink, soDigitos, telefoneDiscavel, faixaMin, track } from '../util.js';
 import { LS } from '../config.js';
+import { regraCashback } from '../conteudo.js';
 import { nomeExibir } from '../cards.js';
 import { icone } from '../icons.js';
 import { repetirItens, mensagemRepetir } from '../repetir.js';
@@ -99,6 +100,8 @@ function eta(p, hist) {
     const ag = new Date(p.agendado_para); if (isNaN(ag)) return null;
     return { ini: ag, fim: new Date(ag.getTime() + 15 * 60000), atrasado: Date.now() > ag.getTime() + 15 * 60000, agendado: true };
   }
+  // Pix ainda não pago: a pizza só entra no forno depois da confirmação, então a previsão não conta do envio
+  if (p.pagamento === 'pix' && p.pagamento_status !== 'pago' && !hist.confirmado) return { pixPendente: true, atrasado: false };
   const base = new Date(hist.confirmado || p.criado_em);
   if (isNaN(base) || !p.tempo_max) return null;
   const ini = new Date(base.getTime() + Number(p.tempo_min || 0) * 60000);
@@ -130,6 +133,8 @@ function render(p) {
       : `<div class="eta"><small>Saiu da loja às ${horaBR(et.saiu)}</small><b>Chega entre ${horaBR(et.ini)} e ${horaBR(et.fim)}</b><small>${et.km ? `Cerca de ${String(Math.max(1, Math.round(et.km * 1.35 * 10) / 10)).replace('.', ',')} km até você · ` : ''}deixe o celular por perto</small></div>`;
   } else if (!entrega && p.status === 'pronto_retirada' && hist.pronto_retirada) {
     etaHTML = `<div class="eta"><small>Pronta desde ${horaBR(hist.pronto_retirada)}</small><b>Pode vir buscar</b><small>${p.loja?.nome ? `Na loja ${esc(p.loja.nome)}. ` : ''}Chame no WhatsApp quando estiver chegando.</small></div>`;
+  } else if (et?.pixPendente) {
+    etaHTML = `<div class="eta"><small>${entrega ? 'Previsão de entrega' : 'Previsão para retirada'}</small><b>A previsão começa quando confirmarmos o Pix</b><small>Depois da confirmação, ${entrega ? 'chega' : 'fica pronta'} em ${esc(faixaMin(p.tempo_min, p.tempo_max))}.</small></div>`;
   } else if (et) {
     const verbo = entrega ? 'Chega' : 'Fica pronta';
     etaHTML = et.atrasado
@@ -147,7 +152,7 @@ function render(p) {
       ${p.pix?.chave ? `<div class="pix-box">Chave Pix${p.pix.nome ? ` (${esc(p.pix.nome)})` : ''}:<code data-pix>${esc(p.pix.chave)}</code>
         <div class="acoes-pix"><button type="button" class="btn" data-copiar>${icone('pix')} Copiar chave Pix</button><a class="btn btn-wa" href="${waPix}" target="_blank" rel="noopener">${icone('wa')} Enviar comprovante no WhatsApp</a></div>
         <p class="small muted" style="margin-top:8px">Confirmamos em poucos minutos e a pizza vai pro forno.</p></div>`
-      : `<p class="aviso">A pizzaria vai enviar a chave Pix pelo WhatsApp para confirmar o pagamento de <b>${brl(p.total)}</b>.</p><div class="acoes-pix" style="margin-top:10px"><a class="btn btn-wa" href="${waPix}" target="_blank" rel="noopener">${icone('wa')} Falar no WhatsApp</a></div>`}
+      : `<p class="aviso">A chave Pix chega pelo WhatsApp em instantes para você pagar <b>${brl(p.total)}</b>. Se preferir, chame a gente agora.</p><div class="acoes-pix" style="margin-top:10px"><a class="btn btn-wa" href="${waPix}" target="_blank" rel="noopener">${icone('wa')} Falar no WhatsApp</a></div>`}
     </div>` : '';
 
   raiz.innerHTML = `
@@ -165,12 +170,12 @@ function render(p) {
         <a class="btn btn-wa" href="${wa}" target="_blank" rel="noopener">${icone('wa')} WhatsApp</a>
         <a class="btn btn-ligar" href="tel:+${esc(tel)}">${icone('telefone')} Ligar</a>
       </div>
-      <!-- botão "Avisar quando sair pra entrega" (push): js/pwa.js monta aqui ao ouvir o evento ses:pedido -->
+      <!-- botão "Avisar quando sair para entrega" (push): js/pwa.js monta aqui ao ouvir o evento ses:pedido -->
       <div data-push data-pedido-id="${esc(p.id)}" data-pedido-status="${esc(p.status)}" data-tipo-entrega="${esc(p.tipo_entrega)}"></div>
       ${p.status !== 'cancelado' ? `<div class="timeline">${fluxo.map((s, i) => `
         <div class="passo ${i < idx ? 'feito' : i === idx ? 'atual' : ''}" ${i === idx ? 'aria-current="step"' : ''}>
           <div class="bola">${icone(i < idx ? 'check' : STATUS[s].icone)}</div>
-          <div><b>${esc(STATUS[s].rotulo)}</b>${hist[s] ? `<small>${horaBR(hist[s])}</small>` : i === idx + 1 && et && !et.atrasado ? `<small>previsto até ${horaBR(et.fim)}</small>` : ''}</div>
+          <div><b>${esc(STATUS[s].rotulo)}</b>${hist[s] ? `<small>${horaBR(hist[s])}</small>` : i === idx + 1 && et?.fim && !et.atrasado ? `<small>previsto até ${horaBR(et.fim)}</small>` : ''}</div>
         </div>`).join('')}</div>` : ''}
       ${andamento ? `<p class="atualizado"><i></i>Atualizado há <span data-ha>0 s</span> · a página atualiza sozinha</p>` : ''}
     </div>
@@ -181,12 +186,17 @@ function render(p) {
 
     <div class="painel">
       <h2>Itens</h2>
-      ${(p.itens || []).map((i) => `<div class="item-carrinho" style="grid-template-columns:1fr auto;padding:8px 0"><div><b>${esc(i.quantidade)}× ${esc(nomeExibir(i.nome))}</b>${i.detalhes?.sabores?.length ? `<small>${i.detalhes.sabores.map((x) => esc(x.nome)).join(' / ')}</small>` : ''}${i.detalhes?.escolhas?.length ? `<small>${i.detalhes.escolhas.map((x) => esc(x.nome)).join(', ')}</small>` : ''}${i.detalhes?.observacao ? `<small>Obs.: ${esc(i.detalhes.observacao)}</small>` : ''}</div><span class="p strong">${brl(i.subtotal)}</span></div>`).join('')}
+      ${(p.itens || []).map((i) => {
+        // o nome da pizza já vem com o sabor ("Pizza Bambina (4 fatias), Nápoles"): o sabor não se repete embaixo
+        const nome = nomeExibir(i.nome); const sab = (i.detalhes?.sabores || []).map((x) => nomeExibir(x.nome));
+        const repete = sab.length && sab.every((x) => nome.includes(x));
+        return `<div class="item-carrinho" style="grid-template-columns:1fr auto;padding:8px 0"><div><b>${esc(i.quantidade)}× ${esc(nome)}</b>${sab.length && !repete ? `<small>${sab.map(esc).join(' / ')}</small>` : ''}${i.detalhes?.escolhas?.length ? `<small>${i.detalhes.escolhas.map((x) => esc(nomeExibir(x.nome))).join(', ')}</small>` : ''}${i.detalhes?.observacao ? `<small>Obs.: ${esc(i.detalhes.observacao)}</small>` : ''}</div><span class="p strong">${brl(i.subtotal)}</span></div>`;
+      }).join('')}
       <div class="totais">
         <div><span>Subtotal</span><span>${brl(p.subtotal)}</span></div>
         ${Number(p.desconto) > 0 ? `<div class="desconto"><span>Desconto${p.cupom_codigo ? ' (' + esc(p.cupom_codigo) + ')' : ''}</span><span>− ${brl(p.desconto)}</span></div>` : ''}
         ${Number(p.cashback_usado) > 0 ? `<div class="cashback"><span>Cashback usado</span><span>− ${brl(p.cashback_usado)}</span></div>` : ''}
-        <div><span>Taxa de entrega</span><span>${Number(p.taxa_entrega) ? brl(p.taxa_entrega) + (p.taxa_a_confirmar ? ' (a confirmar)' : '') : 'grátis'}</span></div>
+        ${entrega ? `<div><span>Taxa de entrega</span><span>${Number(p.taxa_entrega) ? brl(p.taxa_entrega) + (p.taxa_a_confirmar ? ' (a confirmar)' : '') : 'grátis'}</span></div>` : '<div><span>Retirada na loja</span><span>sem taxa</span></div>'}
         <div class="total"><span>Total</span><span>${brl(p.total)}</span></div>
       </div>
       <h3>${entrega ? 'Endereço de entrega' : 'Retirada'}</h3>
@@ -196,7 +206,7 @@ function render(p) {
       ${p.observacoes ? `<h3>Observações</h3><p class="small">${esc(p.observacoes)}</p>` : ''}
       <div style="display:grid;gap:8px;margin-top:16px">
         ${['entregue', 'cancelado'].includes(p.status) && p.itens?.length ? `<button type="button" class="btn" data-repetir>${icone('repetir')} Pedir de novo</button><a class="btn btn-outline" href="cardapio.html">Ver cardápio</a>` : `<a class="btn btn-outline" href="cardapio.html">Fazer outro pedido</a>`}
-        ${p.loja?.nome ? `<p class="small muted center">Feita hoje por Sesconetto's ${esc(p.loja.nome)}.</p>` : ''}
+        ${p.loja?.nome ? `<p class="small muted center">Pedido da casa Sesconetto's ${esc(p.loja.nome)}.</p>` : ''}
       </div>
     </div>`;
   if (statusAnterior && statusAnterior !== p.status) { try { navigator.vibrate?.([30, 40, 30]); } catch {} }
@@ -277,7 +287,7 @@ function renderFidelidade(p, pinDigitado = []) {
   el.innerHTML = `<div class="painel">
     <h2 style="display:flex;align-items:center;gap:8px;font-size:1.15rem">${icone('presente')} ${esc(NOME_CLUBE)}</h2>
     ${banner}${pinHTML}
-    <p class="small muted" style="margin-top:12px">Pediu, ganhou: parte do que você paga volta para a próxima pizza. <button type="button" class="link-acao" data-regulamento style="text-decoration:underline;font-weight:600;padding:0 4px">Como funciona</button></p>
+    <p class="small muted" style="margin-top:12px">${esc(regraCashback(F))} <button type="button" class="link-acao" data-regulamento style="text-decoration:underline;font-weight:600;padding:0 4px">Como funciona</button></p>
   </div>`;
   qs('[data-regulamento]', el).addEventListener('click', () => abrirRegulamento(F));
   qsa('[data-ver-saldo]', el).forEach((a) => a.addEventListener('click', () => salvarTelefone(tel)));

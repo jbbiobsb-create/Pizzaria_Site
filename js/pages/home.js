@@ -1,12 +1,13 @@
 import { montarLayout, montarFooter, config, enderecoLoja, horarioHoje, proximaAbertura, fornoTexto } from '../ui.js';
 import { carregarCardapio, siteConteudo } from '../api.js';
-import { montarCarrossel, avaliacoesHTML } from '../institucional.js';
+import { montarCarrossel, avaliacoesHTML, enderecoCompleto, horarioCurto, urlCasa } from '../institucional.js';
 import { bannersParaMostrar } from '../hero.js';
 import { cardSabor, cardProduto, ativarAddRapido, atualizarSteppers } from '../cards.js';
 import * as cart from '../cart.js';
 import { qs, qsa, esc, resumoHorario, whatsappLink, brl, toast, lerLS, faixaMin, rotuloPagamento, track } from '../util.js';
 import { LS } from '../config.js';
 import { icone } from '../icons.js';
+import { regraCashback } from '../conteudo.js';
 import { itensDoUltimoPedido, ultimoPedidoLocal, repetirItens, mensagemRepetir, resumoItens } from '../repetir.js';
 import { cfgFidelidade, programaAtivo, nivelBase, nivelTopo, telefoneSalvo, abrirRegulamento, calcularPrevisto } from '../fidelidade.js';
 
@@ -17,7 +18,7 @@ function montarClube(c) {
   const tel = telefoneSalvo();
   qs('[data-clube-banner]').innerHTML = `
     <div class="ic">${icone('presente')}</div>
-    <div style="min-width:0"><b>Ganhe <em>${b.pct === t.pct ? esc(b.pct) + '%' : esc(b.pct) + '% a ' + esc(t.pct) + '%'} de cashback</em> em todo pedido</b><small>Clube Sesconetto's: sem cadastro, sem app. Parte do que você paga volta para a próxima pizza.</small></div>
+    <div style="min-width:0"><b>Ganhe <em>${b.pct === t.pct ? esc(b.pct) + '%' : esc(b.pct) + '% a ' + esc(t.pct) + '%'} de cashback</em> em todo pedido</b><small>${esc(regraCashback(F))}</small></div>
     <div class="acoes">
       <button type="button" class="btn btn-sm btn-light" data-clube-regras>Saiba mais</button>
       ${tel ? `<a class="btn btn-sm btn-ghost" href="conta.html">${icone('moeda')} Ver meu saldo</a>` : ''}
@@ -87,8 +88,14 @@ qs('[data-ver-cardapio]')?.addEventListener('click', () => track('ver_cardapio',
     const grade = qs('[data-mais-pedidas]');
     grade.innerHTML = mais.map((s, i) => cardSabor(s, i)).join('') + maisProd.map((p) => cardProduto(p)).join('');
     grade.removeAttribute('aria-busy');
-    const combos = d.produtos.filter((p) => p.categoria === 'combos');
-    qs('[data-combos]').innerHTML = combos.length ? combos.map(cardProduto).join('') : '<p class="muted">Em breve novos combos.</p>';
+    // combos: só os que estão à venda. Esgotado não vira destaque; sem nenhum, a seção some
+    const combos = d.produtos.filter((p) => p.categoria === 'combos' && p.disponivel);
+    const secCombos = qs('[data-secao-combos]');
+    if (combos.length) {
+      qs('[data-combos]').innerHTML = combos.map(cardProduto).join('');
+      const tit = qs('[data-combos-titulo]'); if (tit) tit.textContent = combos.length === 1 ? 'Combo da casa' : 'Combos da casa';
+      if (secCombos) secCombos.hidden = false;
+    } else if (secCombos) secCombos.hidden = true;
     atualizarSteppers();
 
     // infos
@@ -98,17 +105,17 @@ qs('[data-ver-cardapio]')?.addEventListener('click', () => track('ver_cardapio',
     // cabe em 1 linha em 358px (o ticket reserva 3 linhas no CSS: sem salto quando preenche)
     qs('[data-info-tempo]').innerHTML = `${icone('moto')} Entrega em ${esc(faixaMin(c.tempo_entrega_min, c.tempo_entrega_max))} ou retirada em ${esc(faixaMin(c.tempo_retirada_min, c.tempo_retirada_max))}`;
     const lojas = d.lojas || [];
-    qs('[data-info-endereco]').innerHTML = `${icone('pin')} ${lojas.length > 1 ? `${lojas.length} lojas: ${esc(lojas.map((l) => l.nome).join(', '))}` : esc(c.endereco?.bairro + ', ' + c.endereco?.cidade)}, desde ${esc(c.fundacao || 2022)}`;
-    if (!d.aberta) { qs('.hero h1').textContent = `O forno acende às ${proximaAbertura(c)}. Agende a sua pizza.`; qs('.hero p').textContent = 'Escolha o horário e a gente assa na hora combinada. Sem cadastro: entrega ou retirada.'; }
+    qs('[data-info-endereco]').innerHTML = `${icone('pin')} Desde ${esc(c.fundacao || 2022)} · ${lojas.length > 1 ? `${lojas.length} lojas: ${esc(lojas.slice(0, -1).map((l) => l.nome).join(', '))} e ${esc(lojas[lojas.length - 1].nome)}` : esc(c.endereco?.bairro + ', ' + c.endereco?.cidade)}`;
+    if (!d.aberta) { qs('.hero h1').textContent = `O forno acende às ${horarioCurto(proximaAbertura(c))}. Agende a sua pizza.`; qs('.hero p').textContent = 'Escolha o horário e a gente assa na hora combinada. Sem cadastro: entrega ou retirada.'; }
     if (!d.aberta) { const cta = qs('[data-ver-cardapio]'); cta.innerHTML = `${icone('calendario')} Agendar para hoje`; }
     if (c.sobre_massa) qs('[data-sobre-massa]').textContent = c.sobre_massa;
     if (c.aviso_preparo) qs('[data-aviso-preparo]').innerHTML = `${icone('ampulheta')} ${esc(c.aviso_preparo)}`;
     // lojas: clicar mostra a loja no mapa
     const mapa = (l) => { const e = l.endereco || {}; qs('[data-mapa]').src = `https://maps.google.com/maps?q=${encodeURIComponent(`${e.rua} ${e.numero || ''} - ${e.bairro}, ${e.cidade} - ${e.uf}`)}&z=15&output=embed`; };
-    qs('[data-contato-endereco]').innerHTML = `<b>${esc(c.nome_completo || c.nome)}</b>` + lojas.map((l, i) =>
-      `<br><a href="#contato" class="link-loja link-acao" data-loja-mapa="${i}">${icone('pin')} <b>${esc(l.nome)}</b></a>: ${esc(enderecoLoja(l))}`).join('');
+    qs('[data-contato-endereco]').innerHTML = `<b>${esc(c.nome || "Sesconetto's Pizzeria")}</b>` + lojas.map((l, i) =>
+      `<br><a href="#contato" class="link-loja link-acao" data-loja-mapa="${i}">${icone('pin')} <b>${esc(l.nome)}</b></a>: ${esc(enderecoCompleto(l))} · <a class="link-acao" href="${esc(urlCasa(l.slug))}">ver a casa</a>`).join('');
     qsa('[data-loja-mapa]').forEach((a) => a.addEventListener('click', (ev) => { ev.preventDefault(); mapa(lojas[Number(a.dataset.lojaMapa)]); }));
-    qs('[data-contato-horario]').textContent = resumoHorario(c.horario);
+    qs('[data-contato-horario]').textContent = horarioCurto(resumoHorario(c.horario));
     const faixas = (c.faixas_taxa || []);
     qs('[data-contato-entrega]').textContent = (faixas.length ? `até ${c.raio_entrega_km} km, com taxa a partir de ${brl(faixas[0].taxa)}` : `até ${c.raio_entrega_km} km`) + (lojas.length > 1 ? '. Sai da loja mais próxima de você' : '');
     const wa = whatsappLink(c.whatsapp, `Olá! Vim pelo site da ${c.nome}.`);

@@ -40,8 +40,8 @@
 
   <div id="app" hidden>
     <header class="topo">
-      <div class="logo"><img src="/img/logo.jpg" alt=""><span>Painel <small data-usuario></small></span></div>
-      <nav class="abas">
+      <div class="logo"><img src="/img/logo.jpg" alt=""><span>Painel</span></div>
+      <nav class="abas" aria-label="Seções do painel">
         <button data-aba="pedidos" class="ativo">Pedidos <span class="badge" data-badge-novos></span></button>
         <button data-aba="loja">Loja</button>
         <button data-aba="cardapio">Cardápio</button>
@@ -53,23 +53,43 @@
         <button data-aba="clientes">Clientes</button>
       </nav>
       <div class="topo-dir">
-        <label class="switch" title="Fecha a loja para novos pedidos imediatos"><input type="checkbox" data-forcar-fechada><span data-forcar-txt>Loja aberta</span></label>
-        <button class="btn btn-sm btn-outline" data-som></button>
-        <button class="btn btn-sm btn-outline" data-2fa hidden>Ativar 2FA</button>
-        <button class="btn btn-sm btn-ghost" data-sair>Sair</button>
+        <button type="button" class="estado-loja" data-loja-btn aria-live="polite"><i aria-hidden="true"></i><span data-forcar-txt>Loja aberta</span></button>
+        <button type="button" class="btn btn-sm btn-outline btn-som" data-som></button>
+        <details class="conta" data-conta>
+          <summary class="btn btn-sm btn-ghost" aria-label="Conta">Conta</summary>
+          <div class="conta-menu">
+            <small class="muted" data-usuario></small>
+            <button type="button" class="btn btn-sm btn-outline" data-push-equipe hidden>Receber alertas neste aparelho</button>
+            <button type="button" class="btn btn-sm btn-outline" data-2fa hidden>Ativar verificação em 2 etapas</button>
+            <button type="button" class="btn btn-sm btn-ghost" data-sair>Sair</button>
+          </div>
+        </details>
       </div>
     </header>
+    <div class="adm-fechada" data-adm-fechada role="alert" hidden>
+      <span class="ff-txt"><b>LOJA FECHADA</b><span data-adm-fechada-txt>As casas não recebem pedidos imediatos pelo site.</span></span>
+      <button type="button" class="btn btn-sm btn-light" data-reabrir>Reabrir delivery</button>
+    </div>
 
     <main>
       <section data-secao="pedidos">
+        <button type="button" class="som-aviso" data-som-aviso hidden>
+          <span class="som-ic" aria-hidden="true"></span>
+          <span><b>Ativar som de pedidos</b><small data-som-aviso-txt>O navegador bloqueou o som. Toque aqui para ouvir quando chegar pedido.</small></span>
+        </button>
+        <div class="barra-pedidos">
+          <label class="small">Loja <select data-filtro-loja><option value="">todas</option></select></label>
+          <span class="small muted">Tempo real · atualizado <span data-ultima>agora</span></span>
+          <button class="btn btn-sm btn-ghost" data-recarregar>Recarregar</button>
+        </div>
         <div class="travados" data-travados role="alert" hidden></div>
+        <div class="agendados-faixa" data-agendados-faixa hidden></div>
         <div class="kanban" data-kanban>
           <div class="coluna" data-col="novos"><h3><span><span class="ic-w" data-icone="recebido"></span>Novos</span><span data-cnt></span></h3><div class="cards"></div></div>
           <div class="coluna" data-col="andamento"><h3><span><span class="ic-w" data-icone="chef"></span>Em andamento</span><span data-cnt></span></h3><div class="cards"></div></div>
           <div class="coluna" data-col="saida"><h3><span><span class="ic-w" data-icone="moto"></span>Saiu / pronto</span><span data-cnt></span></h3><div class="cards"></div></div>
           <div class="coluna" data-col="finalizados"><h3><span><span class="ic-w" data-icone="check-circulo"></span>Finalizados hoje</span><span data-cnt></span></h3><div class="cards"></div></div>
         </div>
-        <p class="small muted" style="margin-top:10px">Atualiza em tempo real. Última atualização: <span data-ultima>—</span> · <button class="btn btn-sm btn-ghost" data-recarregar>Recarregar</button> · <label class="small"><input type="checkbox" data-agendados> mostrar agendados de outros dias</label> · <label class="small">Loja: <select data-filtro-loja><option value="">todas</option></select></label></p>
       </section>
 
       <section data-secao="loja" hidden>
@@ -92,8 +112,8 @@
             <label class="check"><input type="checkbox" name="aceita_retirada"> Aceitar retirada</label>
           </div>
           <div class="linha-campos" style="margin-top:10px">
-            <div class="campo"><label>Entrega: tempo mín–máx (min)</label><div class="dupla"><input name="tempo_entrega_min" type="number"><input name="tempo_entrega_max" type="number"></div></div>
-            <div class="campo"><label>Retirada: tempo mín–máx (min)</label><div class="dupla"><input name="tempo_retirada_min" type="number"><input name="tempo_retirada_max" type="number"></div></div>
+            <div class="campo"><label>Entrega: tempo mínimo e máximo (min)</label><div class="dupla"><input name="tempo_entrega_min" type="number"><input name="tempo_entrega_max" type="number"></div></div>
+            <div class="campo"><label>Retirada: tempo mínimo e máximo (min)</label><div class="dupla"><input name="tempo_retirada_min" type="number"><input name="tempo_retirada_max" type="number"></div></div>
           </div>
           <div class="linha-campos tres">
             <div class="campo"><label>Raio de entrega (km)</label><input name="raio_entrega_km" type="text" inputmode="decimal" required placeholder="ex.: 7,5"></div>
@@ -127,7 +147,7 @@
 
       <section data-secao="cardapio" hidden>
         <h2>Sabores de pizza</h2>
-        <p class="small muted">Desmarque "disponível" para esgotar na hora. Preço vazio = não vende naquele tamanho.</p>
+        <p class="small muted">Toque em "Disponível" para esgotar na hora (dá para desfazer no aviso que aparece). Preço vazio = não vende naquele tamanho.</p>
         <div class="tabela" data-sabores></div>
         <h2 style="margin-top:28px">Produtos (bebidas, combos, molhos…)</h2>
         <div class="tabela" data-produtos></div>
@@ -272,7 +292,13 @@
     </form>
   </dialog>
   <div class="modal-bg" id="modal-pedido"><div class="modal modal-lg"><button class="fechar" data-fechar>×</button><div data-detalhe></div></div></div>
-  <audio id="som" preload="auto" src="data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU"></audio>
+  <dialog class="painel dlg-confirmar" data-confirmar>
+    <form method="dialog">
+      <h2 data-cf-titulo></h2>
+      <p data-cf-texto></p>
+      <div class="dlg-botoes"><button class="btn btn-lg btn-outline" value="nao" data-cf-nao>Voltar</button><button class="btn btn-lg" value="sim" data-cf-sim>Confirmar</button></div>
+    </form>
+  </dialog>
   <script type="module" src="/admin/admin.js"></script>
 </body>
 </html>

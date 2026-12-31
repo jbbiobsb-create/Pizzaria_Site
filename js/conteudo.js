@@ -4,6 +4,20 @@
 
 export const SLOGAN = 'Família servindo amigos. Sabor, tradição e bons encontros.';
 
+// ------------------------------------------------------------------ regra do cashback (texto único do site)
+// Mesmo texto na home, em /promocoes, no /delivery e no Clube. Os números vêm de config.fidelidade
+// (percentual, resgate mínimo, limite por pedido e validade); sem config, valem os de hoje (3%, R$ 10, 50%, 90 dias).
+// A regra completa (com os casos de cancelamento) fica no regulamento, em js/fidelidade.js.
+export function regraCashback(F = {}) {
+  const pct = Number(F.niveis?.[0]?.pct ?? F.pct ?? 3);
+  const min = Number(F.min_resgate ?? 10);
+  const max = Number(F.max_pct_pedido ?? 50);
+  const dias = Number(F.validade_dias ?? 90);
+  const reais = (v) => 'R$ ' + (Number.isInteger(v) ? String(v) : v.toFixed(2).replace('.', ','));
+  return `${pct}% do valor dos produtos, sem a taxa de entrega e depois dos descontos, volta para você como crédito quando o pedido é entregue (ou retirado) e pago. `
+    + `Com ${reais(min)} de saldo, use o crédito em até ${max}% do valor dos produtos do próximo pedido, com o PIN que você cria na página do pedido. Cada crédito vale ${dias} dias.`;
+}
+
 // ------------------------------------------------------------------ nossa história (linha do tempo)
 export const LINHA_DO_TEMPO = [
   { quando: 'Na pandemia', titulo: 'Um forninho a lenha em casa',
@@ -17,7 +31,7 @@ export const LINHA_DO_TEMPO = [
   { quando: 'Os anos seguintes', titulo: 'De 8 para 150 lugares',
     texto: 'A casa de Vicente Pires cresce junto com os clientes e chega a 150 lugares. O cardápio ganha receitas autorais que contam a nossa história, como a San Polo di Piave, em homenagem ao bisavô Giovane.' },
   { quando: '2º semestre de 2025', titulo: 'SIG / Sudoeste',
-    texto: 'Abre a segunda casa, no SIG Quadra 8, ao lado da Escola Canadense. É lá que acontece a Vivência Sesconetto\'s, o nosso curso de pizza.' },
+    texto: 'Abre a segunda casa, no SIG Quadra 8, perto do Sudoeste. É lá que acontece a Vivência Sesconetto\'s, o nosso curso de pizza.' },
   { quando: 'Dezembro de 2025', titulo: 'Asa Sul, na 105 Sul',
     texto: 'A terceira casa chega à CLS 105, no antigo endereço da casa de chá Flor do Abaeté: mais de 100 lugares, salão amplo e bem iluminado e área externa.',
     img: 'img/pizza-calabresa.jpg', alt: 'Pizza com calabresa, cebola roxa e azeitonas pretas em travessa de cobre' },
@@ -34,10 +48,10 @@ export const FAMILIA = [
 
 export const NOSSA_PIZZA = [
   ['trigo', 'Fermentação longa', 'A massa descansa bastante antes de ir ao forno.'],
-  ['folha', 'Hidratação de 70%', 'Massa leve e aerada, de bordas altas e miolo macio, que não pesa.'],
-  ['pizza', 'Farinha Caputo e San Marzano', 'Farinha italiana e tomate pelado San Marzano, de baixa acidez.'],
+  ['folha', 'Massa bem hidratada', 'Massa leve e aerada, de bordas altas e miolo macio, que não pesa.'],
+  ['pizza', 'Farinha italiana e San Marzano', 'Farinha de trigo italiana e tomate pelado San Marzano, de baixa acidez.'],
   ['fogo', 'Forno a lenha', 'Borda alta, macia por dentro, com as manchinhas do forno.'],
-  ['estrela', 'Mais de 30 sabores', 'Receitas novas criadas o tempo todo pelo chef, com toque brasileiro.'],
+  ['estrela', 'Pizzas salgadas, doces e calzones', 'Receitas autorais criadas pelo chef, com toque brasileiro.'],
 ];
 
 // ------------------------------------------------------------------ eventos (estilo "4 tipos" da Coco Bambu)
@@ -46,7 +60,7 @@ export const PACOTE = {
   sub: 'Para aniversários, confraternizações e encontros de 15 pessoas ou mais. Todos os dias da semana.',
   preco: 'R$ 120 por pessoa',
   obs: 'bebidas à parte',
-  inclui: ['Drink de boas-vindas', 'Crostini de entrada', 'Rodadas de pizzas família servidas ao centro (3 pizzas para cada 4 pessoas)', 'Tiramisù de sobremesa'],
+  inclui: ['Drink de boas-vindas', 'Crostini de entrada', 'Rodadas de pizzas servidas ao centro (3 pizzas para cada 4 pessoas)', 'Tiramisù de sobremesa'],
   regras: [['relogio', 'Entrada às 18h30 ou às 21h30'], ['cupom', 'Sinal de 50% para confirmar a reserva'], ['usuario', '15 a 30 pessoas no SIG e na 105 Sul · 15 a 40 em Vicente Pires']],
 };
 export const TIPOS_EVENTO = [
@@ -55,7 +69,7 @@ export const TIPOS_EVENTO = [
   { id: 'confraternizacoes', titulo: 'Confraternizações', img: 'img/pizza-forno.jpg',
     texto: 'Fim de ano, turma da faculdade, amigos de sempre: a gente cuida do forno e você cuida da conversa. Entrada em dois horários para caber na sua agenda.' },
   { id: 'empresas', titulo: 'Eventos corporativos', img: 'img/hero-pizza.jpg',
-    texto: 'Confraternização da equipe, almoço de fim de projeto ou um jantar com clientes. Para pedidos da empresa e vale-pizza, veja também a página Para empresas.', link: ['empresas.html', 'Para empresas'] },
+    texto: 'Confraternização da equipe, fim de projeto ou um jantar com clientes. Para pedidos da empresa e vale-pizza, veja também a página Para empresas.', link: ['empresas.html', 'Para empresas'] },
   { id: 'datas', titulo: 'Datas especiais', img: 'img/chef.jpg',
     texto: 'Dia dos Namorados, Dia das Mães, aniversário de casamento: abrimos reservas antecipadas por casa. Fique de olho no nosso Instagram.' },
 ];
@@ -65,7 +79,7 @@ export const VIVENCIA = {
   titulo: 'Vivência Sesconetto\'s',
   sub: 'Dois dias de aula prática com o chef, da massa à mesa, na nossa casa do SIG.',
   dias: [
-    { titulo: 'Dia 1: a massa', itens: ['Farinhas e hidratação', 'A receita da napoletana contemporânea da casa', 'Sova e dobras com farinha Caputo', 'Longa fermentação'] },
+    { titulo: 'Dia 1: a massa', itens: ['Farinhas e hidratação', 'A receita da napoletana contemporânea da casa', 'Sova e dobras', 'Longa fermentação'] },
     { titulo: 'Dia 2: o forno', itens: ['Como acender o forno a lenha', 'Controle de temperatura', 'Abrir a massa à mão', 'Fornear e servir'] },
   ],
   pontos: [['usuario', 'Turma pequena', 'Poucas vagas, para o chef acompanhar cada aluno de perto.'], ['chef', 'Com o João', 'Quem ensina é quem faz a pizza da casa todos os dias.'], ['pin', 'No SIG', 'Na cozinha de uma pizzaria de verdade.']],
@@ -77,10 +91,9 @@ export const VIVENCIA = {
 };
 
 // ------------------------------------------------------------------ prova social e imprensa
-export const AVALIACOES_EXTERNAS = [
-  { casa: 'Asa Sul', nota: '4,9', fonte: 'TripAdvisor', detalhe: 'entre as melhores pizzarias de Brasília' },
-  { casa: 'Vicente Pires', nota: '4,7', fonte: 'TripAdvisor', detalhe: 'selo Travelers\' Choice' },
-];
+// Notas de sites externos só entram com fonte, link e mês da consulta confirmados pela gestão.
+// Formato: { casa: 'Asa Sul', nota: '4,9', fonte: 'TripAdvisor', detalhe: '…' }
+export const AVALIACOES_EXTERNAS = [];
 export const IMPRENSA = [
   { veiculo: 'Correio Braziliense', titulo: 'Pizza em família: o sucesso da Sesconetto\'s no DF', data: 'jun. 2025', url: 'https://www.correiobraziliense.com.br/revista-do-correio/2025/06/7158982-pizza-em-familia-o-sucesso-da-pizzaria-sesconnettos-no-df.html' },
   { veiculo: 'Jornal de Brasília · Comer Rezando', titulo: 'Sesconetto\'s chega à Asa Sul com pizza de qualidade e clima aconchegante', data: 'jan. 2026', url: 'https://jornaldebrasilia.com.br/blogs-e-colunas/comer-rezando/sesconettos-pizzeria-chega-a-asa-sul-com-pizza-de-qualidade-e-clima-aconchegante/' },
@@ -92,20 +105,20 @@ export const CASAS = {
   'asa-sul': {
     titulo: 'Sesconetto\'s Asa Sul', desde: 'Dezembro de 2025', img: 'img/fotos/fachada-sesconettos-105-sul-asa-sul-1600.webp',
     alt: 'Fachada amarela da Sesconetto\'s na 105 Sul, Asa Sul, com letreiro, arco de tijolos e flores',
-    texto: 'A nossa casa mais nova fica na CLS 105, no antigo endereço da casa de chá Flor do Abaeté. Salão amplo e bem iluminado, com mais de 100 lugares, área externa e acesso para cadeirantes.',
-    diferenciais: [['usuario', 'Mais de 100 lugares'], ['folha', 'Área externa'], ['check-circulo', 'Acessível para cadeirantes'], ['brinde', 'Pacote para grupos de 15 a 30 pessoas']],
+    texto: 'A nossa casa mais nova fica na CLS 105 Bloco B, na Asa Sul. Salão amplo e bem iluminado, com área externa.',
+    diferenciais: [['folha', 'Área externa'], ['moto', 'Delivery e retirada'], ['brinde', 'Pacote para grupos de 15 a 30 pessoas']],
   },
   sig: {
-    titulo: 'Sesconetto\'s SIG / Sudoeste', desde: '2º semestre de 2025', img: 'img/chef.jpg',
+    titulo: 'Sesconetto\'s SIG', desde: '2º semestre de 2025', img: 'img/chef.jpg',
     alt: 'Chef de boina e dólmã da Sesconetto\'s segurando uma pizza na tábua',
-    texto: 'No SIG Quadra 8, ao lado da Escola Canadense. É a casa da Vivência Sesconetto\'s, o curso em que o chef ensina a massa e o forno.',
-    diferenciais: [['chef', 'Sede da Vivência Sesconetto\'s'], ['brinde', 'Pacote para grupos de 15 a 30 pessoas']],
+    texto: 'No SIG Quadra 8, perto do Sudoeste. É a casa da Vivência Sesconetto\'s, o curso em que o chef ensina a massa e o forno.',
+    diferenciais: [['chef', 'Sede da Vivência Sesconetto\'s'], ['moto', 'Delivery e retirada'], ['brinde', 'Pacote para grupos de 15 a 30 pessoas']],
   },
   'vicente-pires': {
     titulo: 'Sesconetto\'s Vicente Pires', desde: 'Fevereiro de 2022', img: 'img/pizza-forno.jpg',
     alt: 'Fatia de pizza com tomatinhos e mussarela de búfala erguida da travessa, queijo puxando',
-    texto: 'A primeira casa, onde tudo começou com oito lugares e móveis da família. Cresceu com os clientes e hoje também é a base do nosso delivery.',
-    diferenciais: [['casa', 'A primeira Sesconetto\'s'], ['moto', 'Base do delivery'], ['pin', 'Estacionamento na rua'], ['brinde', 'Pacote para grupos de 15 a 40 pessoas']],
+    texto: 'A primeira casa, onde tudo começou com oito lugares e móveis da família, e que cresceu junto com os clientes.',
+    diferenciais: [['casa', 'A primeira Sesconetto\'s'], ['moto', 'Delivery e retirada'], ['brinde', 'Pacote para grupos de 15 a 40 pessoas']],
   },
 };
 
@@ -119,7 +132,7 @@ export const POSTS = [
     corpo: [
       ['p', 'Dezembro chega e, com ele, a pergunta de todo grupo: onde vai ser a confra? Se a resposta é pizza, a gente já deixou tudo pronto para você só reunir o pessoal.'],
       ['h2', 'O que está incluído'],
-      ['ul', ['Drink de boas-vindas', 'Crostini de entrada', 'Rodadas de pizzas família servidas ao centro, na conta de 3 pizzas para cada 4 pessoas', 'Tiramisù de sobremesa']],
+      ['ul', ['Drink de boas-vindas', 'Crostini de entrada', 'Rodadas de pizzas servidas ao centro, na conta de 3 pizzas para cada 4 pessoas', 'Tiramisù de sobremesa']],
       ['p', 'O valor é de R$ 120 por pessoa, com as bebidas à parte. Assim fica fácil dividir a conta e ninguém precisa ficar escolhendo sabor: as pizzas vão chegando à mesa.'],
       ['h2', 'Para quantas pessoas'],
       ['p', 'O pacote é para grupos de 15 pessoas ou mais. No SIG e na 105 Sul cabem de 15 a 30 pessoas; em Vicente Pires, de 15 a 40.'],
@@ -131,16 +144,16 @@ export const POSTS = [
   {
     slug: 'napoletana-contemporanea', data: '2026-12-11', tag: 'Nossa pizza',
     titulo: 'Napoletana contemporânea: o que é e por que a nossa massa é diferente',
-    resumo: 'Fermentação longa, 70% de hidratação, farinha Caputo e tomate San Marzano. O que cada detalhe muda na pizza que chega à sua mesa.',
+    resumo: 'Fermentação longa, massa bem hidratada, farinha italiana e tomate San Marzano. O que cada detalhe muda na pizza que chega à sua mesa.',
     img: 'img/fotos/pizzaiolo-abrindo-massa-napoletana-1600.webp',
     corpo: [
       ['p', 'A pizza napoletana nasceu em Nápoles e tem regras bem conhecidas. A napoletana contemporânea parte dessa tradição, mas com liberdade para criar sabores autorais. É o que a gente faz: técnica italiana com toque brasileiro.'],
       ['h2', 'O tempo é o ingrediente principal'],
       ['p', 'A nossa massa passa por uma fermentação longa. Nesse descanso, a massa ganha sabor e fica mais leve, o que faz a diferença no fim da noite: ela não pesa no estômago.'],
-      ['h2', 'Hidratação de 70%'],
+      ['h2', 'Massa bem hidratada'],
       ['p', 'Mais água na massa significa um miolo macio e bordas altas e aeradas, aquelas cheias de bolhas que saem do forno com as manchinhas escuras.'],
       ['h2', 'Ingredientes que fazem a base'],
-      ['ul', ['Farinha italiana Caputo', 'Tomate pelado San Marzano, de baixa acidez', 'Azeite extravirgem e queijos selecionados, como a burrata de búfala', 'Vegetais frescos: a rúcula é higienizada no próprio dia']],
+      ['ul', ['Farinha de trigo italiana', 'Tomate pelado San Marzano, de baixa acidez', 'Azeite extravirgem e queijos selecionados, como a burrata de búfala', 'Vegetais frescos: a rúcula é higienizada no próprio dia']],
       ['h2', 'E o forno'],
       ['p', 'Tudo isso termina no forno a lenha, que assa rápido e em temperatura alta. É o que deixa a borda crocante por fora e macia por dentro.'],
     ],
@@ -149,14 +162,14 @@ export const POSTS = [
   {
     slug: 'san-polo-di-piave', data: '2026-12-04', tag: 'Nossa história',
     titulo: 'San Polo di Piave: a pizza que homenageia o bisavô Giovane',
-    resumo: 'O nome da pizza é o nome da região da Itália de onde veio o bisavô da família. Uma receita que conta de onde a Sesconetto\'s vem.',
+    resumo: 'O nome da pizza é o nome da cidade italiana, perto de Treviso, de onde veio o bisavô da família. Uma receita que conta de onde a Sesconetto\'s vem.',
     img: 'img/chef.jpg',
     corpo: [
       ['p', 'Sesconetto é o sobrenome da família, e o cardápio conta a nossa história. A San Polo di Piave é o melhor exemplo disso.'],
       ['h2', 'De onde vem o nome'],
-      ['p', 'San Polo di Piave é a região da Itália de onde veio o bisavô Giovane. Quando o João criou a receita, quis que ela levasse o nome desse lugar, como uma forma de agradecer a quem trouxe a família para o Brasil.'],
+      ['p', 'San Polo di Piave é a cidade italiana, perto de Treviso, de onde veio o bisavô Giovane. Quando o João criou a receita, quis que ela levasse o nome desse lugar, como uma forma de agradecer a quem trouxe a família para o Brasil.'],
       ['h2', 'Uma das autorais da casa'],
-      ['p', 'Ela está entre as pizzas autorais, ao lado de receitas como a Treviso Brie, uma das mais pedidas. A San Polo di Piave também virou focaccia de entrada.'],
+      ['p', 'Ela está entre as pizzas autorais, ao lado de receitas como a Treviso Brie. A San Polo di Piave também virou focaccia de entrada.'],
       ['p', 'Da próxima vez que pedir, você já sabe: está comendo um pedaço da história da família.'],
     ],
     cta: ['historia.html', 'Conhecer a nossa história'],
@@ -164,14 +177,14 @@ export const POSTS = [
   {
     slug: 'pizza-luca', data: '2026-11-27', tag: 'Nossa pizza',
     titulo: 'Luca: a pizza doce criada pelo João Lucas',
-    resumo: 'Marshmallow, chocolate e uva, inspirada nas noites frias em família com marshmallow na fogueira. A história da doce mais querida da casa.',
+    resumo: 'Marshmallow, chocolate e uva, inspirada nas noites frias em família com marshmallow na fogueira. A história de uma doce que nasceu em casa.',
     img: 'img/fotos/pizza-doce-de-uva-com-brownie-1280.webp',
     corpo: [
       ['p', 'Nem toda receita da Sesconetto\'s sai da cabeça do chef. A Luca foi criada pelo João Lucas, filho do João e aprendiz de pizzaiolo.'],
       ['h2', 'Inspirada numa lembrança'],
       ['p', 'A ideia veio das noites frias em família, com marshmallow tostando na fogueira. O João Lucas levou essa lembrança para a massa: marshmallow, chocolate e uva.'],
       ['h2', 'Para fechar a noite'],
-      ['p', 'Ela divide o espaço das doces com a de pistache com frutas vermelhas: creme de pistache, cream cheese, amora e framboesa. Peça uma para a mesa dividir depois das salgadas.'],
+      ['p', 'Ela faz parte das nossas pizzas doces, que mudam ao longo do ano. Veja no cardápio quais estão disponíveis hoje e peça uma para a mesa dividir depois das salgadas.'],
     ],
     cta: ['cardapio.html', 'Ver as pizzas doces'],
   },
@@ -179,24 +192,10 @@ export const POSTS = [
 
 export const dataPost = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-// ------------------------------------------------------------------ EXEMPLOS (fictícios, só até o site entrar no ar)
-// Aparecem quando o painel ainda não tem banner ativo e "Mostrar exemplos" está ligado (Painel → Site).
-// Cadastrar um banner de verdade no painel tira estes do ar automaticamente. Não têm código de cupom,
-// para nenhum cliente tentar um código que o checkout recusaria.
-export const BANNERS_EXEMPLO = [
-  { exemplo: true, tag: 'Toda terça', titulo: 'Terça da Napolitana', subtitulo: 'Grande Napolitana com 20% de desconto, no delivery e nas lojas.', imagem_url: 'img/cardapio/napolitana-600.webp', link: 'produto.html?sabor=napolitana', cta: 'Pedir a Napolitana' },
-  { exemplo: true, tag: 'Novo', titulo: 'Casamento na Sesconetto\'s', subtitulo: 'Recepção com forno a lenha e rodadas de pizza para os convidados. Orçamento em 1 minuto.', imagem_url: 'img/pizza-forno.jpg', link: 'eventos.html#casamentos', cta: 'Quero casar aqui' },
-  { exemplo: true, tag: 'Para a família', titulo: 'Combo Nona Sinfonia', subtitulo: 'Pizza e bebida para dividir na mesa de casa. Peça pelo site, sem cadastro.', imagem_url: 'img/cardapio/combo-nona-sinfonia-600.webp', link: 'cardapio.html#combos', cta: 'Ver os combos' },
-  { exemplo: true, tag: 'Clube Sesconetto\'s', titulo: 'Parte do pedido volta para você', subtitulo: 'Cashback em todo pedido pelo site. O celular do pedido é a sua conta.', imagem_url: 'img/cardapio/san-polo-di-piave-600.webp', link: 'promocoes.html#clube', cta: 'Ver como funciona' },
-];
-export const PROMOS_EXEMPLO = [
-  { exemplo: true, dia: 'Terça', titulo: 'Terça da Napolitana', texto: 'Grande Napolitana com 20% de desconto.', destaque: '20% off', img: 'img/cardapio/napolitana-480.webp', link: 'produto.html?sabor=napolitana', cta: 'Pedir' },
-  { exemplo: true, dia: 'Quarta', titulo: 'Quarta do meio a meio', texto: 'Na Grande meio a meio, a borda recheada sai por nossa conta.', destaque: 'Borda grátis', img: 'img/cardapio/bolonha-480.webp', link: 'produto.html?meio=1', cta: 'Montar a minha' },
-  { exemplo: true, dia: 'Quinta', titulo: 'Bambina em dobro', texto: 'Na compra de duas Bambinas, a segunda sai com 50% de desconto.', destaque: '2ª com 50%', img: 'img/cardapio/marinara-480.webp', link: 'cardapio.html', cta: 'Pedir' },
-  { exemplo: true, dia: 'Todo dia', titulo: 'Aniversariante do mês', texto: 'Mostre o documento na loja e ganhe uma sobremesa no seu aniversário.', destaque: 'Sobremesa', img: 'img/cardapio/siena-480.webp', link: 'lojas.html', cta: 'Ver as lojas' },
-  { exemplo: true, dia: 'Fim de semana', titulo: 'Entrega grátis acima de R$ 150', texto: 'Sábado e domingo, pedidos acima de R$ 150 em até 5 km.', destaque: 'Frete grátis', img: 'img/cardapio/veneza-480.webp', link: 'cardapio.html', cta: 'Pedir' },
-  { exemplo: true, dia: 'Primeiro pedido', titulo: 'Bem-vindo ao site', texto: 'Cadastre-se e ganhe 10% no primeiro pedido feito pelo site.', destaque: '10% off', img: 'img/cardapio/roma-480.webp', link: 'conta.html#cadastro', cta: 'Fazer cadastro' },
-];
+// ------------------------------------------------------------------ EXEMPLOS
+// Os banners e promoções fictícios saíram antes do lançamento oficial: promoção só entra no site cadastrada no painel.
+export const BANNERS_EXEMPLO = [];
+export const PROMOS_EXEMPLO = [];
 
 // ------------------------------------------------------------------ fotos trocáveis pelo painel (Painel → Site → Imagens do site)
 // Cada foto do site com data-img-slot="..." pode ser trocada sem mexer no código. Vazio no painel = a foto original.

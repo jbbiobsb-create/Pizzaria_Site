@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-  <title>Delivery · Sesconetto's Pizzeria · Pizza napolitana em Brasília</title>
-  <meta name="description" content="Delivery da Sesconetto's: pizza napolitana de forno a lenha para entrega ou retirada na Asa Sul, SIG e Vicente Pires. Peça online, sem cadastro.">
+  <title>Delivery de pizza em Brasília | Sesconetto's Pizzeria</title>
+  <meta name="description" content="Delivery de pizza napolitana em Brasília: peça pelo site para entrega ou retirada na Asa Sul, no SIG e em Vicente Pires. Forno a lenha, das 18h às 23h30.">
   <link rel="canonical" href="https://pizzaria-site-git-claude-blissful-brown-1fzt9s-sesconetto.vercel.app/delivery">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Sesconetto's Pizzeria">
   <meta property="og:locale" content="pt_BR">
-  <meta property="og:title" content="Delivery · Sesconetto's Pizzeria · Pizza napolitana em Brasília">
-  <meta property="og:description" content="Delivery da Sesconetto's: pizza napolitana de forno a lenha para entrega ou retirada na Asa Sul, SIG e Vicente Pires. Peça online, sem cadastro.">
+  <meta property="og:title" content="Delivery de pizza em Brasília | Sesconetto's Pizzeria">
+  <meta property="og:description" content="Delivery de pizza napolitana em Brasília: peça pelo site para entrega ou retirada na Asa Sul, no SIG e em Vicente Pires. Forno a lenha, das 18h às 23h30.">
   <meta property="og:url" content="https://pizzaria-site-git-claude-blissful-brown-1fzt9s-sesconetto.vercel.app/delivery">
   <meta property="og:image" content="https://pizzaria-site-git-claude-blissful-brown-1fzt9s-sesconetto.vercel.app/img/fotos/pizza-margherita-com-mussarela-de-bufala-1920.webp">
   <meta property="og:image:type" content="image/webp">
@@ -18,8 +18,8 @@
   <meta property="og:image:height" content="1280">
   <meta property="og:image:alt" content="Pizza com tomatinhos, mussarela de búfala e manjericão vista de cima em mesa xadrez">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Delivery · Sesconetto's Pizzeria · Pizza napolitana em Brasília">
-  <meta name="twitter:description" content="Delivery da Sesconetto's: pizza napolitana de forno a lenha para entrega ou retirada na Asa Sul, SIG e Vicente Pires. Peça online, sem cadastro.">
+  <meta name="twitter:title" content="Delivery de pizza em Brasília | Sesconetto's Pizzeria">
+  <meta name="twitter:description" content="Delivery de pizza napolitana em Brasília: peça pelo site para entrega ou retirada na Asa Sul, no SIG e em Vicente Pires. Forno a lenha, das 18h às 23h30.">
   <meta name="twitter:image" content="https://pizzaria-site-git-claude-blissful-brown-1fzt9s-sesconetto.vercel.app/img/fotos/pizza-margherita-com-mussarela-de-bufala-1920.webp">
   <meta name="twitter:image:alt" content="Pizza com tomatinhos, mussarela de búfala e manjericão vista de cima em mesa xadrez">
   <meta name="theme-color" content="#171717">
@@ -31,6 +31,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Sesconetto's">
+  <link rel="preconnect" href="https://jifjovojwmlnsgoqdloh.supabase.co" crossorigin>
   <link rel="preload" href="/fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/cormorant-500.woff2" as="font" type="font/woff2" crossorigin>
   <script src="js/pre.js"></script>
@@ -110,9 +111,9 @@
       <div class="container"><div class="clube-banner" data-clube-banner></div></div>
     </section>
 
-    <section class="secao secao-combos">
+    <section class="secao secao-combos" data-secao-combos hidden>
       <div class="container">
-        <div class="secao-titulo"><h2>Combos que rendem</h2><a href="cardapio.html#combos">Ver os combos</a></div>
+        <div class="secao-titulo"><h2 data-combos-titulo>Combos da casa</h2><a href="cardapio.html#combos">Ver os combos</a></div>
         <p class="muted small secao-sub">Pizza + bebida com preço fechado.</p>
         <div class="grade" data-combos></div>
       </div>
@@ -128,15 +129,15 @@
     <section class="secao" id="sobre">
       <div class="container sobre">
         <picture>
-          <source type="image/webp" sizes="(min-width: 900px) 40vw, 100vw" srcset="img/chef-480.webp 480w, img/chef-800.webp 800w" width="480" height="402">
+          <source type="image/webp" sizes="(min-width: 900px) 40vw, 100vw" srcset="img/chef-480.webp 480w, img/chef-800.webp 800w, img/chef-1058.webp 1058w" width="1058" height="887">
           <img src="img/chef.jpg" alt="Chef da Sesconetto's segurando uma pizza napolitana" loading="lazy" decoding="async" width="1058" height="887">
         </picture>
         <div>
           <h2>Nossa massa, nossa história</h2>
           <p>A Sesconetto's nasceu em 2022 em Vicente Pires com uma ideia simples: fazer a pizza napolitana do jeito que ela é feita na Itália, com calma e com as mãos.</p>
-          <p data-sobre-massa>Massa artesanal aberta à mão, de fermentação longa, com farinha italiana Caputo. Molho feito com tomates San Marzano e manjericão. Assada no forno a lenha.</p>
+          <p data-sobre-massa>Massa artesanal aberta à mão, de fermentação longa, com farinha de trigo italiana. Molho feito com tomates San Marzano e manjericão. Assada no forno a lenha.</p>
           <ul class="pontos">
-            <li><span class="ic" data-icone="trigo"></span><div><b>Longa fermentação</b><br><span class="muted">Fermentação longa e 70% de hidratação: massa leve, que não pesa.</span></div></li>
+            <li><span class="ic" data-icone="trigo"></span><div><b>Longa fermentação</b><br><span class="muted">Fermentação longa e massa bem hidratada: leve, não pesa.</span></div></li>
             <li><span class="ic" data-icone="folha"></span><div><b>Ingredientes escolhidos</b><br><span class="muted">Tomate San Marzano, mozzarella de búfala, manjericão fresco.</span></div></li>
             <li><span class="ic" data-icone="fogo"></span><div><b>Forno a lenha</b><br><span class="muted">Borda alta, macia por dentro e com as manchinhas do forno.</span></div></li>
           </ul>

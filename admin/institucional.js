@@ -240,7 +240,13 @@ async function salvar(tabela, form, reg, recarregar) {
 }
 async function atualizar(tabela, el, campos) {
   const { error } = await supabase.from(tabela).update(campos).eq('id', Number(el.closest('tr').dataset.id));
-  toast(error ? 'Erro: ' + error.message : 'Atualizado', error ? 'erro' : undefined);
+  if (error) { if (el.type === 'checkbox') el.checked = !el.checked; toast('Erro: ' + error.message, 'erro', 6000); return; }
+  // liga/desliga (ativo): avisa o que mudou e deixa desfazer, para um toque de raspão não tirar nada do site
+  if (el.type === 'checkbox' && 'ativo' in campos) {
+    toast(campos.ativo ? 'Ativado: aparece no site' : 'Desativado: saiu do site', 'ok', 6000, { rotulo: 'Desfazer', onClick: () => { el.checked = !el.checked; el.dispatchEvent(new Event('change')); } });
+    return;
+  }
+  toast('Atualizado');
 }
 async function excluir(tabela, el, recarregar) {
   if (!confirm('Excluir de vez?')) return;

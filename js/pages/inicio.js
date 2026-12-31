@@ -5,7 +5,7 @@ import { siteConteudo, carregarCardapio } from '../api.js';
 import { qs, qsa, esc, brl, faixaMin, resumoHorario, track } from '../util.js';
 import { hidratarIcones } from '../icons.js';
 import { fotoHTML, nomeCurto, descricaoCurta, tamanhosDoSabor } from '../cards.js';
-import { avaliacoesHTML, linkReservas, lojasHTML, imprensaHTML } from '../institucional.js';
+import { avaliacoesHTML, linkReservas, lojasHTML, imprensaHTML, horarioCurto } from '../institucional.js';
 import { montarHero, bannersParaMostrar, promosParaMostrar, promosHTML } from '../hero.js';
 import { cfgFidelidade, programaAtivo, nivelBase, nivelTopo } from '../fidelidade.js';
 
@@ -27,7 +27,7 @@ qsa('[data-reservar-hero]').forEach((a) => a.addEventListener('click', () => tra
     qs('[data-lojas]').innerHTML = lojasHTML(c, { reservar: true });
     qsa('[data-reservar-loja]').forEach((a) => a.addEventListener('click', () => track('reservar', { loja: a.dataset.reservarLoja, origem: 'home' })));
   } else qs('[data-lojas]').innerHTML = '<p class="muted">Não conseguimos carregar os restaurantes agora.</p>';
-  if (c.horario) qs('[data-horario-linha]').textContent = resumoHorario(c.horario);
+  if (c.horario) qs('[data-horario-linha]').textContent = horarioCurto(resumoHorario(c.horario));
   if (c.sobre_massa) qs('[data-sobre-massa]').textContent = c.sobre_massa;
   if (c.tempo_entrega_min) qs('[data-delivery-info]').textContent = `Entrega em ${faixaMin(c.tempo_entrega_min, c.tempo_entrega_max)} ou retirada na loja, sem cadastro.`;
   pintarForno(c);

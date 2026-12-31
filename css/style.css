@@ -141,9 +141,8 @@ body {
   font-family: var(--f-ui);
   font-size: 16px; line-height: 1.55;
   color: var(--tinta);
-  font-variant-numeric: tabular-nums;
   background: var(--papel);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums; /* Cormorant usa algarismos de texto por padrão: o "1" virava "ı" */
   -webkit-font-smoothing: antialiased;
   min-height: 100vh; min-height: 100dvh;
   display: flex; flex-direction: column;
@@ -163,7 +162,7 @@ button, [role="button"], .chip, .tabbar a, .btn, .btn-sacola, .card-link, .card 
 .skip-link:focus-visible { top: calc(8px + env(safe-area-inset-top, 0px)); outline-color: var(--branco); }
 [id] { scroll-margin-top: calc(var(--header-h) + var(--sub-h) + var(--faixa-h) + 12px); }
 [data-secoes] .secao[id] { scroll-margin-top: calc(var(--header-h) + var(--sub-h) + var(--faixa-h) + var(--chips-h)); }
-h1, h2 { font-family: var(--f-display); font-weight: 400; line-height: 1.12; letter-spacing: -0.005em; text-wrap: balance; font-variant-numeric: normal; }
+h1, h2 { font-family: var(--f-display); font-weight: 400; line-height: 1.12; letter-spacing: -0.005em; text-wrap: balance; font-variant-numeric: lining-nums proportional-nums; }
 h3 { font-size: 17px; line-height: 1.3; font-weight: 600; }
 h1 { font-size: 28px; }
 h2 { font-size: 22px; line-height: 1.15; }
@@ -1373,7 +1372,8 @@ body.modo-site .secao-banners .secao-titulo:has(+ [data-banners][hidden]) { disp
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   /* menos e mais suave, não zero: mantém fades e cores; tira deslocamentos e loops */
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-property: opacity, background-color, color, border-color, box-shadow, visibility !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-property: opacity, background-color, color, border-color, box-shadow !important; }
+  /* visibility fora da lista: com ela, o sheet ainda estava "hidden" no instante do focus() e o foco caía no body (a11y I2) */
   .toast, .toast.show { transform: translate(-50%, 0); }
   .banner-instalar, .banner-instalar.show { transform: none; }
 }
@@ -1852,7 +1852,7 @@ html.anima .revelar.atraso-1 { transition-delay: .08s; } html.anima .revelar.atr
   --papel: #FAF8F4; --papel-2: #F4EFE7; --linha: #ECE5D8; --linha-2: #DCD3C4;
   --tinta: #2A2724; --tinta-2: #4A4540; --tinta-3: #6B645C; --tinta-4: #8A8178;
   --forno: #262422; --forno-2: #34312E; --forno-texto: #FAF8F4; --forno-texto-2: rgba(250,248,244,.78);
-  --tomate: #A8231B; --tomate-2: #8C1C15; --tomate-tint: #FBECEA; --foco: #C4973B;
+  --tomate: #A8231B; --tomate-2: #8C1C15; --tomate-tint: #FBECEA; --foco: #8C6A1F; /* anel de foco: 4,7:1 no papel, 4,4:1 no papel-2, 3,1:1 no forno (1.4.11) */
   --ouro: #C4973B; --dourado: #C4973B; --bege: #F4EFE7;
   --r-md: 14px; --r-lg: 18px; --r-xl: 24px;
   --sombra-1: 0 1px 2px rgba(42,39,36,.05), 0 10px 30px -12px rgba(42,39,36,.18);
@@ -1925,3 +1925,193 @@ body:has(.barra-fixa:not([hidden])) .aviso-cookies { top: calc(var(--header-h) +
 body.tem-sub:has(.barra-fixa:not([hidden])) .aviso-cookies { top: calc(var(--header-h) + var(--sub-h) + var(--faixa-h) + 10px); }
 
 .lojas-perto { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+/* =====================================================================
+   Go-live (31/12): legibilidade, barras fixas, foco e acabamento editorial.
+   Auditorias 02-visual e 03-acessibilidade. Camada final: vale por cima das anteriores.
+   ===================================================================== */
+
+/* ---- algarismos alinhados (I2): Cormorant tem onum por padrão e o "1" vira "ı" ---- */
+h1, h2, h3, h4, .cb-num, .promo-txt b, .card-destaque h3, .hero-casa h1, .casamento-txt h2, .escolha-titulo,
+.titulo-secao-h1, .secao-titulo h2, .footer-titulo, .logo, .ge-fatos b, .beneficio b { font-variant-numeric: lining-nums proportional-nums; }
+.preco, [class*="preco"], [class*="total"], .apartir, .chip-tamanho, .barra-fixa .total b, .btn-sacola .val, .badge, .stepper output, .qtd span,
+.status-loja, .faixa-fechada, .forno-linha, time, [data-total], [data-hora] { font-variant-numeric: lining-nums tabular-nums; }
+
+/* ---- anel de foco (a11y I3): dourado escuro no claro, dourado claro no escuro; mesmo estilo de 2px ---- */
+.footer, .hero, .hero-casa, .marca-hero, .hero-banners, .inst-hero.com-foto, .casamento, .card-destaque, .barra-sacola, .btn-dark, .toast, .clube-banner, .escolha.destaque { --foco: #E0B860; }
+.skip-link:focus-visible { outline-color: #E0B860; }
+
+/* ---- foco nunca atrás das barras fixas (a11y I1, WCAG 2.4.11) ---- */
+html {
+  --fx-topo: var(--header-h); --fx-tab: 0px; --fx-barra: 0px; --fx-cookie: 0px;
+  scroll-padding-top: calc(var(--fx-topo) + 16px);
+  scroll-padding-bottom: calc(var(--fx-tab) + var(--fx-barra) + var(--fx-cookie) + var(--safe-b) + 16px);
+}
+html:has(body.tem-sub) { --fx-topo: calc(var(--header-h) + var(--sub-h) + var(--faixa-h)); }
+html:has(body.tem-sub [data-secoes]) { --fx-topo: calc(var(--header-h) + var(--sub-h) + var(--faixa-h) + var(--chips-h)); }
+html:has(body.tem-barra), html:has(body.tem-sacola) { --fx-barra: 104px; }
+html:has(.aviso-cookies) { --fx-cookie: 84px; }
+@media (max-width: 760px) {
+  html:has(body.com-tabbar) { --fx-tab: var(--tab-h); }
+  html:has(body.tem-barra) { --fx-tab: 0px; }
+}
+
+/* ---- celular: a interface fixa não toma metade da tela (I4) ---- */
+@media (max-width: 760px) {
+  /* produto e checkout têm barra de ação própria: a tabbar sai e tudo que se apoiava nela desce (--tab-h 0) */
+  body.tem-barra { --tab-h: 0px; }
+  body.tem-barra .tabbar { display: none; }
+  /* com "Fechar pedido" na tela, o toast vira só o aviso (o botão "Ver sacola" repetia a barra) */
+  body.tem-sacola .toast-acao > a[href*="checkout"] { display: none; }
+  body.tem-sacola .toast.toast-acao { width: auto; padding: 12px 18px; }
+}
+
+/* ---- aviso de cookies (I5): sempre embaixo, acima das barras; nunca por cima da foto ou do título ---- */
+body:has(.barra-fixa:not([hidden])) .aviso-cookies,
+body.tem-sub:has(.barra-fixa:not([hidden])) .aviso-cookies { top: auto; bottom: calc(var(--barra-h) + 8px + var(--safe-b)) !important; }
+@media (max-width: 760px) {
+  .aviso-cookies { left: 8px; right: 8px; padding: 8px 8px 8px 12px; font-size: 12.5px; line-height: 1.35; box-shadow: 0 6px 20px -8px rgba(42,39,36,.28); }
+  .aviso-cookies .btn { min-height: 44px; padding-inline: 16px; }
+  body.com-tabbar .aviso-cookies { bottom: calc(var(--tab-h) + var(--safe-b) + 8px); }
+  body:has(.barra-fixa:not([hidden])) .aviso-cookies,
+  body.tem-sub:has(.barra-fixa:not([hidden])) .aviso-cookies { bottom: calc(var(--tab-h) + var(--barra-h) + var(--safe-b) + 8px) !important; }
+}
+
+/* ---- zoom 200% ou celular deitado (a11y I10): o topo rola junto e a tabbar sai ---- */
+@media (max-height: 500px) {
+  body { --tab-h: 0px; }
+  .tabbar { display: none !important; }
+  .header, .subheader, .faixa-fechada { position: absolute; }
+  .chips-wrap { top: 0; }
+  html { --fx-topo: 0px !important; --fx-tab: 0px !important; }
+  [id], [data-secoes] .secao[id] { scroll-margin-top: 12px; }
+  .barra-fixa { padding-block: 8px; }
+  .barra-fixa .btn { min-height: 44px; }
+  .aviso-cookies { padding-block: 6px; }
+}
+
+/* ---- hero do delivery legível no celular (B2 / a11y I8): véu escuro desde o topo, sem esconder a foto ---- */
+@media (max-width: 899px) {
+  .hero::after { background: linear-gradient(180deg, rgba(23,23,23,.55) 0, rgba(23,23,23,.75) 45%, rgba(23,23,23,.92) 100%); }
+  .hero h1, .hero p { text-shadow: 0 1px 12px rgba(0,0,0,.45); }
+}
+/* topos institucionais com foto (toalha xadrez em /empresas e outros): véu um pouco mais firme atrás do texto */
+.inst-hero.com-foto h1, .inst-hero.com-foto p { text-shadow: 0 1px 14px rgba(0,0,0,.4); }
+@media (max-width: 760px) { .inst-hero.com-foto::after { background: linear-gradient(180deg, rgba(20,14,10,.55) 0%, rgba(20,14,10,.7) 45%, rgba(20,14,10,.86) 100%); } }
+
+/* ---- menos cara de template (I8) ---- */
+/* heros internos: sem o ícone em círculo; no lugar, um filete curto e fino, como abertura de capítulo */
+.inst-hero .inst-ic { display: none; }
+.inst-hero h1::before { content: ""; display: block; width: 44px; height: 1px; margin-bottom: 18px; background: currentColor; opacity: .55; }
+.inst-hero.com-foto h1::before { background: #E0B860; opacity: .9; }
+.inst-hero h1 { margin-top: 0; }
+
+/* cartões "ícone em círculo + título + frase": viram lista editorial numerada, com filete e algarismo grande */
+.formas-ganhar, .cards-beneficios { counter-reset: fx-item; gap: 0 32px; }
+.formas-ganhar .forma, .cards-beneficios .beneficio {
+  counter-increment: fx-item; background: transparent; border: 0; border-top: 1px solid var(--linha-2); border-radius: 0;
+  padding: 18px 0 20px; display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; row-gap: 4px; align-content: start; box-shadow: none; text-align: left;
+}
+.formas-ganhar .forma::before, .cards-beneficios .beneficio::before {
+  content: counter(fx-item, decimal-leading-zero); grid-column: 1; grid-row: 1 / span 3;
+  font-family: var(--f-display); font-weight: 500; font-size: 30px; line-height: 1; color: var(--tomate); font-variant-numeric: lining-nums tabular-nums; padding-top: 2px;
+}
+.formas-ganhar .forma .ic, .cards-beneficios .beneficio .ic { display: none; }
+.formas-ganhar .forma > *, .cards-beneficios .beneficio > * { grid-column: 2; }
+.formas-ganhar .forma b, .cards-beneficios .beneficio b { font-family: var(--f-display); font-weight: 500; font-size: 22px; line-height: 1.15; color: var(--tinta); }
+.formas-ganhar .forma small, .cards-beneficios .beneficio p { font-size: 14px; line-height: 1.5; color: var(--tinta-2); text-align: left; }
+.formas-ganhar .forma { min-height: 44px; }
+@media (hover: hover) {
+  .formas-ganhar .forma:hover { border-color: var(--tomate); }
+  .formas-ganhar .forma:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .cards-beneficios .beneficio:hover { border-color: var(--linha-2); }
+}
+
+/* passos do cashback: algarismo grande alinhado, sem a bolinha rosa */
+.cashback-passos > div { box-shadow: none; border: 1px solid var(--linha); background: var(--branco); }
+.cb-num { width: auto; height: auto; border-radius: 0; background: none; display: block; color: var(--tomate); font-size: 44px; font-weight: 500; line-height: 1; margin-bottom: 10px; }
+
+/* ---- /conta: os 3 números não quebram palavra por linha no celular ---- */
+@media (max-width: 480px) {
+  .beneficios { grid-template-columns: 1fr; gap: 0; background: var(--papel-2); border-radius: var(--r-md); padding: 4px 14px; }
+  .beneficios .beneficio { display: flex; align-items: baseline; gap: 12px; text-align: left; background: none; border: 0; border-radius: 0; padding: 10px 0; font-size: 14px; }
+  .beneficios .beneficio + .beneficio { border-top: 1px solid var(--linha); }
+  .beneficios .beneficio b { flex: 0 0 auto; min-width: 84px; margin: 0; font-size: 20px; white-space: nowrap; }
+}
+/* "Li e aceito a política de privacidade": texto corrido, sem o vão do flex antes do link */
+.check:has(> a) { display: block; position: relative; padding-left: 34px; line-height: 1.45; }
+.check:has(> a) input { position: absolute; left: 0; top: 10px; margin: 0; }
+.check > a { text-decoration: underline; text-underline-offset: 3px; color: var(--tomate); padding-block: 10px; }
+
+/* ---- alvos de toque >= 44 px ---- */
+@media (pointer: coarse), (max-width: 760px) {
+  .footer a { min-height: 44px; display: flex; align-items: center; padding: 0; }
+  .footer-base { gap: 0 20px; }
+  .footer-base a { display: inline-flex; align-items: center; min-height: 44px; }
+  .loja-card > b a { display: inline-flex; align-items: center; min-height: 44px; }
+  .aviso-cookies a, .card .card-mais { padding-block: 12px; margin-block: -12px; }
+}
+.loja-card .acoes .btn { min-height: 44px; }
+.loja-card .link-acao { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* rodapé no celular: links em duas colunas (44 px cada sem virar uma torre) */
+@media (max-width: 639px) {
+  .footer .container > div:has(> a) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; align-content: start; }
+  .footer .container > div:has(> a) > .footer-titulo { grid-column: 1 / -1; }
+  .footer .container > div:has(> a) > a { line-height: 1.3; }
+}
+
+/* ---- cardápio só texto (itens sem foto): menu impresso, nome + descrição + preço.
+   .item-sem-foto (classe pedida) e .card-sem-foto (a que js/cards.js já usa) têm o mesmo visual ---- */
+:is(.item-sem-foto, .card-sem-foto) { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto; column-gap: 16px; row-gap: 4px; align-items: start; min-height: 0; padding: 16px 16px 14px; background: var(--branco); }
+:is(.item-sem-foto, .card-sem-foto) .foto, :is(.item-sem-foto, .card-sem-foto) picture, :is(.item-sem-foto, .card-sem-foto) .foto.vazia { display: none !important; }
+:is(.item-sem-foto, .card-sem-foto) .corpo { display: contents; }
+:is(.item-sem-foto, .card-sem-foto) .tags { grid-column: 1 / -1; grid-row: auto; margin-bottom: 2px; }
+:is(.item-sem-foto, .card-sem-foto) h3 { grid-column: 1; grid-row: auto; font-family: var(--f-display); font-weight: 600; font-size: 20px; line-height: 1.2; letter-spacing: 0; -webkit-line-clamp: 2; }
+:is(.item-sem-foto, .card-sem-foto) p { grid-column: 1 / -1; grid-row: auto; font-size: 14px; line-height: 1.5; color: var(--tinta-2); max-width: 62ch; -webkit-line-clamp: 3; }
+:is(.item-sem-foto, .card-sem-foto) .rodape { grid-column: 1 / -1; grid-row: auto; padding-top: 4px; min-height: 44px; }
+:is(.item-sem-foto, .card-sem-foto) .item-preco, :is(.item-sem-foto, .card-sem-foto) > .preco { grid-column: 2; grid-row: 1; align-self: baseline; font-weight: 600; font-size: 15px; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+:is(.item-sem-foto, .card-sem-foto):not(:has(p)) { row-gap: 0; }
+:is(.item-sem-foto, .card-sem-foto) p:empty { display: none; }
+.card:is(.item-sem-foto, .card-sem-foto) + .card, .card + .card:is(.item-sem-foto, .card-sem-foto) { border-top: 1px solid var(--linha); }
+:is(.item-sem-foto, .card-sem-foto).indisponivel h3, :is(.item-sem-foto, .card-sem-foto).indisponivel .item-preco { color: var(--tinta-3); }
+@media (min-width: 900px) {
+  .card:is(.item-sem-foto, .card-sem-foto) { grid-template-columns: minmax(0, 1fr) auto; padding: 18px 20px 16px; }
+  .card:is(.item-sem-foto, .card-sem-foto) .tags, .card:is(.item-sem-foto, .card-sem-foto) p, .card:is(.item-sem-foto, .card-sem-foto) .rodape { grid-column: 1 / -1; }
+  .card:is(.item-sem-foto, .card-sem-foto) h3 { grid-column: 1; }
+}
+/* seção inteira sem fotos: lista de duas colunas com filetes, sem caixas (bebidas, vinhos, sobremesas sem foto) */
+.grade.sem-fotos, .grade:has(> .card-sem-foto):not(:has(> .card:not(.card-sem-foto, .card-destaque))) { background: transparent; border: 0; border-radius: 0; overflow: visible; }
+.grade.sem-fotos > :is(.item-sem-foto, .card-sem-foto), .grade:has(> .card-sem-foto):not(:has(> .card:not(.card-sem-foto, .card-destaque))) > .card-sem-foto { background: transparent; border: 0; border-bottom: 1px solid var(--linha); border-radius: 0; padding-inline: 2px; box-shadow: none; }
+.grade.sem-fotos > :is(.item-sem-foto, .card-sem-foto) + :is(.item-sem-foto, .card-sem-foto), .grade:has(> .card-sem-foto):not(:has(> .card:not(.card-sem-foto, .card-destaque))) > .card-sem-foto + .card-sem-foto { border-top: 0; }
+@media (min-width: 900px) {
+  .grade.sem-fotos, .grade:has(> .card-sem-foto):not(:has(> .card:not(.card-sem-foto, .card-destaque))) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; row-gap: 0; }
+  .grade.sem-fotos > :is(.item-sem-foto, .card-sem-foto):hover, .grade:has(> .card-sem-foto):not(:has(> .card:not(.card-sem-foto, .card-destaque))) > .card-sem-foto:hover { box-shadow: none; }
+}
+
+/* ---- lojas próximas (já usada pelo JS) ---- */
+.lojas-perto > * { min-height: 44px; }
+@media (max-width: 759px) {
+  .cashback-passos > div { grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; row-gap: 4px; padding: 18px 18px 18px 16px; }
+  .cashback-passos .cb-num { grid-row: 1 / span 2; margin: 0; font-size: 40px; }
+  .cashback-passos b, .cashback-passos small { grid-column: 2; }
+}
+.loja-foto-txt h2 a { display: inline-block; padding-block: 7px; margin-block: -7px; }
+/* cardápio em 360: "Bambina" e "Grande" cabem na mesma linha */
+@media (max-width: 380px) {
+  .card .rodape-pizza { gap: 6px; }
+  .card .tamanho-chips { gap: 4px; }
+  .chip-tamanho { padding: 0 9px 0 8px; gap: 4px; }
+}
+/* celular: a coluna da grade nunca passa da largura da tela (o botão "Montar a minha, a partir de…" esticava a trilha em 360 px e cortava os cards) */
+@media (max-width: 899px) {
+  .grade { grid-template-columns: minmax(0, 1fr); }
+  .card-destaque .btn { white-space: normal; text-align: center; min-height: 44px; padding-block: 10px; }
+}
+/* itens só texto de produto (bebidas, vinhos): mais compactos, preço e "+" na mesma linha da descrição */
+:is(.item-sem-foto, .card-sem-foto):not(.card-pizza) { padding-block: 14px 10px; row-gap: 2px; }
+:is(.item-sem-foto, .card-sem-foto):not(.card-pizza) .rodape { padding-top: 0; }
+
+/* Confirmar com pendência: parece apagado mas segue focável */
+.btn[aria-disabled="true"] { background: var(--papel-2); color: var(--tinta-4); border-color: transparent; box-shadow: none; cursor: not-allowed; }
+.barra-fixa .falta a { text-decoration: underline; }

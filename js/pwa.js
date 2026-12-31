@@ -11,6 +11,11 @@ const FINALIZADOS = ['entregue', 'cancelado'];
 
 // ------------------------------------------------------------------ detecção
 export const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// iPhone fora do Safari: navegador interno de app (Instagram, Facebook, WhatsApp, TikTok...) não instala;
+// Chrome/Firefox/Edge do iPhone instalam pelo Compartilhar da barra de endereço (iOS 16.4+)
+const UA = navigator.userAgent;
+const emAppIOS = isIOS && /Instagram|FBAN|FBAV|FB_IAB|FBIOS|WhatsApp|Line\/|Snapchat|TikTok|musical_ly|Twitter|LinkedInApp|GSA\//i.test(UA);
+const outroNavIOS = isIOS && !emAppIOS && /CriOS|FxiOS|EdgiOS|OPiOS/.test(UA);
 export function instalado() {
   return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
 }
@@ -20,7 +25,10 @@ const emAdmin = () => /^\/admin(\/|$)/.test(location.pathname);
 let iniciado = false;
 export function iniciarPWA() {
   if (iniciado) return; iniciado = true;
-  registrarSW();
+  ouvirSW();
+  // registra depois do load e em ocioso: na 1ª visita o pré-cache não disputa banda com as fotos e o cardápio
+  const registrarDepois = () => ('requestIdleCallback' in window ? requestIdleCallback(registrarSW, { timeout: 3000 }) : setTimeout(registrarSW, 1000));
+  if (document.readyState === 'complete') registrarDepois(); else window.addEventListener('load', registrarDepois, { once: true });
   contarVisita();
   if (instalado()) document.documentElement.classList.add('standalone');
   window.addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); promptInstalacao = ev; mostrarBannerSePuder(); });
@@ -56,8 +64,17 @@ function registrarSW() {
     // confere se há versão nova ao voltar para a aba (útil em app instalado, que fica dias aberto)
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
   }).catch((e) => console.warn('SW não registrado:', e));
+}
+// ouvintes que não dependem do registro (ficam ativos desde o início da página)
+function ouvirSW() {
+  if (!('serviceWorker' in navigator) || emAdmin()) return;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (pediuAtualizar) { pediuAtualizar = false; location.reload(); }
+    if (pediuAtualizar) { pediuAtualizar = false; location.reload(); return; }
+    // a versão nova foi ativada por outra aba: aqui o toast "Atualizar" não serve mais, troca o texto
+    const t = qs('#toast-atualizar');
+    if (t) { t.innerHTML = `<span>Site atualizado. Recarregue para ver a versão nova.</span><button type="button" class="btn btn-sm btn-light" data-recarregar>Recarregar</button><button type="button" class="fechar" aria-label="Depois">${icone('x')}</button>`;
+      qs('[data-recarregar]', t).addEventListener('click', () => location.reload());
+      qs('.fechar', t).addEventListener('click', () => t.remove()); }
   });
   navigator.serviceWorker.addEventListener('message', (ev) => {
     const d = ev.data || {};
@@ -87,19 +104,32 @@ function podeMostrarBanner() {
   if (instalado() || emAdmin()) return false;
   if (document.body.classList.contains('modo-site')) return false; // no site institucional o convite atrapalha: só no delivery
   if (!promptInstalacao && !isIOS) return false;            // desktop/Firefox sem prompt: nada a oferecer
+  if (qs('.aviso-cookies')) { esperarCookies(); return false; } // os dois ocupam o mesmo lugar: o convite espera o "Entendi"
   const disp = Number(lerLS(LS.instalarDispensado, 0)) || 0;
   if (disp && Date.now() - disp < DIAS_DISPENSA * 86400000) return false;
   const visitas = Number(lerLS(LS.visitas, 0)) || 0;
   return visitas >= 2 || !!lerLS(LS.ultimoPedido);           // 2ª visita ou já fez um pedido
 }
 function mostrarBannerSePuder() { if (podeMostrarBanner()) mostrarBanner(); }
+// aviso de cookies na tela: tenta de novo quando ele sair (o cliente tocou em "Entendi")
+let esperandoCookies = false;
+function esperarCookies() {
+  if (esperandoCookies || !('MutationObserver' in window)) return;
+  esperandoCookies = true;
+  const obs = new MutationObserver(() => {
+    if (qs('.aviso-cookies')) return;
+    obs.disconnect(); esperandoCookies = false;
+    setTimeout(mostrarBannerSePuder, 600);
+  });
+  obs.observe(document.body, { childList: true });
+}
 
 function mostrarBanner() {
   if (qs('[data-banner-instalar]')) return;
   const html = `
   <div class="banner-instalar" data-banner-instalar role="region" aria-label="Instalar o app">
     <img src="/img/icons/icon-192.png" alt="" width="48" height="48">
-    <div class="txt"><b>${isIOS ? 'Adicione à tela de início' : "Sesconetto's na sua tela"}</b><small>${isIOS ? 'Compartilhar, Adicionar à Tela de Início. Aí o aviso do pedido chega no celular.' : 'Abre na hora e avisa quando a pizza sair.'}</small></div>
+    <div class="txt"><b>${isIOS ? 'Adicione à tela de início' : "Sesconetto's na sua tela"}</b><small>${!isIOS ? 'Abre na hora e avisa quando a pizza sair.' : emAppIOS ? 'Abra este link no Safari para instalar o app.' : 'Compartilhar, Adicionar à Tela de Início. Aí o aviso do pedido chega no celular.'}</small></div>
     <button type="button" class="btn btn-sm" data-instalar>${isIOS ? 'Ver como' : 'Instalar'}</button>
     <button type="button" class="fechar" data-dispensar aria-label="Agora não">${icone('x')}</button>
   </div>`;
@@ -144,9 +174,7 @@ function abrirSheetIOS(motivo = '') {
         </div>
         <div class="modal-corpo">
           <ol class="passos-ios">
-            <li><span class="n">1</span><div>Toque em <b>Compartilhar</b> <span class="ios-ic">${icone('compartilhar')}</span> na barra do Safari</div></li>
-            <li><span class="n">2</span><div>Role e toque em <b>Adicionar à Tela de Início</b> <span class="ios-ic">${icone('mais')}</span></div></li>
-            <li><span class="n">3</span><div>Confirme em <b>Adicionar</b>. O ícone da Sesconetto's aparece na sua tela.</div></li>
+            ${passosIOS()}
           </ol>
           <p class="small muted">Depois de instalado, o app abre sem a barra do navegador e pode avisar quando o pedido sair para entrega.</p>
         </div>
@@ -155,15 +183,29 @@ function abrirSheetIOS(motivo = '') {
     </div>`);
     m = qs('#modal-instalar-ios');
   }
-  qs('[data-motivo-ios]', m).textContent = motivo || 'No iPhone a instalação é feita pelo Safari, em três toques:';
+  qs('[data-motivo-ios]', m).textContent = motivo || (emAppIOS ? 'Dentro deste app não dá para instalar. Abra o link no Safari:' : outroNavIOS ? 'No iPhone a instalação leva três toques:' : 'No iPhone a instalação é feita pelo Safari, em três toques:');
   abrirModal('modal-instalar-ios'); // mesmo sheet do site: transição, inert no fundo, Esc, retorno de foco
 }
 
+// passo a passo conforme o navegador do iPhone (Safari, Chrome/Firefox/Edge ou navegador interno de app)
+function passosIOS() {
+  const li = (n, html) => `<li><span class="n">${n}</span><div>${html}</div></li>`;
+  const add = li(2, `Role e toque em <b>Adicionar à Tela de Início</b> <span class="ios-ic">${icone('mais')}</span>`)
+    + li(3, `Confirme em <b>Adicionar</b>. O ícone da Sesconetto's aparece na sua tela.`);
+  if (emAppIOS) return li(1, `Toque no menu <b>···</b> do app e escolha <b>Abrir no navegador</b> (ou <b>Abrir no Safari</b>)`)
+    + li(2, `No Safari, toque em <b>Compartilhar</b> <span class="ios-ic">${icone('compartilhar')}</span>`)
+    + li(3, `Toque em <b>Adicionar à Tela de Início</b> e confirme em <b>Adicionar</b>.`);
+  if (outroNavIOS) return li(1, `Toque em <b>Compartilhar</b> <span class="ios-ic">${icone('compartilhar')}</span> na barra de endereço`) + add;
+  return li(1, `Toque em <b>Compartilhar</b> <span class="ios-ic">${icone('compartilhar')}</span> na barra do Safari`) + add;
+}
+
 // ------------------------------------------------------------------ push
+// No Safari do iPhone fora do app instalado, window.Notification nem existe: por isso o teste do iPhone
+// vem ANTES do teste de Notification (o botão aparece e abre o passo a passo de instalar).
 export function podePush() {
-  if (!('serviceWorker' in navigator) || !('Notification' in window)) return false;
+  if (!('serviceWorker' in navigator)) return false;
   if (isIOS && !instalado()) return true;                    // dá para oferecer: mostra a dica de instalar
-  return 'PushManager' in window;
+  return 'Notification' in window && 'PushManager' in window;
 }
 export function pushAtivo(pedidoId) { return (lerLS(LS.pushPedidos, []) || []).includes(pedidoId); }
 function lembrarPush(pedidoId) {
@@ -179,9 +221,9 @@ function b64UrlParaUint8(b64) {
 
 // Chamar dentro de um gesto do usuário (clique). Retorna: 'ok' | 'ios-instalar' | 'sem-suporte' | 'denied' | 'default'
 export async function assinarPushDoPedido(pedidoId) {
-  if (!('serviceWorker' in navigator) || !('Notification' in window)) return 'sem-suporte';
-  if (isIOS && !instalado()) { abrirSheetIOS('Para receber avisos do pedido, primeiro instale o app na tela de início:'); return 'ios-instalar'; }
-  if (!('PushManager' in window)) return 'sem-suporte';
+  if (!('serviceWorker' in navigator)) return 'sem-suporte';
+  if (isIOS && !instalado()) { abrirSheetIOS(emAppIOS ? 'Para receber avisos do pedido, abra o link no Safari e instale o app:' : 'Para receber avisos do pedido, primeiro instale o app na tela de início:'); return 'ios-instalar'; }
+  if (!('Notification' in window) || !('PushManager' in window)) return 'sem-suporte';
   const perm = await Notification.requestPermission();
   if (perm !== 'granted') return perm;
   const reg = await navigator.serviceWorker.ready;
@@ -220,7 +262,7 @@ export function montarBotaoPush(pedido) {
     else box.innerHTML = `<button type="button" class="btn btn-outline btn-push" data-ativar-push>${icone('sino')} ${esc(rotulo)}</button>${msg ? `<p class="small muted center" style="margin-top:6px">${esc(msg)}</p>` : ''}`;
   };
   if (pushAtivo(id)) { pintar('ativo'); return; }
-  if (Notification.permission === 'denied') { pintar('negado'); return; }
+  if ('Notification' in window && Notification.permission === 'denied') { pintar('negado'); return; }
   pintar('botao');
   qs('[data-ativar-push]', box).addEventListener('click', async (ev) => {
     const b = ev.currentTarget; b.disabled = true;

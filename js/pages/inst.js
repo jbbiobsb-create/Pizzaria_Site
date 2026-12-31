@@ -6,9 +6,10 @@ import { promosParaMostrar, promosHTML } from '../hero.js';
 import { qs, qsa, esc, brl, toast, resumoHorario, whatsappLink, lerLS, gravarLS, dataHoraBR, track } from '../util.js';
 import { icone, hidratarIcones } from '../icons.js';
 import {
-  hubHTML, montarCarrossel, linkReservas, linksLoja, lojasComReserva, nomeLoja, linkSeguro, externo, imagemSegura, avaliacoesHTML, imprensaHTML,
+  hubHTML, horarioCurto, montarCarrossel, linkReservas, linksLoja, lojasComReserva, nomeLoja, linkSeguro, externo, imagemSegura, avaliacoesHTML, imprensaHTML,
   ligarFormulario, sucesso, camposContatoHTML, rodapeFormHTML, opcoesLojas, lojasHTML,
 } from '../institucional.js';
+import { regraCashback } from '../conteudo.js';
 import { cfgFidelidade, programaAtivo, nivelBase, nivelTopo, abrirRegulamento, telefoneSalvo } from '../fidelidade.js';
 // preposição certa para cada casa: "na Asa Sul", "no SIG", "em Vicente Pires"
 const prepLoja = (n) => (/^asa/i.test(n) ? 'na ' : /^sig/i.test(n) ? 'no ' : 'em ') + n;
@@ -41,7 +42,7 @@ function reservas() {
     btn.hidden = true;
     const box = qs('[data-reserva-lojas]'); box.hidden = false;
     box.innerHTML = porLoja.map((l) => `<a class="btn btn-lg btn-block" href="${esc(linksLoja(C, l).reserva)}" target="_blank" rel="noopener" data-reservar-loja="${esc(l.nome)}">${icone('calendario')} Reservar ${esc(prepLoja(nomeLoja(C, l)))}</a>`).join('');
-  } else if (r.wa) { btn.innerHTML = `${icone('wa')} Reservar pelo WhatsApp`; btn.classList.add('btn-wa'); qs('[data-reservar-nota]').textContent = 'Você fala direto com a loja e confirmamos sua mesa.'; }
+  } else if (r.wa) { btn.innerHTML = `${icone('wa')} Reservar pelo WhatsApp`; btn.classList.add('btn-wa'); qs('[data-reservar-nota]').textContent = 'Você fala direto com a loja, que confirma a sua mesa.'; }
   qs('[data-lojas]').innerHTML = lojasHTML(C, { reservar: true });
   qsa('[data-reservar], [data-reservar-loja]').forEach((a) => a.addEventListener('click', () => track('reservar', { loja: a.dataset.reservarLoja || '', canal: r.wa ? 'whatsapp' : 'tagme' })));
 }
@@ -227,9 +228,10 @@ function promocoes() {
   const wrap = qs('[data-clube-wrap]');
   if (programaAtivo(C)) {
     const F = cfgFidelidade(C); const b = nivelBase(F); const t = nivelTopo(F);
+    qsa('[data-regra-cashback]').forEach((el) => { el.textContent = regraCashback(F); });
     wrap.innerHTML = `<div class="clube-banner">
       <div class="ic">${icone('presente')}</div>
-      <div style="min-width:0"><b>Clube Sesconetto's: <em>${b.pct === t.pct ? esc(b.pct) + '%' : esc(b.pct) + '% a ' + esc(t.pct) + '%'} de cashback</em></b><small>Sem cadastro e sem app: o celular do pedido é a sua conta.${b.pct === t.pct ? '' : ' Quanto mais você pede, maior o nível.'}</small></div>
+      <div style="min-width:0"><b>Clube Sesconetto's: <em>${b.pct === t.pct ? esc(b.pct) + '%' : esc(b.pct) + '% a ' + esc(t.pct) + '%'} de cashback</em></b><small>${esc(regraCashback(F))}${b.pct === t.pct ? '' : ' Quanto mais você pede, maior o nível.'}</small></div>
       <div class="acoes"><button type="button" class="btn btn-sm btn-light" data-regras>Como funciona</button><a class="btn btn-sm btn-ghost" href="conta.html">${icone('moeda')} ${telefoneSalvo() ? 'Ver meu saldo' : 'Minha conta'}</a></div>
     </div>`;
     qs('[data-regras]', wrap).addEventListener('click', () => abrirRegulamento(F));
@@ -271,7 +273,7 @@ function sobre() {
   qs('[data-contatos-rapidos]').innerHTML = `
     <a class="btn btn-wa btn-block" href="${esc(wa)}" target="_blank" rel="noopener">${icone('wa')} WhatsApp ${esc(C.telefone || '')}</a>
     ${C.instagram ? `<a class="btn btn-outline btn-block" href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener">${icone('instagram')} @${esc(C.instagram)}</a>` : ''}
-    <p class="small muted" style="margin-top:8px">${esc(resumoHorario(C.horario))}</p>`;
+    <p class="small muted" style="margin-top:8px">${esc(horarioCurto(resumoHorario(C.horario)))}</p>`;
   const form = qs('[data-form="contato"]');
   form.innerHTML = camposContatoHTML() + `
     <div class="campo"><label for="f-assunto">Assunto</label><select id="f-assunto" name="d_assunto"><option>Dúvida</option><option>Elogio</option><option>Sugestão</option><option>Reclamação</option><option>Parceria ou imprensa</option><option>Outro</option></select></div>

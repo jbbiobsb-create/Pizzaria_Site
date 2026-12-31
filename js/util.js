@@ -48,11 +48,13 @@ export const DIAS = { dom: 'Domingo', seg: 'Segunda', ter: 'Terça', qua: 'Quart
 export const DIAS_ORDEM = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom'];
 
 // "18:00 às 23:30, todos os dias" ou lista por dia
+// "18:00 às 23:30" → "18h às 23h30" (só texto exibido; a lógica usa sempre "HH:MM"). Igual a horarioCurto de js/institucional.js
+export const horarioCurto = (txt) => String(txt || '').replace(/\b(\d{1,2}):00\b/g, '$1h').replace(/\b(\d{1,2}):(\d{2})\b/g, '$1h$2');
 export function resumoHorario(horario) {
   if (!horario) return '';
   const vals = DIAS_ORDEM.map((d) => (horario[d] ? horario[d].join(' às ') : 'fechado'));
-  if (vals.every((v) => v === vals[0]) && vals[0] !== 'fechado') return `Todos os dias, das ${horario.seg[0]} às ${horario.seg[1]}`;
-  return DIAS_ORDEM.map((d) => `${DIAS[d].slice(0, 3)}: ${horario[d] ? horario[d].join(' às ') : 'fechado'}`).join(' · ');
+  if (vals.every((v) => v === vals[0]) && vals[0] !== 'fechado') return horarioCurto(`Todos os dias, das ${horario.seg[0]} às ${horario.seg[1]}`);
+  return horarioCurto(DIAS_ORDEM.map((d) => `${DIAS[d].slice(0, 3)}: ${horario[d] ? horario[d].join(' às ') : 'fechado'}`).join(' · '));
 }
 
 // ---------- horário de Brasília ----------
@@ -123,16 +125,27 @@ export const STATUS = {
   saiu_entrega:    { rotulo: 'Saiu para entrega',      msg: 'Seu pedido está a caminho.', icone: 'moto' },
   pronto_retirada: { rotulo: 'Pronto para retirada',   msg: 'Pode vir buscar! Está quentinha.', icone: 'pizza' },
   entregue:        { rotulo: 'Bom apetite!',           msg: 'Obrigado por pedir na Sesconetto\'s. Pedir de novo é um toque.', icone: 'brilho' },
-  cancelado:       { rotulo: 'Cancelado',              msg: 'Este pedido foi cancelado. Se não foi você, chama a gente no WhatsApp que resolvemos agora.', icone: 'x-circulo' },
+  cancelado:       { rotulo: 'Cancelado',              msg: 'Este pedido foi cancelado. Ficou com dúvida? Fale com a gente no WhatsApp.', icone: 'x-circulo' },
 };
 export const FLUXO_ENTREGA = ['recebido', 'confirmado', 'preparando', 'no_forno', 'saiu_entrega', 'entregue'];
 export const FLUXO_RETIRADA = ['recebido', 'confirmado', 'preparando', 'no_forno', 'pronto_retirada', 'entregue'];
 
 export const PAGAMENTOS = {
-  pix: { rotulo: 'Pix', desc: 'Chave na próxima tela', icone: 'pix' },
+  // sem chave cadastrada (config.pix_nome vazio; a chave em si não sai no cardapio()), a chave vai pelo WhatsApp: ver descPagamento
+  pix: { rotulo: 'Pix', desc: 'A chave chega pelo WhatsApp', descComChave: 'Chave na tela do pedido', icone: 'pix' },
   cartao_entrega: { rotulo: 'Cartão na entrega', desc: 'Débito ou crédito na maquininha', icone: 'cartao' },
   dinheiro: { rotulo: 'Dinheiro', desc: 'Diga se precisa de troco', icone: 'dinheiro' },
 };
+// a chave Pix aparece na tela do pedido só quando está cadastrada no painel; o cardapio() não expõe a chave,
+// então o sinal é tem_chave_pix (se o banco passar a mandar) ou o nome do recebedor (pix_nome)
+export const temChavePix = (c) => !!(c && (c.tem_chave_pix ?? c.pix_nome));
+export function descPagamento(p, c) {
+  const x = PAGAMENTOS[p]; if (!x) return '';
+  return p === 'pix' && temChavePix(c) ? x.descComChave : x.desc;
+}
+// nome para exibir: o cardápio do painel usa travessão entre marca e uva ("Boscato Cave — Merlot"); no site vira vírgula.
+// Só exibição: o pedido leva slug e quantidade, o nome não vai para a Saipos.
+export const nomeExibir = (n) => String(n || '').replace(/\s*[—–]\s*/g, ', ');
 // rótulo do cartão muda com o canal (retirada: "Cartão na loja")
 export function rotuloPagamento(p, tipoEntrega) {
   if (p === 'cartao_entrega' && tipoEntrega === 'retirada') return 'Cartão na loja';
@@ -151,23 +164,43 @@ export function whatsappLink(numero, msg) {
 }
 
 // toast(msg, tipo, ms, acao?) — acao = {rotulo, href} vira um link dentro do toast ("Ver sacola");
-// acao = {rotulo, onClick} vira um botão ("Desfazer") e fecha o toast ao tocar.
-export function toast(msg, tipo = 'ok', ms = 3200, acao = null) {
+// acao = {rotulo, onClick, focar?} vira um botão ("Desfazer") e fecha o toast ao tocar. Com focar (ação feita
+// pelo teclado), o foco vai para o botão. O toast não some enquanto tem o foco ou o mouse em cima.
+// A região #toast existe vazia desde o carregamento (prepararToast, chamado no montarLayout): região "live"
+// criada junto com a 1ª mensagem costuma não ser lida pelo leitor de tela.
+export function prepararToast() {
   let el = qs('#toast');
-  if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
+  if (el) return el;
+  el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+  document.body.appendChild(el);
+  // escondido, o botão "Desfazer" não pode continuar recebendo Tab (opacity 0 ainda é focável)
+  const esconder = () => { el.classList.remove('show'); setTimeout(() => { if (!el.classList.contains('show')) el.replaceChildren(); }, 400); };
+  const agendar = () => { clearTimeout(el._t); el._t = setTimeout(esconder, el._ms || 3200); };
+  el.addEventListener('mouseenter', () => clearTimeout(el._t));
+  el.addEventListener('focusin', () => clearTimeout(el._t));
+  el.addEventListener('mouseleave', () => { if (el.classList.contains('show') && !el.contains(document.activeElement)) agendar(); });
+  el.addEventListener('focusout', (ev) => { if (el.classList.contains('show') && !el.contains(ev.relatedTarget)) agendar(); });
+  el._agendar = agendar;
+  return el;
+}
+export function toast(msg, tipo = 'ok', ms = 3200, acao = null) {
+  const el = prepararToast();
   if (acao && acao.href) {
     el.innerHTML = `<span>${esc(msg)}</span><a class="btn btn-sm btn-light" href="${esc(acao.href)}">${esc(acao.rotulo)}</a>`;
     el.className = `toast toast-${tipo} toast-acao show`;
   } else if (acao && typeof acao.onClick === 'function') {
     el.innerHTML = `<span>${esc(msg)}</span><button type="button" class="btn btn-sm btn-light">${esc(acao.rotulo)}</button>`;
     el.className = `toast toast-${tipo} toast-acao show`;
-    qs('button', el).addEventListener('click', () => { clearTimeout(el._t); el.classList.remove('show'); acao.onClick(); });
+    const b = qs('button', el);
+    b.addEventListener('click', () => { clearTimeout(el._t); el.classList.remove('show'); el.replaceChildren(); acao.onClick(); });
+    if (acao.focar) setTimeout(() => { try { b.focus({ preventScroll: true }); } catch {} }, 0);
   } else {
     el.textContent = msg;
     el.className = `toast toast-${tipo} show`;
   }
-  clearTimeout(el._t);
-  el._t = setTimeout(() => el.classList.remove('show'), acao ? Math.max(ms, 4500) : ms);
+  el._ms = acao ? Math.max(ms, 4500) : ms;
+  if (el.contains(document.activeElement) && !(acao && acao.focar)) { clearTimeout(el._t); return; }
+  el._agendar();
 }
 
 // ---------- instrumentação mínima do funil (sem serviço externo) ----------

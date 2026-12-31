@@ -1,7 +1,7 @@
 /* Service worker da Sesconetto's Pizzeria (site estático, sem build).
  *
  * Mude VERSAO a cada publicação: o navegador vê o arquivo diferente, instala o novo SW em
- * segundo plano e a página mostra o toast "Nova versão disponível — Atualizar" (js/pwa.js).
+ * segundo plano e a página mostra o toast "Nova versão do site", com o botão Atualizar (js/pwa.js).
  * Nada de skipWaiting automático: a troca acontece quando o cliente toca em "Atualizar".
  *
  * Estratégias:
@@ -11,8 +11,11 @@
  *  - Imagens e fontes locais: stale-while-revalidate, no máximo MIDIA_MAX arquivos.
  *  - Chave de cache sempre sem query string (?v=, ?utm=...), para não guardar cópias repetidas.
  *  - Supabase, ViaCEP, Nominatim, Google Maps e /admin: NUNCA passam pelo cache (o SW nem intercepta).
+ *  - Pré-cache só do essencial para pedir sem rede (home, delivery, cardápio, produto, sacola, checkout,
+ *    pedido, offline e o JS deles). As páginas institucionais entram no cache quando o cliente as visita.
+ *  - Navigation preload ligado: a navegação vai à rede enquanto o SW acorda (sem esperar o boot dele).
  */
-const VERSAO = '2026-12-31-2';
+const VERSAO = '2026-12-31-3';
 const CACHE_APP = 'app-' + VERSAO;
 const CACHE_MIDIA = 'midia-v2';   // imagens e fontes (sobrevive à troca de versão; 'midia-v1' antigo é apagado)
 const MIDIA_MAX = 180;            // limite de arquivos no cache de mídia (os mais antigos saem primeiro)
@@ -20,14 +23,17 @@ const ESPERA_REDE = 4000;         // ms sem resposta da rede antes de usar a có
 let redeLentaEm = 0;              // quando a rede travou pela última vez: nos 30 s seguintes, CSS e JS vêm direto do cache
 const redeLenta = () => Date.now() - redeLentaEm < 30000;
 
-// Páginas pelo caminho limpo (Vercel cleanUrls); localmente o arquivo .html é tentado como reserva.
-const PAGINAS = ['/', '/delivery', '/cardapio', '/produto', '/carrinho', '/checkout', '/pedido', '/conta', '/offline', '/reservas', '/eventos', '/empresas', '/giftcard', '/promocoes', '/trabalhe-conosco', '/sobre', '/historia', '/blog', '/post', '/vivencia', '/loja', '/lojas', '/privacidade', '/termos', '/cookies'];
+// Só o essencial para pedir sem rede, pelo caminho limpo (Vercel cleanUrls); localmente o .html é tentado como reserva.
+// O resto (reservas, eventos, sobre, blog, conta...) entra no cache na primeira visita (paginaNetworkFirst).
+const PAGINAS = ['/', '/delivery', '/cardapio', '/produto', '/carrinho', '/checkout', '/pedido', '/offline'];
+// JS dessas páginas e o que elas importam (conferido pelos imports de js/pages/*.js)
 const ARQUIVOS = [
   '/css/style.css', '/manifest.webmanifest',
-  '/js/pre.js', '/js/config.js', '/js/util.js', '/js/icons.js', '/js/supabase.js', '/js/api.js', '/js/cart.js', '/js/cards.js', '/js/repetir.js', '/js/ui.js', '/js/pwa.js', '/js/institucional.js', '/js/conteudo.js', '/js/movimento.js', '/js/hero.js', '/js/fidelidade.js', '/js/cadastro.js',
-  '/js/pages/home.js', '/js/pages/inicio.js', '/js/pages/cardapio.js', '/js/pages/produto.js', '/js/pages/carrinho.js', '/js/pages/checkout.js', '/js/pages/pedido.js', '/js/pages/conta.js', '/js/pages/offline.js', '/js/pages/inst.js', '/js/pages/site.js', '/js/pages/marca.js',
+  '/js/pre.js', '/js/config.js', '/js/util.js', '/js/icons.js', '/js/supabase.js', '/js/api.js', '/js/cart.js', '/js/cards.js', '/js/repetir.js', '/js/ui.js', '/js/pwa.js', '/js/institucional.js', '/js/conteudo.js', '/js/movimento.js', '/js/hero.js', '/js/fidelidade.js',
+  '/js/pages/home.js', '/js/pages/cardapio.js', '/js/pages/produto.js', '/js/pages/carrinho.js', '/js/pages/checkout.js', '/js/pages/pedido.js', '/js/pages/offline.js', '/js/pages/marca.js',
 ];
-const MIDIA_INICIAL = ['/fonts/dmsans.woff2', '/fonts/cormorant-500.woff2', '/img/logo-96.webp', '/img/icons/icon-192.png', '/img/icons/badge-96.png', '/img/icons/apple-touch-icon.png', '/img/icons/favicon-32.png'];
+// /img/logo.jpg: usado na tela /offline; logo-branco-128/192: topo da home (sem eles a imagem fica quebrada sem rede)
+const MIDIA_INICIAL = ['/fonts/dmsans.woff2', '/fonts/cormorant-500.woff2', '/img/logo-96.webp', '/img/logo.jpg', '/img/logo-branco-128.webp', '/img/logo-branco-192.webp', '/img/icons/icon-192.png', '/img/icons/badge-96.png', '/img/icons/apple-touch-icon.png', '/img/icons/favicon-32.png'];
 
 // Hosts/caminhos que o SW deixa passar direto (dados, geolocalização, mapa, painel da equipe)
 const NAO_INTERCEPTAR = [/supabase\.(co|in)/, /viacep\.com\.br/, /nominatim\.openstreetmap\.org/, /maps\.google/, /google\.com\/maps/, /^\/admin(\/|$)/];
@@ -98,7 +104,7 @@ self.addEventListener('activate', (ev) => {
   ev.waitUntil((async () => {
     const chaves = await caches.keys();
     await Promise.all(chaves.filter((k) => (k.startsWith('app-') && k !== CACHE_APP) || (k.startsWith('midia-') && k !== CACHE_MIDIA) || k === 'cdn-v1').map((k) => caches.delete(k)));
-    if (self.registration.navigationPreload) { try { await self.registration.navigationPreload.disable(); } catch {} }
+    if (self.registration.navigationPreload) { try { await self.registration.navigationPreload.enable(); } catch {} }
     await self.clients.claim();
   })());
 });
@@ -120,15 +126,17 @@ self.addEventListener('fetch', (ev) => {
   if (NAO_INTERCEPTAR.some((r) => r.test(alvo))) return;               // dados/painel: direto na rede
 
   if (!mesmaOrigem) return;                                            // outros domínios: não intercepta
-  if (req.mode === 'navigate') { ev.respondWith(paginaNetworkFirst(req)); return; }
+  if (req.mode === 'navigate') { ev.respondWith(paginaNetworkFirst(ev)); return; }
   if (/\.(css|m?js|webmanifest|json)$/.test(url.pathname)) { ev.respondWith(arquivoNetworkFirst(req)); return; }
   if (/\.(png|jpe?g|webp|gif|svg|ico|avif|woff2?|ttf)$/.test(url.pathname)) { ev.respondWith(staleWhileRevalidate(req, CACHE_MIDIA)); }
 });
 
-async function paginaNetworkFirst(req) {
+async function paginaNetworkFirst(ev) {
+  const req = ev.request;
   const cache = await caches.open(CACHE_APP);
   const chave = chavePagina(new URL(req.url));
-  const rede = fetch(req).then((res) => {
+  // navigation preload: a requisição já saiu enquanto o SW acordava; sem ela (navegador antigo), fetch normal
+  const rede = Promise.resolve(ev.preloadResponse).catch(() => null).then((pre) => pre || fetch(req)).then((res) => {
     if (res.ok) guardarPagina(cache, chave, res.clone()).catch(() => {});
     return res;
   });
@@ -194,16 +202,18 @@ self.addEventListener('notificationclick', (ev) => {
   // só abre URLs do próprio site (um payload malicioso não leva o cliente para outro domínio)
   let url = new URL((ev.notification.data && ev.notification.data.url) || '/pedido', self.location.origin);
   if (url.origin !== self.location.origin) url = new URL('/pedido', self.location.origin);
+  url.pathname = url.pathname.replace(/\.html$/, '');   // /pedido.html?id= vira /pedido?id= (evita o 308 do Vercel e acha a aba aberta)
   url = url.href;
+  const semHtml = (u) => { try { const x = new URL(u); x.pathname = x.pathname.replace(/\.html$/, ''); x.hash = ''; return x.href; } catch { return u; } };
   ev.waitUntil((async () => {
     const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     // só reaproveita a aba que já está no endereço da notificação ou no acompanhamento de pedido.
     // Qualquer outra (checkout, cardápio, sacola) fica como está e a notificação abre uma aba nova.
     const caminho = (w) => { try { return new URL(w.url).pathname; } catch { return ''; } };
-    const mesma = janelas.find((w) => w.url.split('#')[0] === url) || janelas.find((w) => /^\/pedido(\.html)?$/.test(caminho(w)));
+    const mesma = janelas.find((w) => semHtml(w.url) === url) || janelas.find((w) => /^\/pedido(\.html)?$/.test(caminho(w)));
     if (mesma) {
       try { await mesma.focus(); } catch {}
-      if (mesma.url.split('#')[0] !== url && 'navigate' in mesma) { try { await mesma.navigate(url); } catch {} }
+      if (semHtml(mesma.url) !== url && 'navigate' in mesma) { try { await mesma.navigate(url); } catch {} }
       return;
     }
     await self.clients.openWindow(url);

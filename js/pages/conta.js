@@ -5,6 +5,7 @@ import { montarLayout, montarFooter, config } from '../ui.js';
 import { fidelidadeSaldo } from '../api.js';
 import { qs, esc, brl, toast, mascaraTelefone, soDigitos, lerLS, dataHoraBR, param, esquecerDadosDoAparelho } from '../util.js';
 import { LS } from '../config.js';
+import { regraCashback } from '../conteudo.js';
 import { montarCadastro } from '../cadastro.js';
 import { icone } from '../icons.js';
 import { ultimoPedidoLocal, itensDoUltimoPedido, repetirItens, mensagemRepetir } from '../repetir.js';
@@ -57,7 +58,7 @@ function renderEntrar(telInicial = '', msgErro = '') {
       <div class="entrar-cab">
         <div class="ic">${icone('presente')}</div>
         <h2>${esc(NOME_CLUBE)}</h2>
-        <p class="muted small">Pediu, ganhou. Parte do que você paga volta em cashback para a próxima pizza.</p>
+        <p class="muted small">${esc(regraCashback(FID))}</p>
       </div>
       <div class="beneficios">
         <div class="beneficio"><b>${b.pct === t.pct ? esc(b.pct) : esc(b.pct) + ' a ' + esc(t.pct)}%</b>de cashback por pedido</div>
@@ -178,7 +179,7 @@ function renderPainel() {
       <h2 style="font-size:1.1rem">Como usar</h2>
       <ul class="regras-curtas">
         <li>${icone('moeda')}<span><b>No checkout</b>, ligue "Usar meu cashback" e digite seu PIN. Dá para pagar até ${esc(maxPctPedido(FID))}% dos produtos com saldo (mínimo ${brl(min)}).</span></li>
-        <li>${icone('presente')}<span><b>Ganhe ${esc(pct)}%</b> de cashback em cada pedido entregue (sobre os produtos, sem a taxa). ${txtProx ? esc(txtProx) + '.' : ''}</span></li>
+        <li>${icone('presente')}<span><b>Ganhe ${esc(pct)}%</b> de cashback. ${esc(regraCashback(FID))} ${txtProx ? esc(txtProx) + '.' : ''}</span></li>
         <li>${icone('relogio')}<span><b>Vale ${esc(validadeDias(FID))} dias.</b> Avisamos aqui antes de vencer. Combina com cupom.</span></li>
       </ul>
     </div>

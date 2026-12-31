@@ -44,6 +44,18 @@ export function linksLoja(c, l) {
 export function lojasComReserva(c) { return (c?.lojas || []).filter((l) => linksLoja(c, l).reserva); }
 export const nomeLoja = (c, l) => { const a = linksLoja(c, l).apelido; return a && a !== l.nome ? `${l.nome} (${a})` : l.nome; };
 
+// página estática de cada casa (/pizzaria-asa-sul etc.); casa nova sem página ainda usa loja?l=
+export const CASAS_ESTATICAS = ['vicente-pires', 'asa-sul', 'sig'];
+// endereço completo e padronizado (NAP), igual em todas as páginas: "CLS 105 Bloco B, Asa Sul, Brasília - DF, 70344-520"
+export function enderecoCompleto(l) {
+  const e = l?.endereco || {};
+  const linha = [e.rua, e.numero, e.complemento].map((x) => String(x || '').trim()).filter(Boolean).join(', ');
+  return [linha, e.bairro, [e.cidade, e.uf].filter(Boolean).join(' - '), e.cep].filter(Boolean).join(', ');
+}
+// "18:00 às 23:30" → "18h às 23h30", o mesmo formato do resto do site
+export const horarioCurto = (txt) => String(txt || '').replace(/\b(\d{1,2}):00\b/g, '$1h').replace(/\b(\d{1,2}):(\d{2})\b/g, '$1h$2');
+export const urlCasa = (slug) => CASAS_ESTATICAS.includes(slug) ? `/pizzaria-${slug}` : `/loja?l=${encodeURIComponent(slug)}`;
+
 // cards das lojas: endereço, horário, "Como chegar", WhatsApp e (opcional) "Reservar"
 export function lojasHTML(c, { reservar = false } = {}) {
   const lojas = c.lojas || [];
@@ -54,28 +66,28 @@ export function lojasHTML(c, { reservar = false } = {}) {
     const reserva = k.reserva || (geral.porLoja ? '' : geral.href);
     const wa = whatsappLink(k.whatsapp, `Olá! Vim pelo site e quero falar com a Sesconetto's ${l.nome}.`);
     return `<div class="loja-card">
-      <b>${icone('pin')} <a href="loja.html?l=${esc(l.slug)}">${esc(nomeLoja(c, l))}</a></b>
+      <b>${icone('pin')} <a href="${esc(urlCasa(l.slug))}">${esc(nomeLoja(c, l))}</a></b>
       ${fornoTexto(c) ? `<p class="forno-linha${c.aberta ? ' aceso' : ''}" data-forno-pronto="1">${esc(fornoTexto(c))}</p>` : ''}
-      <p class="small">${esc(enderecoLoja(l))}</p>
-      <p class="small muted">${esc(resumoHorario(c.horario))}</p>
+      <p class="small">${esc(enderecoCompleto(l))}</p>
+      <p class="small muted">${esc(horarioCurto(resumoHorario(c.horario)))}</p>
       <div class="acoes">
         ${reservar && reserva ? `<a class="btn btn-sm btn-outline" href="${esc(reserva)}" target="_blank" rel="noopener" data-reservar-loja="${esc(l.nome)}">${icone('calendario')} Reservar mesa</a>` : ''}
         <a class="btn btn-sm btn-outline" href="${esc(k.mapa)}" target="_blank" rel="noopener">${icone('externo')} Como chegar</a>
         <a class="btn btn-sm btn-wa" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="WhatsApp da loja ${esc(l.nome)}">${icone('wa')} WhatsApp</a>
       </div>
-      <a class="link-acao" href="loja.html?l=${esc(l.slug)}">Ver a casa ${esc(l.nome)}</a>
+      <a class="link-acao" href="${esc(urlCasa(l.slug))}">Ver a casa ${esc(l.nome)}</a>
     </div>`;
   }).join('');
 }
 
 // ------------------------------------------------------------------ hub: tudo o que a Sesconetto's oferece
 export const OFERTAS = [
-  { href: 'delivery.html', ic: 'moto', titulo: 'Delivery e retirada', txt: 'Peça pelo site, sem cadastro.' },
+  { href: 'delivery.html', ic: 'moto', titulo: 'Delivery e retirada', txt: 'Peça pelo site, sem app.' },
   { href: 'reservas.html', ic: 'mesa', titulo: 'Reservar mesa', txt: 'Garanta seu lugar no salão.' },
   { href: 'eventos.html', ic: 'brinde', titulo: 'Eventos e festas', txt: 'Aniversários, confraternizações e agenda.' },
   { href: 'vivencia.html', ic: 'chef', titulo: 'Vivência', txt: 'Curso de pizza com o chef.' },
   { href: 'giftcard.html', ic: 'presente', titulo: 'Gift card', txt: 'Dê pizza de presente.' },
-  { href: 'promocoes.html', ic: 'cupom', titulo: 'Clube e promoções', txt: '3% de cashback em todo pedido.' },
+  { href: 'promocoes.html', ic: 'cupom', titulo: 'Clube e promoções', txt: '3% de cashback em todo pedido pelo site.' },
   { href: 'historia.html', ic: 'info', titulo: 'Nossa história', txt: 'Da cozinha de casa a três casas.' },
   { href: 'blog.html', ic: 'nota', titulo: 'Blog', txt: 'Ocasiões, dicas e histórias da casa.' },
 ];
@@ -280,9 +292,9 @@ export function cardPostHTML(p) {
   </a>`;
 }
 export function imprensaHTML() {
-  return `<div class="prova">
+  return `${AVALIACOES_EXTERNAS.length ? `<div class="prova">
     ${AVALIACOES_EXTERNAS.map((a) => `<div class="prova-nota"><b>${esc(a.nota)}</b><span>${icone('estrela')} ${esc(a.fonte)}</span><small>${esc(a.casa)}: ${esc(a.detalhe)}</small></div>`).join('')}
-  </div>
+  </div>` : ''}
   <ul class="imprensa">${IMPRENSA.map((m) => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener"><small>${esc(m.veiculo.replace(/ · /g, ', '))}, ${esc(m.data)}</small><b>${esc(m.titulo)}</b>${icone('externo', 'seta')}</a></li>`).join('')}</ul>`;
 }
 

@@ -9,7 +9,7 @@
   "scope": "/",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
-  "orientation": "portrait",
+  "orientation": "any",
   "theme_color": "#171717",
   "background_color": "#FBF9F6",
   "categories": ["food", "shopping"],
@@ -18,6 +18,12 @@
     { "src": "/img/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/img/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
     { "src": "/img/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/img/screenshots/delivery-celular.webp", "sizes": "780x1688", "type": "image/webp", "form_factor": "narrow", "label": "Delivery: peça pizza napolitana para entrega ou retirada" },
+    { "src": "/img/screenshots/cardapio-celular.webp", "sizes": "780x1688", "type": "image/webp", "form_factor": "narrow", "label": "Cardápio com as pizzas mais pedidas" },
+    { "src": "/img/screenshots/delivery-computador.webp", "sizes": "1280x800", "type": "image/webp", "form_factor": "wide", "label": "Delivery no computador" },
+    { "src": "/img/screenshots/cardapio-computador.webp", "sizes": "1280x800", "type": "image/webp", "form_factor": "wide", "label": "Cardápio no computador" }
   ],
   "shortcuts": [
     { "name": "Cardápio", "short_name": "Cardápio", "url": "/cardapio?source=pwa-shortcut", "icons": [{ "src": "/img/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },

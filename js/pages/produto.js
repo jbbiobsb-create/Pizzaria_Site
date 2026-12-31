@@ -2,8 +2,8 @@
 import { montarLayout, montarFooter, tagHTML } from '../ui.js';
 import { carregarCardapio } from '../api.js';
 import * as cart from '../cart.js';
-import { qs, qsa, esc, brl, param, toast, track } from '../util.js';
-import { nomeCurto, nomeExibir, fotoHTML } from '../cards.js'; // fotoHTML: lista de sabores (48px); o fallback de <picture> mora em cards.js
+import { qs, qsa, esc, brl, param, toast, track, nomeExibir } from '../util.js';
+import { nomeCurto, fotoHTML, ehAlcoolico, AVISO_ALCOOL } from '../cards.js'; // fotoHTML: lista de sabores (48px); o fallback de <picture> mora em cards.js
 import { icone } from '../icons.js';
 
 montarLayout({ pagina: 'cardapio', sacola: false }); // a página tem a própria barra fixa
@@ -13,6 +13,21 @@ const raiz = qs('[data-produto]');
 const barra = qs('[data-barra]');
 const btnAdd = qs('[data-adicionar]');
 const totalEl = qs('[data-total]');
+
+// "Monte sua pizza" sem sabor escolhido: foto real de duas pizzas na mesa (antes: área bege com um ícone)
+const FOTO_MONTAR = 'img/fotos/garcons-servindo-duas-pizzas';
+function fotoMontar() {
+  return `<picture><source type="image/webp" srcset="${FOTO_MONTAR}-800.webp 800w, ${FOTO_MONTAR}-1600.webp 1600w" sizes="(min-width: 900px) 560px, 100vw"><img src="${FOTO_MONTAR}-800.webp" alt="" width="800" height="533" fetchpriority="high" decoding="async"></picture>`;
+}
+// item sem foto: a área da foto sai (nada de quadrado vazio) e o texto sobe
+function semFoto(el) {
+  el.hidden = true; el.innerHTML = '';
+  const corpo = qs('.produto-corpo', raiz); if (corpo) { corpo.style.marginTop = '0'; corpo.style.paddingTop = '8px'; }
+}
+function comFoto(el) {
+  el.hidden = false;
+  const corpo = qs('.produto-corpo', raiz); if (corpo) { corpo.style.marginTop = ''; corpo.style.paddingTop = ''; }
+}
 
 const estado = { tamanho: null, grupo: 'pizza', sabores: [], quantidade: 1, observacao: '', produto: null, escolhas: {} };
 let D;
@@ -45,8 +60,10 @@ window.addEventListener('pageshow', (ev) => { if (ev.persisted && adicionando) s
 // PIZZA
 // ------------------------------------------------------------------
 function montarPizza(saborInicial) {
-  const sab = saborInicial ? D.saboresPorSlug[saborInicial] : null;
-  if (sab && sab.disponivel) estado.sabores = [sab.slug];
+  const pedido = saborInicial ? D.saboresPorSlug[saborInicial] : null;
+  // link de sabor que acabou (ou que não existe): abre o "Monte sua pizza" e diz por quê
+  const sab = pedido && pedido.disponivel ? pedido : null;
+  if (sab) estado.sabores = [sab.slug];
   // calzone ou pizza: cada grupo tem seus tamanhos e seus sabores
   estado.grupo = sab?.tipo === 'calzone' ? 'calzone' : 'pizza';
   const CZ = estado.grupo === 'calzone';
@@ -54,16 +71,21 @@ function montarPizza(saborInicial) {
   const tamanhosOk = tamanhosGrupo.filter((t) => !sab || sab.precos[t.slug]);
   estado.tamanho = (tamanhosOk.find((t) => t.slug === 'grande') || tamanhosOk[0] || tamanhosGrupo[0]).slug;
 
-  document.title = `${sab ? sab.nome : 'Monte sua pizza'} · Sesconetto's Pizzeria`;
+  document.title = `${sab ? nomeExibir(sab.nome) : 'Monte sua pizza'} · Sesconetto's Pizzeria`;
+  const avisoSabor = pedido && !pedido.disponivel
+    ? `${nomeCurto(pedido.nome)} acabou por hoje. Escolha outro sabor.`
+    : saborInicial && !pedido ? 'Não achamos esse sabor no cardápio de hoje. Escolha outro abaixo.' : '';
   raiz.removeAttribute('aria-busy');
   raiz.innerHTML = `
     <div>
-      <div class="foto-grande ${sab?.imagem_url ? '' : 'vazia'}" data-foto>${sab?.imagem_url ? fotoGrande(sab.imagem_url) : icone('pizza')}</div>
+      <div class="foto-grande" data-foto>${sab?.imagem_url ? fotoGrande(sab.imagem_url) : ''}</div>
     </div>
     <div class="produto-corpo">
       <div class="tags" style="margin-bottom:6px">${(sab?.tags || []).map(tagHTML).join('')}</div>
-      <h1 data-titulo>${sab ? (CZ ? 'Calzone ' : '') + esc(sab.nome) : 'Monte sua pizza'}</h1>
+      <h1 data-titulo>${sab ? (CZ ? 'Calzone ' : '') + esc(nomeExibir(sab.nome)) : 'Monte sua pizza'}</h1>
       <p class="desc" data-desc>${sab ? esc(sab.descricao || '') : 'Escolha o tamanho e até dois sabores na mesma pizza.'}</p>
+      ${avisoSabor ? `<p class="aviso erro" role="status" style="margin:8px 0 4px">${esc(avisoSabor)}</p>` : ''}
+      <p class="sr" aria-live="polite" data-anuncio></p>
 
       <div class="bloco">
         <h2 class="bloco-titulo">1. Tamanho</h2>
@@ -138,9 +160,13 @@ function renderTamanhos() {
     // toque duplo no mesmo tamanho: o 2º toque caía no botão recém-redesenhado; já escolhido, não faz nada
     if (b.disabled || estado.tamanho === b.dataset.t) return;
     estado.tamanho = b.dataset.t;
-    const max = tamanhoAtual().max_sabores;
-    if (estado.sabores.length > max) estado.sabores = estado.sabores.slice(0, max);
-    renderTamanhos(); renderSabores(); renderMetades(); atualizarTotal();
+    const t = tamanhoAtual(); const max = t.max_sabores;
+    let tirados = [];
+    if (estado.sabores.length > max) { tirados = estado.sabores.slice(max); estado.sabores = estado.sabores.slice(0, max); }
+    redesenhar();
+    // Grande → Bambina com meio a meio: avisa qual sabor saiu (antes sumia em silêncio)
+    if (tirados.length) toast(`A ${t.nome} vai com ${max === 1 ? '1 sabor' : `${max} sabores`}: tiramos ${tirados.map((sl) => nomeCurto(D.saboresPorSlug[sl]?.nome || '')).join(' e ')}.`, 'ok', 4500);
+    anunciar(`${t.nome} escolhida. ${textoTotal()}`);
   }));
 }
 
@@ -159,15 +185,21 @@ function renderMetades() {
     const vazio = i === 1 ? (estado.sabores.length === 1 ? 'Quer meio a meio? Escolha o 2º sabor' : 'Escolha abaixo') : 'Escolha abaixo';
     return `<div class="metade ${s ? 'cheia' : ''}"><small>${rot}${i === 1 ? ' (opcional)' : ''}</small><b>${s ? esc(s.nome) : vazio}</b>${s ? `<button type="button" data-rm="${i}" aria-label="Remover ${esc(s.nome)}">${icone('x')}</button>` : ''}</div>`;
   }).join('');
-  qsa('[data-rm]', el).forEach((b) => b.addEventListener('click', () => { estado.sabores.splice(Number(b.dataset.rm), 1); renderTamanhos(); renderSabores(); renderMetades(); atualizarTotal(); }));
+  qsa('[data-rm]', el).forEach((b) => b.addEventListener('click', () => {
+    const fora = D.saboresPorSlug[estado.sabores[Number(b.dataset.rm)]];
+    estado.sabores.splice(Number(b.dataset.rm), 1); redesenhar();
+    anunciar(`${fora ? nomeCurto(fora.nome) + ' removido. ' : ''}${textoTotal()}`);
+  }));
   // foto e título acompanham o primeiro sabor
   const s0 = estado.sabores[0] ? D.saboresPorSlug[estado.sabores[0]] : null;
   const s1 = estado.sabores[1] ? D.saboresPorSlug[estado.sabores[1]] : null;
-  qs('[data-titulo]').textContent = s0 ? (s1 ? `${s0.nome.split(' (')[0]} + ${s1.nome.split(' (')[0]}` : (estado.grupo === 'calzone' ? 'Calzone ' : '') + s0.nome) : 'Monte sua pizza';
+  qs('[data-titulo]').textContent = s0 ? (s1 ? `${nomeCurto(s0.nome)} + ${nomeCurto(s1.nome)}` : (estado.grupo === 'calzone' ? 'Calzone ' : '') + nomeExibir(s0.nome)) : 'Monte sua pizza';
   qs('[data-desc]').textContent = s0 ? (s1 ? `Meio ${s0.nome.split(' (')[0]}: ${s0.descricao} Meio ${s1.nome.split(' (')[0]}: ${s1.descricao}` : s0.descricao) : 'Escolha o tamanho e até dois sabores na mesma pizza.';
   const foto = qs('[data-foto]');
-  if (s0?.imagem_url) { foto.classList.remove('vazia'); if (foto.dataset.src !== s0.imagem_url) { foto.dataset.src = s0.imagem_url; foto.innerHTML = fotoGrande(s0.imagem_url); } }
-  else { foto.classList.add('vazia'); foto.innerHTML = icone('pizza'); }
+  foto.classList.remove('vazia');
+  if (s0?.imagem_url) { comFoto(foto); if (foto.dataset.src !== s0.imagem_url) { foto.dataset.src = s0.imagem_url; foto.innerHTML = fotoGrande(s0.imagem_url); } }
+  else if (!s0) { comFoto(foto); if (foto.dataset.src !== FOTO_MONTAR) { foto.dataset.src = FOTO_MONTAR; foto.innerHTML = fotoMontar(); } }
+  else { delete foto.dataset.src; semFoto(foto); }
 }
 
 function renderSabores() {
@@ -188,15 +220,44 @@ function renderSabores() {
     const off = !s.disponivel || !preco || (cheio && !ativo);
     return `<button type="button" aria-pressed="${ativo}" class="sabor-item ${ativo ? 'ativo' : ''}" data-s="${esc(s.slug)}" ${off ? 'disabled' : ''}>
       ${s.imagem_url ? fotoHTML(s.imagem_url, { w: 48, cls: '' }) : `<div class="ph">${icone('pizza')}</div>`}
-      <div><b>${esc(s.nome)} ${s.tipo === 'doce' ? '<span class="tag">doce</span>' : ''}${!s.disponivel ? '<span class="tag esgotado">esgotado</span>' : !preco ? '<span class="tag esgotado">não tem neste tamanho</span>' : ''}</b><small>${esc(s.descricao || '')}</small></div>
+      <div><b>${esc(nomeExibir(s.nome))} ${s.tipo === 'doce' ? '<span class="tag">doce</span>' : ''}${!s.disponivel ? '<span class="tag esgotado">esgotado</span>' : !preco ? '<span class="tag esgotado">não tem neste tamanho</span>' : ''}</b><small>${esc(s.descricao || '')}</small></div>
       <span class="p">${preco ? brl(preco) : ''}</span></button>`;
   }).join('') || '<p class="muted small">Nenhum sabor encontrado.</p>';
   qsa('[data-s]').forEach((b) => b.addEventListener('click', () => {
-    const slug = b.dataset.s;
-    if (estado.sabores.includes(slug)) estado.sabores = estado.sabores.filter((x) => x !== slug);
+    const slug = b.dataset.s; const nome = nomeCurto(D.saboresPorSlug[slug]?.nome || '');
+    const saiu = estado.sabores.includes(slug);
+    if (saiu) estado.sabores = estado.sabores.filter((x) => x !== slug);
     else estado.sabores.push(slug);
-    renderTamanhos(); renderSabores(); renderMetades(); atualizarTotal();
+    redesenhar();
+    const t = tamanhoAtual(); const pos = estado.sabores.indexOf(slug);
+    anunciar(saiu ? `${nome} removido. ${textoTotal()}` : `${nome}${t.max_sabores > 1 ? ` na ${pos + 1}ª metade` : ' escolhido'}. ${textoTotal()}`);
   }));
+}
+
+// Redesenha tamanhos, sabores e metades sem perder o foco (teclado e leitor de tela): o botão que tinha o foco
+// é trocado por um novo no innerHTML, então o foco volta para o equivalente (mesmo data-s/data-t), ou para o
+// próximo controle útil quando ele sumiu (ex.: "remover" de uma metade).
+function redesenhar() {
+  const a = document.activeElement;
+  let sel = null;
+  if (a?.matches?.('[data-s]')) sel = `[data-s="${CSS.escape(a.dataset.s)}"]`;
+  else if (a?.matches?.('[data-t]')) sel = `[data-t="${CSS.escape(a.dataset.t)}"]`;
+  else if (a?.matches?.('[data-metades] [data-rm]')) sel = 'rm';
+  renderTamanhos(); renderSabores(); renderMetades(); atualizarTotal();
+  if (!sel) return;
+  let alvo = sel === 'rm' ? qs('[data-metades] [data-rm]') : qs(sel);
+  if (!alvo || alvo.disabled) alvo = qs('[data-metades] [data-rm]') || qs('[data-lista-sabores] [data-s]:not([disabled])') || qs('[data-busca]');
+  alvo?.focus({ preventScroll: true });
+}
+function anunciar(txt) { const el = qs('[data-anuncio]'); if (!el) return; el.textContent = ''; setTimeout(() => { el.textContent = txt; }, 30); }
+function textoTotal() {
+  const p = precoPizza();
+  return p ? `Total ${brl(p * estado.quantidade)}.` : 'Falta escolher o sabor.';
+}
+// menor preço entre os sabores disponíveis do tamanho (a barra mostra "a partir de" antes do sabor)
+function minimoDoTamanho(t) {
+  const v = D.sabores.filter((s) => s.disponivel && Number(s.precos?.[t.slug]) > 0 && (s.tipo === 'calzone') === (estado.grupo === 'calzone')).map((s) => Number(s.precos[t.slug]));
+  return v.length ? Math.min(...v) : 0;
 }
 
 function precoPizza() {
@@ -211,6 +272,9 @@ function atualizarTotal() {
   const p = estado.produto ? precoProduto() : precoPizza();
   const rotulo = qs('[data-total-rotulo]');
   totalEl.textContent = brl(p * estado.quantidade);
+  // pizza sem sabor: "a partir de R$ X" no lugar de R$ 0,00
+  const minimo = !estado.produto && !p ? minimoDoTamanho(tamanhoAtual()) : 0;
+  if (minimo) totalEl.textContent = brl(minimo);
   if (estado.produto) {
     const falta = passoFaltando();
     if (!estado.produto.disponivel) { btnAdd.disabled = true; btnAdd.textContent = 'Esgotado'; }
@@ -221,14 +285,14 @@ function atualizarTotal() {
       btnAdd.textContent = falta ? `${/^escolh/i.test(t) ? t : 'Escolha ' + t.toLowerCase()}${nPassos > 1 ? ` (passo ${falta.i + 1})` : ''}` : 'Adicionar à sacola';
       if (!falta) btnAdd.textContent = 'Adicionar à sacola';
     }
-    if (rotulo) rotulo.textContent = estado.quantidade > 1 ? `${estado.quantidade}× ${estado.produto.nome}` : 'Total';
+    if (rotulo) rotulo.textContent = estado.quantidade > 1 ? `${estado.quantidade}× ${nomeExibir(estado.produto.nome)}` : 'Total';
     return;
   }
   const t = tamanhoAtual();
   const n = estado.sabores.length;
   btnAdd.disabled = n === 0;
   btnAdd.textContent = n ? 'Adicionar à sacola' : (estado.grupo === 'calzone' ? 'Escolha o recheio' : 'Escolha um sabor');
-  if (rotulo) rotulo.textContent = n ? `${n > 1 ? 'Meio a meio' : n + ' sabor'} · ${t.nome}${estado.quantidade > 1 ? ` · ${estado.quantidade}×` : ''}` : `${t.nome} · falta o sabor`;
+  if (rotulo) rotulo.textContent = n ? `${n > 1 ? 'Meio a meio' : n + ' sabor'} · ${t.nome}${estado.quantidade > 1 ? ` · ${estado.quantidade}×` : ''}` : minimo ? `${t.nome}, a partir de` : `${t.nome} · falta o sabor`;
 }
 
 function adicionarPizza() {
@@ -262,17 +326,18 @@ function montarProduto(p) {
   const passos = Array.isArray(p.passos) ? p.passos : [];
   raiz.removeAttribute('aria-busy');
   raiz.innerHTML = `
-    <div><div class="foto-grande ${p.imagem_url ? '' : 'vazia'}">${p.imagem_url ? fotoGrande(p.imagem_url) : icone('pizza')}</div></div>
+    <div><div class="foto-grande" data-foto ${p.imagem_url ? '' : 'hidden'}>${p.imagem_url ? fotoGrande(p.imagem_url) : ''}</div></div>
     <div class="produto-corpo">
       <div class="tags" style="margin-bottom:6px">${(p.tags || []).map(tagHTML).join('')}${p.disponivel ? '' : tagHTML('esgotado')}</div>
       <h1>${esc(nomeExibir(p.nome))}</h1>
       <p class="desc">${esc(p.descricao || '')}</p>
+      ${ehAlcoolico(p) ? `<p class="small muted" style="margin:0 0 8px">${AVISO_ALCOOL}</p>` : ''}
       <p class="preco">${brl(p.preco)}</p>
       ${passos.map((ps, i) => `
       <div class="bloco">
         <h2 class="bloco-titulo">${i + 1}. ${esc(ps.titulo)} <span class="muted small">${ps.min > 0 ? 'obrigatório' : 'opcional'}</span></h2>
         <div class="radio-lista" data-passo="${i}" ${ps.max === 1 ? `role="radiogroup" aria-label="${esc(ps.titulo)}"` : `role="group" aria-label="${esc(ps.titulo)}"`}>
-          ${(ps.opcoes || []).map((slug) => { const o = D.produtosPorSlug[slug]; if (!o) return ''; return `<button type="button" ${ps.max === 1 ? 'role="radio" aria-checked="false"' : 'aria-pressed="false"'} class="opcao ${ps.max === 1 ? '' : 'check'}" data-op="${esc(slug)}" ${o.disponivel ? '' : 'disabled'}><b>${esc(o.nome)}</b>${o.disponivel ? '' : '<small>esgotado</small>'}</button>`; }).join('')}
+          ${(ps.opcoes || []).map((slug) => { const o = D.produtosPorSlug[slug]; if (!o) return ''; return `<button type="button" ${ps.max === 1 ? 'role="radio" aria-checked="false"' : 'aria-pressed="false"'} class="opcao ${ps.max === 1 ? '' : 'check'}" data-op="${esc(slug)}" ${o.disponivel ? '' : 'disabled'}><b>${esc(nomeExibir(o.nome))}</b>${o.disponivel ? '' : '<small>esgotado</small>'}</button>`; }).join('')}
         </div>
       </div>`).join('')}
       <div class="bloco">
@@ -284,6 +349,7 @@ function montarProduto(p) {
         </div>
       </div>
     </div>`;
+  if (!p.imagem_url) semFoto(qs('[data-foto]', raiz));
   qsa('[data-passo]').forEach((grupo) => {
     const i = Number(grupo.dataset.passo); const ps = passos[i];
     qsa('[data-op]', grupo).forEach((b) => b.addEventListener('click', () => {
@@ -298,7 +364,7 @@ function montarProduto(p) {
   qs('[data-obs]').addEventListener('input', (e) => (estado.observacao = e.target.value));
   qsa('[data-qtd]').forEach((b) => b.addEventListener('click', () => { estado.quantidade = Math.max(1, Math.min(10, estado.quantidade + Number(b.dataset.qtd))); qs('[data-qtd-v]').textContent = estado.quantidade; atualizarTotal(); }));
   btnAdd.addEventListener('click', () => {
-    if (!p.disponivel) { toast(`${p.nome} acabou por hoje.`, 'erro'); return; }
+    if (!p.disponivel) { toast(`${nomeExibir(p.nome)} acabou por hoje.`, 'erro'); return; }
     if (passoFaltando() || !travarAdicionar()) return;
     const escolhas = Object.values(estado.escolhas).flat();
     const entrou = cart.adicionar({
@@ -308,7 +374,7 @@ function montarProduto(p) {
     });
     if (!entrou) { soltarAdicionar(); return; }
     track('add_item', { origem: 'configurador', tipo: 'produto', slug: p.slug });
-    if (entrou === estado.quantidade) toast(`${p.nome} na sacola`);
+    if (entrou === estado.quantidade) toast(`${nomeExibir(p.nome)} na sacola`);
     irParaSacola(entrou < estado.quantidade);
   });
   barra.hidden = false; document.body.classList.add('tem-barra');
