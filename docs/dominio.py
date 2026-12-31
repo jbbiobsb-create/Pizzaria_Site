@@ -26,7 +26,7 @@ DOMINIOS_ANTIGOS = []
 PAGINAS = ['/', '/delivery', '/cardapio', '/sobre', '/historia', '/lojas',
            '/pizzaria-vicente-pires', '/pizzaria-asa-sul', '/pizzaria-sig', '/eventos', '/empresas',
            '/giftcard', '/promocoes', '/reservas', '/vivencia', '/trabalhe-conosco', '/blog',
-           '/privacidade', '/termos', '/cookies']
+           '/privacidade', '/excluir-dados', '/termos', '/cookies']
 # páginas que mudam pelo endereço (?p= / ?l=): sem og:url nem canonical fixos, para cada post ou loja
 # não virar "a mesma página" ao ser compartilhado ou indexado
 DINAMICAS = {'post.html', 'loja.html'}

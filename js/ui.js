@@ -189,7 +189,6 @@ export function montarFooter() {
           <h2 class="footer-titulo">Delivery</h2>
           <a href="cardapio.html">Pedir pizza</a>
           <a href="cardapio.html">Cardápio</a>
-          <a href="cardapio.html#combos">Combos</a>
           <a href="pedido.html">Acompanhar pedido</a>
           <a href="checkout.html">Minha sacola</a>
           <a href="conta.html">Minha conta</a>

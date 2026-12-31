@@ -15,7 +15,7 @@
  *    pedido, conta, offline e o JS deles). As páginas institucionais entram no cache quando o cliente as visita.
  *  - Navigation preload ligado: a navegação vai à rede enquanto o SW acorda (sem esperar o boot dele).
  */
-const VERSAO = '2026-12-31-5';
+const VERSAO = '2026-12-31-6';
 const CACHE_APP = 'app-' + VERSAO;
 const CACHE_MIDIA = 'midia-v2';   // imagens e fontes (sobrevive à troca de versão; 'midia-v1' antigo é apagado)
 const MIDIA_MAX = 180;            // limite de arquivos no cache de mídia (os mais antigos saem primeiro)
