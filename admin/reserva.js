@@ -1,16 +1,17 @@
 // Central de contingência Saipos (aba "Saipos" do painel).
 // Os pedidos do site vão sozinhos para o PDV Saipos (edge function saipos-enviar). Quando um pedido não chega
 // ou não se sabe se chegou, esta aba mostra a saúde da integração, a lista "Para lançar no PDV" com a comanda
-// completa (copiar, imprimir, lancei no PDV, reenviar) e o modo contingência deste aparelho (imprime cada pedido novo).
+// completa (copiar, imprimir, lancei no PDV, reenviar) e o modo contingência deste aparelho (imprime cada pedido que não entrou).
 // Não grava nada novo no banco: usa as mesmas ações do painel (saipos_status='manual' e o reenvio que já existiam).
 import { qs, qsa, esc, brl, toast, horaBR, dataHoraBR, mascaraTelefone, FUSO, rotuloPagamento, nomeExibir, soDigitos } from '../js/util.js';
 import { icone } from '../js/icons.js';
 import { fmtNumero, waLink } from './num.js';
 
-const LS_CONT = 'adm_contingencia';          // {desde: iso} enquanto o modo contingência está ligado neste aparelho
-const LS_IMPRESSOS = 'adm_cont_impressos';   // pedidos que este aparelho já imprimiu sozinho (não imprime de novo ao recarregar)
+const LS_CONT = 'adm_contingencia';          // {desde: iso, ignorar: [ids]} enquanto o modo contingência está ligado neste aparelho
+const LS_IMPRESSOS = 'adm_cont_impressos';   // pedidos que este aparelho já imprimiu (não imprime sozinho de novo ao recarregar)
+const SS_FILA = 'adm_cont_fila';             // fila de impressão desta aba (sessionStorage): continua de onde parou ao recarregar
 const LS_PAPEL = 'adm_cont_papel';           // '80' (bobina) ou 'a4'
-const lerJSON = (k, padrao) => { try { return JSON.parse(localStorage.getItem(k)) ?? padrao; } catch { return padrao; } };
+const lerJSON = (k, padrao, onde = localStorage) => { try { return JSON.parse(onde.getItem(k)) ?? padrao; } catch { return padrao; } };
 
 const EVENTO_NOME = { CONFIRMED: 'Aceito no PDV', READY_TO_DELIVER: 'Pronto no PDV', DISPATCHED: 'Saiu no PDV', CONCLUDED: 'Concluído no PDV', CANCELLED: 'Cancelado no PDV' };
 const FORMAS = [['pix', 'Pix'], ['cartao_entrega', 'Cartão'], ['dinheiro', 'Dinheiro']];
@@ -26,7 +27,9 @@ export function instalarReserva(ctx) {
   const impressos = new Set(lerJSON(LS_IMPRESSOS, []));
   let papel = localStorage.getItem(LS_PAPEL) === 'a4' ? 'a4' : '80';
   let eventos = null, eventosErro = null, eventosEm = 0;
-  const fila = []; let imprimindo = false; let ultimaImpressao = null;
+  // fila: [{ id, tipo }] · 'auto' (modo contingência), 'todos' (imprimir pendentes) ou 'um' (botão Imprimir)
+  const fila = []; let atual = null; let filaRestaurada = false; let ultimaImpressao = null;
+  const falhou = new Set();   // o navegador não deixou imprimir: não insiste sozinho, só pelo botão
   let abertos = [];   // ids na janela "pedido novo" (modo contingência), o primeiro é o que está à vista
   let corAnterior = null;
 
@@ -37,7 +40,9 @@ export function instalarReserva(ctx) {
   const enviandoParado = (p) => p.saipos_status === 'enviando' && minDesde(p.atualizado_em || p.criado_em) > 3;
   // não garantido na Saipos: erro (inclui esgotado) ou "enviando" parado há mais de 3 min
   const paraLancar = (p) => liberado(p) && p.status !== 'entregue' && (p.saipos_status === 'erro' || enviandoParado(p));
-  const podeMarcarManual = (p) => liberado(p) && ['erro', 'enviando'].includes(p.saipos_status);
+  const podeMarcarManual = (p) => liberado(p) && (p.saipos_status === 'erro' || enviandoParado(p));
+  // impressão automática: só o que falhou ou nem saiu do site. 'enviando' ainda pode entrar sozinho (parado há 3 min, o banco passa para 'erro')
+  const faltaLancar = (p) => liberado(p) && p.status !== 'entregue' && (!p.saipos_status || p.saipos_status === 'erro');
   const dupAberto = (p) => duplicado(p) && !ctx.cancelVistos.has(p.id + ':dup');
   const cancelAberto = (p) => cancelFalhou(p) && !ctx.cancelVistos.has(p.id);
   const daLoja = (p) => ctx.daLojaFiltro(p);
@@ -126,7 +131,7 @@ export function instalarReserva(ctx) {
     let troco = '';
     if (p.pagamento === 'dinheiro') {
       const nota = Number(p.troco_para), total = Number(p.total);
-      troco = nota > total ? `Troco para ${brl(nota)} (nota do cliente): levar ${brl(nota - total)} de troco` : nota > 0 ? `Cliente paga ${brl(nota)}: sem troco` : 'Sem troco (valor exato)';
+      troco = nota > total ? `Troco para ${brl(nota)} (nota do cliente): levar ${brl(nota - total)} de troco` : nota > 0 && nota < total ? `ATENÇÃO, troco a combinar: o cliente disse que paga com ${brl(nota)}, mas o total é ${brl(total)}` : nota > 0 ? `Cliente paga ${brl(nota)}: sem troco` : 'Sem troco (valor exato)';
     }
     return { forma, st, troco, pendente: p.pagamento === 'pix' && p.pagamento_status === 'pendente' };
   }
@@ -297,11 +302,11 @@ export function instalarReserva(ctx) {
     b.innerHTML = cont ? `${icone('pausa')} Desligar modo contingência` : `${icone('impressora')} Ligar modo contingência`;
     b.classList.toggle('ligado', !!cont);
     trocar(qs('[data-cont-modo-txt]', $sec), cont
-      ? `<b>Ligado neste aparelho desde ${esc(horaBR(cont.desde))}.</b> Cada pedido novo${qs('[data-filtro-loja]')?.value ? ' desta loja' : ''} toca, abre e imprime sozinho, um por vez.${ultimaImpressao ? ` Última comanda impressa: #${esc(ultimaImpressao)}.` : ''}`
-      : 'Desligado. Ligue quando a Saipos estiver fora: cada pedido novo toca, abre a comanda e imprime sozinho.');
+      ? `<b>Ligado neste aparelho desde ${esc(horaBR(cont.desde))}.</b> Cada pedido${qs('[data-filtro-loja]')?.value ? ' desta loja' : ''} que não entrar na Saipos toca, abre e imprime sozinho, um por vez.${ultimaImpressao ? ` Última comanda enviada à impressora: #${esc(ultimaImpressao)}.` : ''}`
+      : 'Desligado. Ligue quando a Saipos estiver fora: cada pedido que não entrar na Saipos toca, abre a comanda e imprime sozinho.');
     qsa('[name="cont-papel"]', $sec).forEach((r) => (r.checked = r.value === papel));
     $faixa.hidden = !cont;
-    if (cont) qs('[data-faixa-cont-txt]', $faixa).textContent = `Modo deste aparelho, ligado às ${horaBR(cont.desde)}.${fila.length || imprimindo ? ` Imprimindo: ${fila.length + (imprimindo ? 1 : 0)} na fila.` : ''}`;
+    if (cont) qs('[data-faixa-cont-txt]', $faixa).textContent = `Modo deste aparelho, ligado às ${horaBR(cont.desde)}.${fila.length || atual ? ` Imprimindo: ${fila.length + (atual ? 1 : 0)} na fila.` : ''}`;
     document.body.classList.toggle('em-contingencia', !!cont);
   }
   function renderAba() {
@@ -358,22 +363,49 @@ export function instalarReserva(ctx) {
       $print.dataset.papel = papel;
       estiloPagina();
       document.body.classList.add('print-reserva');
-      let feito = false;
-      const acabar = () => { if (feito) return; feito = true; window.removeEventListener('afterprint', acabar); document.body.classList.remove('print-reserva'); fim(); };
+      let feito = false, ok = true;
+      const acabar = () => { if (feito) return; feito = true; window.removeEventListener('afterprint', acabar); document.body.classList.remove('print-reserva'); fim(ok); };
       window.addEventListener('afterprint', acabar);
       // print() é síncrono no Chrome e no Safari de mesa; no iPad volta antes de imprimir (o afterprint chega depois)
-      try { window.print(); } catch { /* sem impressora: a comanda continua na tela */ }
+      try { window.print(); } catch { ok = false; acabar(); return; /* a comanda continua na tela */ }
       setTimeout(acabar, 2500);
     });
   }
-  function enfileirar(id) { if (!fila.includes(id)) fila.push(id); renderModo(); processarFila(); }
+  const salvarFila = () => sessionStorage.setItem(SS_FILA, JSON.stringify(atual ? [atual, ...fila] : fila));
+  function enfileirar(id, tipo) {
+    if (atual?.id === id) return;
+    const ja = fila.find((x) => x.id === id);
+    if (ja) { if (tipo === 'um') ja.tipo = tipo; } else fila.push({ id, tipo });
+    salvarFila(); renderModo(); processarFila();
+  }
+  // recarregou a página no meio da fila: continua com o que faltava
+  function restaurarFila() {
+    if (filaRestaurada) return; filaRestaurada = true;
+    for (const x of lerJSON(SS_FILA, [], sessionStorage)) if (x?.id && (x.tipo !== 'auto' || cont)) enfileirar(x.id, x.tipo);
+  }
+  // na vez dele o pedido pode já ter entrado na Saipos, sido lançado ou impresso em outra aba deste aparelho
+  function aindaImprime(p, tipo) {
+    if (!p) return false;
+    if (tipo === 'um') return true;
+    if (tipo === 'todos') return paraLancar(p);
+    lerJSON(LS_IMPRESSOS, []).forEach((id) => impressos.add(id));
+    return !!cont && faltaLancar(p) && !impressos.has(p.id);
+  }
+  // uma aba por vez: duas abas do painel no mesmo aparelho não imprimem o mesmo pedido
+  const umaAbaPorVez = (fn) => (navigator.locks ? navigator.locks.request('adm-cont-imprimir', fn) : fn());
   async function processarFila() {
-    if (imprimindo || !fila.length) return;
-    const id = fila.shift(); const p = todos().find((x) => x.id === id);
-    if (!p) { processarFila(); return; }
-    imprimindo = true; renderModo();
-    try { await imprimirAgora(p); ultimaImpressao = p.numero; }
-    finally { imprimindo = false; renderModo(); setTimeout(processarFila, 300); }
+    if (atual || !fila.length) return;
+    atual = fila.shift(); renderModo();
+    const { id, tipo } = atual;
+    try {
+      await umaAbaPorVez(async () => {
+        const p = todos().find((x) => x.id === id); if (!aindaImprime(p, tipo)) return;
+        if (await imprimirAgora(p)) {
+          marcarImpresso(id); falhou.delete(id); ultimaImpressao = p.numero;   // só depois de imprimir
+          if (tipo !== 'um') toast(`Comanda do pedido #${p.numero} enviada à impressora. Confira se saiu e lance no PDV.`, 'ok', 6000);
+        } else { falhou.add(id); toast(`Não foi possível imprimir o pedido #${p.numero}. Abra a comanda e toque em Imprimir.`, 'erro', 9000); }
+      });
+    } finally { atual = null; salvarFila(); renderModo(); setTimeout(processarFila, 300); }
   }
 
   // ---------------------------------------------------------------- janela do pedido novo (modo contingência)
@@ -382,7 +414,7 @@ export function instalarReserva(ctx) {
     if (!p) { abertos.shift(); if (abertos.length) renderDialogo(); else if ($dlg.open) $dlg.close(); return; }
     const foco = document.activeElement && $dlg.contains(document.activeElement) ? seletorFoco(document.activeElement) : null;
     qs('[data-dlg-comanda-corpo]', $dlg).innerHTML = `
-      <div class="dlg-cmd-topo"><h2 id="dlg-comanda-t" tabindex="-1">${cont ? 'Pedido novo: lance no PDV' : 'Comanda para o PDV'}</h2>
+      <div class="dlg-cmd-topo"><h2 id="dlg-comanda-t" tabindex="-1">${cont && faltaLancar(p) ? 'Pedido novo: lance no PDV' : 'Comanda para o PDV'}</h2>
         <button type="button" class="btn btn-sm btn-ghost" data-dlg-fechar aria-label="Fechar">${icone('x')}</button></div>
       ${abertos.length > 1 ? `<p class="small muted">Mais ${plural(abertos.length - 1, 'pedido esperando', 'pedidos esperando')} nesta janela.</p>` : ''}
       ${comandaHTML(p)}
@@ -401,34 +433,40 @@ export function instalarReserva(ctx) {
   $dlg.addEventListener('cancel', (ev) => { ev.preventDefault(); fecharAtual(); });
 
   // ---------------------------------------------------------------- modo contingência
-  function salvarImpressos() { localStorage.setItem(LS_IMPRESSOS, JSON.stringify([...impressos].slice(-300))); }
-  // pedido "novo" para o modo: liberado (pago ou na entrega) depois que o modo foi ligado neste aparelho
+  function marcarImpresso(id) {
+    lerJSON(LS_IMPRESSOS, []).forEach((x) => impressos.add(x)); impressos.delete(id); impressos.add(id);   // junta com o que outra aba marcou
+    localStorage.setItem(LS_IMPRESSOS, JSON.stringify([...impressos].slice(-300)));
+  }
+  // pedido "novo" para o modo: falhou depois que o modo foi ligado e ainda não foi impresso nem está na fila.
+  // Roda a cada carga de pedidos, então também refaz a fila quando a página é aberta de novo.
   function conferirNovos() {
     if (!cont) return;
-    const desde = new Date(cont.desde).getTime();
-    const novos = todos().filter((p) => !impressos.has(p.id) && liberado(p) && p.saipos_status !== 'manual' && daLoja(p)
-      && Math.max(new Date(p.criado_em).getTime(), p.pago_em ? new Date(p.pago_em).getTime() : 0) >= desde).sort(porChegada);
+    const ignorar = new Set(cont.ignorar || []); const naFila = new Set([atual?.id, ...fila.map((x) => x.id)]);
+    lerJSON(LS_IMPRESSOS, []).forEach((id) => impressos.add(id));
+    const novos = todos().filter((p) => faltaLancar(p) && daLoja(p) && !ignorar.has(p.id) && !impressos.has(p.id) && !falhou.has(p.id) && !naFila.has(p.id)).sort(porChegada);
     if (!novos.length) return;
-    novos.forEach((p) => { impressos.add(p.id); enfileirar(p.id); abrirComanda(p.id, { auto: true }); });
-    salvarImpressos(); ctx.tocar();
-    toast(novos.length === 1 ? `Contingência: pedido #${novos[0].numero} impresso. Lance no PDV.` : `Contingência: ${novos.length} pedidos impressos. Lance no PDV.`, 'erro', 7000);
+    toast(novos.length === 1 ? `Contingência: pedido #${novos[0].numero} não entrou na Saipos. Imprimindo a comanda…` : `Contingência: ${novos.length} pedidos não entraram na Saipos. Imprimindo as comandas…`, 'erro', 7000);
+    novos.forEach((p) => { enfileirar(p.id, 'auto'); abrirComanda(p.id, { auto: true }); });
+    ctx.tocar();
   }
   async function alternarModo() {
     if (cont) {
       if (!await ctx.confirmar('Desligar o modo contingência neste aparelho? Os pedidos novos deixam de ser impressos sozinhos.', { titulo: 'Desligar contingência', ok: 'Desligar' })) return;
-      cont = null; localStorage.removeItem(LS_CONT); fila.length = 0; renderAba(); toast('Modo contingência desligado neste aparelho', 'ok', 4000); return;
+      cont = null; localStorage.removeItem(LS_CONT); fila.length = 0; salvarFila(); renderAba(); toast('Modo contingência desligado neste aparelho', 'ok', 4000); return;
     }
     const loja = qs('[data-filtro-loja]'); const nomeLoja = loja?.value ? loja.selectedOptions[0]?.textContent : '';
-    if (!await ctx.confirmar(`Cada pedido novo${nomeLoja ? ' da loja ' + nomeLoja : ' de todas as lojas'} vai tocar, abrir a comanda e imprimir sozinho, um por vez. Lance cada um no PDV e toque em "Lancei no PDV".\n\nO modo vale só para este aparelho: ligue no aparelho que fica perto da impressora.${nomeLoja ? '' : '\n\nDica: escolha a loja no filtro para imprimir só os pedidos dela.'}`, { titulo: 'Ligar modo contingência', ok: 'Ligar neste aparelho' })) return;
-    cont = { desde: new Date().toISOString() }; localStorage.setItem(LS_CONT, JSON.stringify(cont));
+    if (!await ctx.confirmar(`Cada pedido${nomeLoja ? ' da loja ' + nomeLoja : ' de todas as lojas'} que não entrar na Saipos vai tocar, abrir a comanda e imprimir sozinho, um por vez. Lance cada um no PDV e toque em "Lancei no PDV".\n\nO modo vale só para este aparelho: ligue no aparelho que fica perto da impressora.${nomeLoja ? '' : '\n\nDica: escolha a loja no filtro para imprimir só os pedidos dela.'}`, { titulo: 'Ligar modo contingência', ok: 'Ligar neste aparelho' })) return;
+    // "novo" = o que falhar daqui em diante. Guarda quem já estava parado em vez de comparar horas (o relógio do aparelho pode estar errado)
+    cont = { desde: new Date().toISOString(), ignorar: todos().filter(faltaLancar).map((p) => p.id) }; localStorage.setItem(LS_CONT, JSON.stringify(cont));
     const pend = saude().pend.filter(daLoja).filter((p) => !impressos.has(p.id));
     renderAba();
     toast('Modo contingência ligado neste aparelho', 'erro', 5000);
     if (pend.length && await ctx.confirmar(`${plural(pend.length, 'pedido ainda não está garantido', 'pedidos ainda não estão garantidos')} na Saipos. Imprimir as comandas agora?`, { titulo: 'Imprimir os pendentes', ok: 'Imprimir agora', nao: 'Agora não' })) imprimirPendentes(pend);
   }
   function imprimirPendentes(lista = saude().pend.filter(daLoja)) {
-    lista.forEach((p) => { impressos.add(p.id); enfileirar(p.id); });
-    salvarImpressos();
+    // pediram para imprimir: deixam de ser ignorados (se a aba fechar no meio, o modo contingência retoma os que faltaram)
+    if (cont) { const ids = new Set(lista.map((p) => p.id)); cont.ignorar = (cont.ignorar || []).filter((id) => !ids.has(id)); localStorage.setItem(LS_CONT, JSON.stringify(cont)); }
+    lista.forEach((p) => enfileirar(p.id, 'todos'));
     toast(`${plural(lista.length, 'comanda na fila', 'comandas na fila')} de impressão`, 'ok', 4000);
   }
 
@@ -438,7 +476,7 @@ export function instalarReserva(ctx) {
     if (!b) return;
     const d = b.dataset; const p = (id) => todos().find((x) => x.id === id);
     if (d.cmdCopiar && p(d.cmdCopiar)) copiar(p(d.cmdCopiar));
-    else if (d.cmdImprimir && p(d.cmdImprimir)) enfileirar(d.cmdImprimir);
+    else if (d.cmdImprimir && p(d.cmdImprimir)) enfileirar(d.cmdImprimir, 'um');
     else if (d.comandaPdv) { qs('#modal-pedido')?.classList.remove('aberto'); abrirComanda(d.comandaPdv); }
     else if ('dlgFechar' in d || 'dlgProximo' in d) fecharAtual();
     else if ('contAlternar' in d || 'contDesligar' in d) alternarModo();
@@ -460,10 +498,10 @@ export function instalarReserva(ctx) {
       if (!$sec.hidden) { renderAba(); carregarEventos(); }
       if ($dlg.open) renderDialogo();
       renderModo();
-      conferirNovos();
+      restaurarFila(); conferirNovos();
     },
     abrirAba() { renderAba(); carregarEventos(true); },
-    sair() { if ($dlg.open) $dlg.close(); abertos = []; $faixa.hidden = true; },
+    sair() { if ($dlg.open) $dlg.close(); abertos = []; fila.length = 0; filaRestaurada = false; $faixa.hidden = true; },
     // usado pelos testes e por quem quiser imprimir de fora da aba
     _comandaTexto: comandaTexto,
   };

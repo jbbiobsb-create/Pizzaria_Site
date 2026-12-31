@@ -40,9 +40,21 @@ function ligarUpload(form) {
 
 // ------------------------------------------------------------------ aba Site
 let configAtual = null;
+// sem os dados na tela, salvar gravaria campos vazios por cima do que está no site: os formulários só liberam depois da carga
+let siteCarregado = false, cargaSite = 0;
+function travarSite(ok, msgErro = '') {
+  siteCarregado = ok;
+  const btn = qs('[data-form-reservas] [type="submit"]'); if (btn) btn.disabled = !ok;
+  const ex = qs('[data-form-exemplos]'); if (ex) ex.mostrar_exemplos.disabled = !ok;
+  qs('[data-site-erro]').hidden = !msgErro; qs('[data-site-erro-txt]').textContent = msgErro;
+}
+qs('[data-site-tentar]')?.addEventListener('click', () => carregarSite());
 export async function carregarSite() {
-  const { data: c, error: eC } = await supabase.from('config').select('institucional').eq('id', 1).single();
-  if (eC) { toast('Erro ao carregar a aba Site: ' + eC.message, 'erro', 6000); return; }
+  const n = ++cargaSite; travarSite(false);
+  const [{ data: c, error: eC }, { data: lojas, error: eL }] = await Promise.all([
+    supabase.from('config').select('institucional').eq('id', 1).single(), supabase.from('lojas').select('slug, nome').order('ordem')]);
+  if (n !== cargaSite) return;   // abriram a aba de novo: vale a carga mais recente
+  if (eC || eL) { travarSite(false, `Não foi possível carregar os dados do site (${(eC || eL).message}). Salvar fica bloqueado para não apagar o que já está no ar.`); return; }
   configAtual = c?.institucional || {};
   const f = qs('[data-form-reservas]');
   f.link_reservas.value = configAtual.link_reservas || '';
@@ -51,7 +63,6 @@ export async function carregarSite() {
   f.link_eventos.value = configAtual.link_eventos || '';
   f.link_curso.value = configAtual.link_curso || '';
   f.linktree.value = configAtual.linktree || '';
-  const { data: lojas } = await supabase.from('lojas').select('slug, nome').order('ordem');
   const ll = configAtual.lojas || {};
   qs('[data-links-lojas]').innerHTML = (lojas || []).map((l) => {
     const x = ll[l.slug] || {}; const k = esc(l.slug);
@@ -68,6 +79,7 @@ export async function carregarSite() {
     </fieldset>`;
   }).join('') || '<p class="muted small">Nenhuma loja cadastrada.</p>';
   const fx = qs('[data-form-exemplos]'); if (fx) fx.mostrar_exemplos.checked = configAtual.mostrar_exemplos === true;   // o site só mostra exemplos com true (js/hero.js)
+  travarSite(true);
   pintarImagens();
   await Promise.all([listarBanners(), listarEventos()]);
 }
@@ -115,7 +127,7 @@ function pintarImagens() {
 }
 
 qs('[data-form-reservas]')?.addEventListener('submit', async (ev) => {
-  ev.preventDefault(); const f = ev.target;
+  ev.preventDefault(); const f = ev.target; if (!siteCarregado) return;
   const link = f.link_reservas.value.trim();
   const ok = (u) => !u || /^https:\/\/[^\s"'<>]+$/i.test(u);
   const gerais = { link_reservas: link, link_eventos: f.link_eventos.value.trim(), link_curso: f.link_curso.value.trim(), linktree: f.linktree.value.trim() };
@@ -134,7 +146,7 @@ qs('[data-form-reservas]')?.addEventListener('submit', async (ev) => {
   const btn = qs('[type="submit"]', f); if (btn) btn.disabled = true;
   try {
     await salvarInstitucional((x) => ({ ...x, ...gerais, lojas: { ...(x.lojas || {}), ...lojas }, texto_reservas, vagas_abertas }), 'Links e reservas salvos');
-  } finally { if (btn) btn.disabled = false; }
+  } finally { if (btn) btn.disabled = !siteCarregado; }
 });
 
 // banners

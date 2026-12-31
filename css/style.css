@@ -752,6 +752,8 @@ body.tem-barra, body.tem-sacola { padding-bottom: calc(var(--barra-h) + var(--sa
 .footer .container { display: grid; grid-template-columns: 1fr; gap: 20px; }
 .footer h4, .footer .footer-titulo { color: var(--tinta); margin-bottom: 8px; font-size: 13px; font-weight: 600; font-family: var(--f-ui); line-height: 1.5; letter-spacing: 0; }
 .footer a { display: block; padding: 4px 0; min-height: 28px; }
+.footer-loja { margin-bottom: 8px; }
+.footer-loja span { display: block; }   /* nome da casa numa linha, endereço na de baixo */
 @media (hover: hover) { .footer a:hover { color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; } }
 .footer .legal { grid-column: 1 / -1; border-top: 1px solid var(--linha); padding-top: 14px; font-size: 13px; color: var(--tinta-3); line-height: 1.5; }
 .wa-flutuante { position: fixed; right: 16px; bottom: calc(16px + var(--safe-b)); z-index: var(--z-flutuante); width: 52px; height: 52px; border-radius: 50%; background: var(--branco); border: 1px solid var(--linha-2); color: var(--wa-ink); display: grid; place-items: center; box-shadow: var(--sombra-2); }

@@ -22,7 +22,7 @@ qs('[data-login]').addEventListener('submit', async (ev) => {
   const { error } = await supabase.auth.signInWithPassword({ email: f.email.value.trim(), password: f.senha.value });
   if (error) { erro.textContent = 'E-mail ou senha incorretos.'; erro.hidden = false; }
 });
-qsa('[data-sair]').forEach((b) => b.addEventListener('click', () => supabase.auth.signOut()));
+qsa('[data-sair]').forEach((b) => b.addEventListener('click', () => supabase.auth.signOut({ scope: 'local' })));   // só este aparelho; os outros continuam no painel
 
 // ------------------------------------------------------------------ 2FA (TOTP)
 // Quem ativou precisa do código a cada login; o banco (is_equipe) recusa sessão sem ele.
@@ -60,6 +60,22 @@ $form2fa.addEventListener('submit', async (ev) => {
 });
 
 function sair() { reserva?.sair(); $login.hidden = false; $app.hidden = true; wake?.release?.().catch?.(() => {}); wake = null; mostrarLogin(false); if (canal) { supabase.removeChannel(canal); canal = null; } clearInterval(timerPoll); clearTimeout(timerReentrar); pedidosCarregados = false; vistos = new Set(); }
+// painel aberto só com a senha e o 2FA foi ativado em outro aparelho: o banco passa a devolver tudo vazio, sem erro.
+// Lista de pedidos ou config vazia: pergunta ao banco se esta sessão ainda vale; se não, entrar() mostra o passo certo.
+let conferindoAcesso = null;
+function acessoPerdido() {
+  conferindoAcesso ??= (async () => {
+    const { data: ok, error } = await supabase.rpc('is_equipe');
+    if (error || ok === true) return false;   // falha de rede não derruba ninguém
+    const { data: { session: s } } = await supabase.auth.getSession(); if (s) entrar(s);
+    return true;
+  })().finally(() => { conferindoAcesso = null; });
+  return conferindoAcesso;
+}
+function pedirCodigo(aviso) {
+  sair(); qsa('dialog[open]').forEach((d) => d.close()); qs('#modal-pedido').classList.remove('aberto');
+  pedidos = []; mostrarLogin(true); if (aviso) toast(aviso, 'erro', 8000);
+}
 // erro de sessão de verdade (token vencido ou inválido) x falha de rede/servidor momentânea
 function erroDeSessao(e) { return /^PGRST30[123]$/.test(e?.code || '') || /jwt|token.*(expired|invalid)/i.test(e?.message || ''); }
 // entrar() roda no carregamento e a cada evento de sessão; em fila, para duas chamadas não assinarem o canal ao mesmo tempo
@@ -68,10 +84,17 @@ async function entrarAgora(sessao) {
   if (!sessao) return;
   clearTimeout(timerReentrar);
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (aal?.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') { $login.hidden = false; $app.hidden = true; mostrarLogin(true); return; }
+  if (aal?.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') { pedirCodigo(); return; }
   // só quem está na tabela "equipe" usa o painel (o banco também bloqueia pelas políticas RLS)
   const { data: ok, error: eEq } = await supabase.rpc('is_equipe');
-  if (eEq && !erroDeSessao(eEq)) {
+  // recusado com sessão só de senha: a conta tem 2FA que este aparelho ainda não conhece? (listFactors consulta o servidor)
+  let eFat = null;
+  if (!eEq && ok !== true && aal?.currentLevel !== 'aal2') {
+    const r = await supabase.auth.mfa.listFactors(); eFat = r.error;
+    if (r.data?.totp?.length) { pedirCodigo('A verificação em 2 etapas foi ativada nesta conta. Digite o código para continuar.'); return; }
+  }
+  const semSessao = eFat?.name === 'AuthSessionMissingError';   // ativar o 2FA encerra no servidor as sessões só com senha
+  if ((eEq && !erroDeSessao(eEq)) || (eFat && !semSessao)) {
     // internet ou servidor fora do ar por um instante: não desconecta ninguém, tenta de novo
     toast('Sem conexão com o servidor. Tentando de novo em 15 s…', 'erro', 5000);
     if ($app.hidden) { $login.hidden = false; mostrarLogin(false); const er = qs('[data-login] [data-erro]'); er.textContent = 'Sem conexão com o servidor. Tentando de novo…'; er.hidden = false; }
@@ -80,7 +103,7 @@ async function entrarAgora(sessao) {
   }
   if (eEq || ok !== true) {
     await supabase.auth.signOut({ scope: 'local' });   // só este aparelho; não derruba a equipe nos outros
-    const erro = qs('[data-login] [data-erro]'); erro.textContent = eEq ? 'Sua sessão expirou. Entre de novo.' : 'Este usuário não tem acesso ao painel.'; erro.hidden = false;
+    const erro = qs('[data-login] [data-erro]'); erro.textContent = eEq || semSessao ? 'Sua sessão foi encerrada. Entre de novo (com o código, se a verificação em 2 etapas foi ativada).' : 'Este usuário não tem acesso ao painel.'; erro.hidden = false;
     return;
   }
   $login.hidden = true; $app.hidden = false; qs('[data-login] [data-erro]').hidden = true;
@@ -189,7 +212,7 @@ function confirmar(texto, { titulo = 'Confirmar', ok = 'Confirmar', nao = 'Volta
 // ------------------------------------------------------------------ config
 async function carregarConfig() {
   const { data, error } = await supabase.from('config').select('*').eq('id', 1).single();
-  if (error) { toast('Erro ao carregar config', 'erro'); return; }
+  if (error) { if (error.code === 'PGRST116' && await acessoPerdido()) return; toast('Erro ao carregar config', 'erro'); return; }
   config = data;
   renderEstadoLoja();
 }
@@ -302,7 +325,11 @@ qs('[data-form-loja]').addEventListener('submit', async (ev) => {
     if (nums.tempo_retirada_min > nums.tempo_retirada_max) throw new Error('Retirada: o tempo mínimo está maior que o máximo.');
   } catch (e) { toast(e.message, 'erro', 5000); return; }
   const horario = {};
-  for (const d of DIAS_ORDEM) { const a = f.elements['h_' + d + '_ini'].value, b = f.elements['h_' + d + '_fim'].value; if (a && b) horario[d] = [a, b]; }
+  for (const d of DIAS_ORDEM) {
+    const ini = f.elements['h_' + d + '_ini'], fim = f.elements['h_' + d + '_fim'];
+    if (!ini.value !== !fim.value) { toast(`${DIAS[d]}: falta o horário de ${ini.value ? 'fechar' : 'abrir'}. Preencha os dois, ou apague os dois se a loja não abre nesse dia.`, 'erro', 7000); (ini.value ? fim : ini).focus(); return; }
+    if (ini.value) horario[d] = [ini.value, fim.value];
+  }
   const upd = {
     nome: f.elements.nome.value, telefone: f.elements.telefone.value, whatsapp: f.elements.whatsapp.value.replace(/\D/g, ''), instagram: f.elements.instagram.value.replace('@', ''),
     horario, aceita_entrega: f.elements.aceita_entrega.checked, aceita_retirada: f.elements.aceita_retirada.checked,
@@ -359,6 +386,7 @@ async function carregarPedidos() {
   const { data, error } = await supabase.from('pedidos').select('*, pedido_itens(*), lojas(nome, slug)')
     .or(`criado_em.gte."${iso}",agendado_para.gte."${iso}"`).order('criado_em', { ascending: false }).limit(300);
   if (error) { toast('Erro ao carregar pedidos: ' + error.message, 'erro'); return; }
+  if (!data.length && await acessoPerdido()) return;
   await conferirCancelNoPdv(data);
   const novos = data.filter((p) => p.status === 'recebido' && !vistos.has(p.id));
   if (pedidosCarregados && novos.length) { tocar(); toast(novos.length === 1 ? `Pedido novo: #${novos[0].numero}` : `${novos.length} pedidos novos`); }
@@ -513,6 +541,15 @@ async function confirmarPagamento(id) {
   await carregarPedidos(); reabrirSeAberto(id);
 }
 const reenviando = new Set();
+// o reenvio não pegou nenhuma linha: diz por quê (a lista é recarregada em seguida por reenviarSaipos)
+async function avisarNaoReenviado(id) {
+  const { data: p } = await supabase.from('pedidos').select('numero, saipos_status, saipos_sale_number').eq('id', id).maybeSingle();
+  const n = p ? `Pedido #${p.numero}` : 'Este pedido';
+  toast(p?.saipos_status === 'manual' ? `${n} já foi lançado à mão no PDV: não foi reenviado, para não entrar em dobro.`
+    : p?.saipos_status === 'enviado' ? `${n} já entrou na Saipos${p.saipos_sale_number ? ' (nº ' + p.saipos_sale_number + ')' : ''}: não foi reenviado.`
+      : p?.saipos_status === 'enviando' ? `${n} já está sendo enviado à Saipos. Confira em 1 minuto.`
+        : `${n} mudou em outro aparelho e não foi reenviado. Confira a situação dele na lista atualizada.`, 'erro', 8000);
+}
 async function reenviarSaipos(id) {
   if (reenviando.has(id)) return; reenviando.add(id);
   // retorno na hora: o botão vira "Reenviando…" e fica travado até a resposta da Saipos
@@ -520,12 +557,16 @@ async function reenviarSaipos(id) {
   toast('Reenviando à Saipos… a resposta aparece em até 30 s.', 'ok', 5000);
   try {
     // passa por 'erro' antes: preso em 'enviando', só voltar a null não dispararia o envio de novo
-    let { error: e1 } = await supabase.from('pedidos').update({ saipos_status: 'erro', saipos_tentativas: 0 }).eq('id', id);
+    // só mexe em pedido que ainda não entrou: a tela pode estar velha e outro aparelho já ter lançado à mão ('manual')
+    const soltar = (campos) => supabase.from('pedidos').update(campos).eq('id', id).or('saipos_status.is.null,saipos_status.in.(erro,enviando)').select('id');
+    let { data: d1, error: e1 } = await soltar({ saipos_status: 'erro', saipos_tentativas: 0 });
     // sem permissão para zerar as tentativas: ao menos tira de "enviando"
-    if (e1 && e1.code === '42501') ({ error: e1 } = await supabase.from('pedidos').update({ saipos_status: 'erro' }).eq('id', id));
+    if (e1 && e1.code === '42501') ({ data: d1, error: e1 } = await soltar({ saipos_status: 'erro' }));
     if (e1) { toast('Não foi possível reenviar: ' + e1.message, 'erro', 6000); return; }
-    const { error } = await supabase.from('pedidos').update({ saipos_status: null }).eq('id', id);
+    if (!d1?.length) { await avisarNaoReenviado(id); return; }
+    const { data: d2, error } = await supabase.from('pedidos').update({ saipos_status: null }).eq('id', id).eq('saipos_status', 'erro').select('id');
     if (error) { toast('Não foi possível reenviar: ' + error.message, 'erro', 6000); return; }
+    if (!d2?.length) { await avisarNaoReenviado(id); return; }   // mudou entre um passo e outro (entrou na Saipos ou lançaram à mão)
     // espera a resposta real da Saipos (até ~30 s) e mostra o que aconteceu
     let p = null;
     for (let i = 0; i < 10; i++) {
@@ -634,6 +675,12 @@ async function mudarStatus(id, status) {
   }
 }
 
+// taxa ajustada depois do pedido: a nota que o cliente informou pode não cobrir mais o total
+function linhaTroco(p) {
+  const nota = Number(p.troco_para), total = Number(p.total); if (!nota) return '';
+  if (nota < total) return `<p class="aviso erro aviso-ic destaque-print" style="margin-top:4px">${icone('alerta')}<span><b>Troco a combinar:</b> o cliente disse que paga com ${brl(nota)}, mas o total é ${brl(total)}. Confirme com ele.</span></p>`;
+  return `<p class="destaque-print" style="margin-top:4px"><b>TROCO para ${brl(nota)}</b> (${nota > total ? 'levar ' + brl(nota - total) : 'sem troco'})</p>`;
+}
 function abrirDetalhe(id) {
   const p = pedidos.find((x) => x.id === id); if (!p) return;
   marcarVisto(id);
@@ -667,7 +714,7 @@ function abrirDetalhe(id) {
     <div class="totais"><div><span>Subtotal</span><span>${brl(p.subtotal)}</span></div>${Number(p.desconto) ? `<div class="desconto"><span>Desconto ${esc(p.cupom_codigo || '')}</span><span>− ${brl(p.desconto)}</span></div>` : ''}${Number(p.cashback_usado) ? `<div class="desconto"><span>Cashback usado</span><span>− ${brl(p.cashback_usado)}</span></div>` : ''}<div><span>Taxa${p.taxa_a_confirmar ? ' (a confirmar!)' : ''}${taxaAjustavel(p) ? ` <button class="btn btn-sm btn-outline no-print" data-ajustar-taxa="${esc(p.id)}">Ajustar taxa</button>` : ''}</span><span>${brl(p.taxa_entrega)}</span></div><div class="total"><span>Total</span><span>${brl(p.total)}</span></div></div>
     ${p.fidelidade_pct ? `<p class="small muted no-print" style="margin-top:4px">Clube: nível ${esc(p.fidelidade_nivel || '')} (${esc(Number(p.fidelidade_pct))}%) · ${p.cashback_ganho != null ? `cashback creditado ${brl(p.cashback_ganho)}` : `cashback previsto ${brl(Math.floor(Math.max(p.subtotal - p.desconto - (p.cashback_usado || 0), 0) * p.fidelidade_pct) / 100)} (ao entregar)`}</p>` : ''}
     <p style="margin-top:8px"><b>Pagamento:</b> ${esc(PAGAMENTOS[p.pagamento]?.rotulo || p.pagamento)}${p.pagamento_status === 'pago' ? ' (pago)' : ''}</p>
-    ${p.troco_para ? `<p class="destaque-print" style="margin-top:4px"><b>TROCO para ${brl(p.troco_para)}</b> (levar ${brl(p.troco_para - p.total)})</p>` : ''}
+    ${linhaTroco(p)}
     ${etiquetasIntegracao(p)}
     ${duplicado(p) ? `<p class="aviso aviso-ic aviso-dup" style="margin-top:8px">${icone('alerta')}<span><b>${esc(p.saipos_erro)}</b></span></p>`
       : p.saipos_erro && !cancelFalhou(p) && p.saipos_status === 'erro' ? `<p class="aviso aviso-ic no-print" style="margin-top:8px">${icone('alerta')}<span>${esc(p.saipos_erro)}${erroDeCadastro(p) ? ' · Corrija o cadastro do item.' : ''}${(Number(p.saipos_tentativas) || 0) >= 6 ? ' · Lance no PDV.' : ''}</span></p>`
@@ -824,7 +871,7 @@ function preencherFidelidade() {
   const fid = { ...FID_PADRAO, ...(config.fidelidade || {}) };
   const f = qs('[data-form-fidelidade]');
   f.elements.ativo.checked = !!fid.ativo;
-  f.elements.validade_dias.value = fid.validade_dias; f.elements.min_resgate.value = fid.min_resgate; f.elements.max_pct_pedido.value = fid.max_pct_pedido;
+  f.elements.validade_dias.value = fid.validade_dias; f.elements.min_resgate.value = fmtNumero(fid.min_resgate); f.elements.max_pct_pedido.value = fid.max_pct_pedido;
   qs('[data-niveis]').innerHTML = (fid.niveis || []).map((n, i) => `<div class="linha-campos tres" data-nivel="${i}">
     <div class="campo"><label>Nome</label><input data-n-nome value="${esc(n.nome)}"></div>
     <div class="campo"><label>A partir de (pedidos em 90 dias)</label><input data-n-min type="number" min="0" value="${esc(n.min_pedidos_90d)}"></div>
@@ -836,7 +883,9 @@ qs('[data-form-fidelidade]').addEventListener('submit', async (ev) => {
   const niveis = qsa('[data-nivel]').map((d) => ({ nome: qs('[data-n-nome]', d).value.trim(), min_pedidos_90d: Number(qs('[data-n-min]', d).value), pct: Number(qs('[data-n-pct]', d).value) }))
     .filter((n) => n.nome).sort((a, b) => a.min_pedidos_90d - b.min_pedidos_90d);
   if (!niveis.length || niveis[0].min_pedidos_90d !== 0) { toast('O primeiro nível precisa começar em 0 pedidos', 'erro'); return; }
-  const fidelidade = { ...(config.fidelidade || {}), ativo: f.elements.ativo.checked, validade_dias: Number(f.elements.validade_dias.value), min_resgate: Number(f.elements.min_resgate.value), max_pct_pedido: Number(f.elements.max_pct_pedido.value), niveis };
+  const minResgate = lerNumero(f.elements.min_resgate.value, 2);
+  if (!(minResgate >= 0)) { toast('Mínimo para usar: número inválido (ex.: 9,90).', 'erro', 5000); f.elements.min_resgate.focus(); return; }
+  const fidelidade = { ...(config.fidelidade || {}), ativo: f.elements.ativo.checked, validade_dias: Number(f.elements.validade_dias.value), min_resgate: minResgate, max_pct_pedido: Number(f.elements.max_pct_pedido.value), niveis };
   const { error } = await supabase.from('config').update({ fidelidade, atualizado_em: new Date().toISOString() }).eq('id', 1);
   if (error) { toast('Erro: ' + error.message, 'erro'); return; }
   toast('Fidelidade salva'); qs('[data-ok-fid]').hidden = false; setTimeout(() => (qs('[data-ok-fid]').hidden = true), 2500);
