@@ -31,19 +31,66 @@ const TEXTOS: Record<string, (p: any) => { title: string; body: string }> = {
 // Avisos para a equipe (Saipos). Vão para os aparelhos cadastrados no painel.
 const curto = (t: unknown, max = 140) => { const s = String(t ?? "").replace(/\s+/g, " ").trim(); return s.length > max ? s.slice(0, max - 1) + "…" : s; };
 const ALERTAS: Record<string, (p: any) => { title: string; body: string }> = {
-  envio_esgotado: (p) => ({
+  envio_esgotado: (p) => String(p.saipos_erro ?? "").includes("(921)") ? ({
+    title: `Pedido #${p.numero} preso na Saipos`,
+    body: 'Confira no PDV se ele entrou. Se não entrou, lance à mão e toque em "Lancei no PDV" no painel.',
+  }) : ({
     title: `Pedido #${p.numero} NÃO entrou na Saipos`,
     body: `Lance no PDV agora e toque em "Lancei no PDV" no painel.${p.saipos_erro ? " Motivo: " + curto(p.saipos_erro) : ""}`,
   }),
   cancelamento_esgotado: (p) => ({
     title: `Cancelamento do pedido #${p.numero} não chegou à Saipos`,
-    body: "Cancele no PDV agora para a cozinha não continuar o preparo.",
+    body: p.saipos_status === "enviado"
+      ? "Cancele no PDV agora para a cozinha não continuar o preparo."
+      : "Confira no PDV se ele entrou. Se entrou, cancele lá para a cozinha não preparar.",
+  }),
+  item_sem_codigo: (p) => ({
+    title: `Pedido #${p.numero}: item sem código da Saipos`,
+    body: `Confira no PDV: ${curto(p.saipos_sem_codigo)}. Cadastre o código do item para não repetir.`,
   }),
   duplicado: (p) => ({
     title: `Pedido #${p.numero} entrou duas vezes`,
     body: `Foi lançado à mão e também entrou na Saipos${p.saipos_sale_number ? " (nº " + p.saipos_sale_number + ")" : ""}. Cancele um dos dois no PDV.`,
   }),
 };
+
+// O banco já valida o endpoint ao cadastrar (push_endpoint_valido, 0022). Aqui confere de novo com o mesmo
+// parser do fetch: https, sem usuário/senha, porta padrão e só serviços de push conhecidos.
+function endpointValido(endpoint: unknown): endpoint is string {
+  if (typeof endpoint !== "string" || endpoint.length > 2000 || /[\\\s]/.test(endpoint)) return false;
+  let u: URL;
+  try { u = new URL(endpoint); } catch { return false; }
+  return u.protocol === "https:" && !u.username && !u.password && u.port === "" &&
+    (u.hostname === "fcm.googleapis.com" || /\.(push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/.test(u.hostname));
+}
+
+// A biblioteca chama fetch() sem limite de tempo e não aceita opções. Só para os serviços de push,
+// põe 10 s de limite (vale também para ler o corpo) e não segue redirecionamento.
+const fetchOriginal = globalThis.fetch;
+globalThis.fetch = (input: string | URL | Request, init?: RequestInit) =>
+  endpointValido(input)
+    ? fetchOriginal(input, { ...init, redirect: "error", signal: AbortSignal.timeout(10000) })
+    : fetchOriginal(input, init);
+
+// lê no máximo `max` bytes do corpo (resposta de erro de terceiro) e descarta o resto
+async function lerAte(r: Response, max = 1024): Promise<string> {
+  const leitor = r.body?.getReader();
+  if (!leitor) return "";
+  const partes: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (total < max) {
+      const { done, value } = await leitor.read();
+      if (done) break;
+      partes.push(value.subarray(0, max - total));
+      total += Math.min(value.length, max - total);
+    }
+  } finally { leitor.cancel().catch(() => {}); }
+  const tudo = new Uint8Array(total);
+  let pos = 0;
+  for (const p of partes) { tudo.set(p, pos); pos += p.length; }
+  return new TextDecoder().decode(tudo);
+}
 
 // base64url (raw) → bytes
 function b64urlParaBytes(s: string): Uint8Array {
@@ -101,12 +148,12 @@ Deno.serve(async (req) => {
   const modoEquipe = typeof alerta === "string" && !!ALERTAS[alerta];
   if (!pedido_id || (!modoEquipe && !TEXTOS[status])) return json({ erro: "payload" }, 400);
   const { data: p } = await db.from("pedidos")
-    .select("id, numero, status, tipo_entrega, saipos_erro, saipos_sale_number, lojas(nome)").eq("id", pedido_id).single();
+    .select("id, numero, status, tipo_entrega, saipos_status, saipos_erro, saipos_sale_number, saipos_sem_codigo, lojas(nome)").eq("id", pedido_id).single();
   if (!p) return json({ erro: "pedido" }, 404);
   const tabela = modoEquipe ? "equipe_push" : "push_assinaturas";
   const { data: subs } = modoEquipe
-    ? await db.from("equipe_push").select("id, subscription")
-    : await db.from("push_assinaturas").select("id, subscription").eq("pedido_id", pedido_id);
+    ? await db.from("equipe_push").select("id, endpoint, subscription")
+    : await db.from("push_assinaturas").select("id, endpoint, subscription").eq("pedido_id", pedido_id);
   if (!subs?.length) return json({ ok: true, enviados: 0 });
 
   let app: webpush.ApplicationServer;
@@ -121,27 +168,34 @@ Deno.serve(async (req) => {
     : { title: t.title, body: t.body, icon: ICON, badge: BADGE, tag: `pedido-${p.id}`, renotify: true, lang: "pt-BR",
         data: { url: `/pedido?id=${p.id}`, pedido: p.id, status } });
   const urgencia = modoEquipe || ["saiu_entrega", "pronto_retirada", "cancelado"].includes(status) ? webpush.Urgency.High : webpush.Urgency.Normal;
+  // Topic: um aviso ainda não entregue é trocado pelo mais novo do MESMO pedido (nunca pelo de outro).
+  // Limite do padrão: 32 caracteres. A letra separa equipe e cliente, que podem ser o mesmo aparelho.
+  const topico = (modoEquipe ? "e" : "p") + String(p.id).replace(/-/g, "").slice(0, 31);
   let enviados = 0, removidos = 0, erros = 0;
   await Promise.all(subs.map(async (a) => {
+    if (!endpointValido((a.subscription as { endpoint?: unknown } | null)?.endpoint)) {
+      await db.from(tabela).delete().eq("id", a.id); removidos++;
+      return;
+    }
     try {
       const sub = a.subscription as webpush.PushSubscription;
-      await app.subscribe(sub).pushTextMessage(payload, { ttl: modoEquipe ? 1800 : 3600, urgency: urgencia, topic: modoEquipe ? "equipe" : "pedido" });
+      await app.subscribe(sub).pushTextMessage(payload, { ttl: modoEquipe ? 1800 : 3600, urgency: urgencia, topic: topico });
       await db.from(tabela).update({ ultimo_envio: new Date().toISOString(), ultimo_erro: null }).eq("id", a.id);
       enviados++;
     } catch (err) {
       const code = err instanceof webpush.PushMessageError ? err.response.status : undefined;
       if (code === 404 || code === 410) {
-        // assinatura expirada/cancelada no navegador: some
-        await db.from(tabela).delete().eq("id", a.id); removidos++;
+        // assinatura expirada/cancelada no navegador: some de todos os pedidos que este aparelho acompanha
+        await db.from(tabela).delete().eq("endpoint", a.endpoint); removidos++;
       } else {
-        const corpo = err instanceof webpush.PushMessageError ? await err.response.text().catch(() => "") : "";
+        const corpo = err instanceof webpush.PushMessageError ? await lerAte(err.response).catch(() => "") : "";
         const msg = `${code ?? ""} ${String((err as Error)?.message || err)} ${corpo}`.trim().slice(0, 500);
         // detalhe do erro fica só na tabela (ultimo_erro); o log tem apenas contagens
         await db.from(tabela).update({ ultimo_erro: msg }).eq("id", a.id); erros++;
       }
     }
   }));
-  // último aviso do pedido: solta as assinaturas do cliente
+  // último aviso do pedido: solta as assinaturas deste pedido (o aparelho segue nos outros que acompanha)
   if (!modoEquipe && (status === "entregue" || status === "cancelado")) await db.from("push_assinaturas").delete().eq("pedido_id", pedido_id);
   console.info("push-enviar", JSON.stringify({ modo: modoEquipe ? "equipe" : "cliente", status: status ?? null, alerta: alerta ?? null, assinaturas: subs.length, enviados, removidos, erros }));
   return json({ ok: true, enviados, removidos, erros });
