@@ -84,12 +84,32 @@ function eventos() {
     ${opcoesLojas(C)}
     <div class="campo"><label for="f-msg">Conte um pouco <span class="muted">opcional</span></label><textarea id="f-msg" name="mensagem" class="obs" maxlength="1500" placeholder="Ex.: queremos rodízio de pizzas e um bolo no final"></textarea></div>
     ${rodapeFormHTML('Pedir orçamento')}`;
-  ligarFormulario(form, 'evento', { aoEnviar: (r) => sucesso(form, r, 'Recebemos seu pedido de orçamento. A equipe chama você no WhatsApp.') });
+  ligarFormulario(form, 'evento', {
+    validar: (f) => {
+      const grande = /^Grande evento/.test(f.elements.d_tipo_evento.value);
+      const data = f.elements.d_data.value; const n = Number(f.elements.d_pessoas.value || 0);
+      if (data && data < hojeISO()) return 'Escolha uma data a partir de hoje.';
+      if (grande && !data) return 'Informe a data desejada do evento.';
+      if (grande && n < 80) return 'Grandes eventos são a partir de 80 pessoas. Para menos, escolha outro tipo de evento.';
+      return '';
+    },
+    aoEnviar: (r) => sucesso(form, r, 'Recebemos seu pedido de orçamento. A equipe chama você no WhatsApp.') });
   // escolha rápida e "Quero casar aqui": já marcam o tipo de evento no formulário (também por ?tipo=casamento)
   const tipo = qs('#f-tipo');
   const marcar = (v) => { if ([...tipo.options].some((o) => o.value === v)) tipo.value = v; };
   qsa('[data-tipo-evento]').forEach((a) => a.addEventListener('click', () => { marcar(a.dataset.tipoEvento); track('evento_tipo', { tipo: a.dataset.tipoEvento }); }));
   if (/casamento/i.test(new URLSearchParams(location.search).get('tipo') || '') || location.hash === '#casamentos') marcar('Casamento: mini wedding');
+  // grande evento (80+): horário especial das 10h às 18h; os outros seguem as entradas da noite
+  const periodo = qs('#f-periodo'); const pessoas = qs('#f-pessoas');
+  const NOITE = '<option value="">Tanto faz</option><option>Entrada às 18h30</option><option>Entrada às 21h30</option>';
+  const DIA = '<option value="">Tanto faz</option><option>Início às 10h</option><option>Início às 12h</option><option>Início às 14h</option>';
+  const ajustar = () => {
+    const grande = /^Grande evento/.test(tipo.value);
+    const v = periodo.value; periodo.innerHTML = grande ? DIA : NOITE; if ([...periodo.options].some((o) => o.value === v)) periodo.value = v;
+    pessoas.min = grande ? '80' : '2'; pessoas.placeholder = grande ? 'Ex.: 120' : 'Ex.: 25';
+  };
+  tipo.addEventListener('change', ajustar); qsa('[data-tipo-evento]').forEach((a) => a.addEventListener('click', () => setTimeout(ajustar)));
+  ajustar();
 }
 
 // ------------------------------------------------------------------ empresas

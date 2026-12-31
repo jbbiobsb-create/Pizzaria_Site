@@ -224,7 +224,7 @@ export function camposContatoHTML({ email = true, emailObrigatorio = false } = {
 export function rodapeFormHTML(rotulo = 'Enviar') {
   return `<div class="aviso erro aviso-ic" data-erro hidden role="alert"></div>
     <button class="btn btn-lg btn-block" type="submit">${rotulo}</button>
-    <p class="small muted reasseguro" style="margin-top:8px">Usamos seus dados só para responder este contato (LGPD).</p>`;
+    <p class="small muted reasseguro" style="margin-top:8px">Usamos seus dados só para responder este contato (LGPD). <a href="privacidade.html">Política de privacidade</a></p>`;
 }
 
 // <select> de lojas
