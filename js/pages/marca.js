@@ -40,15 +40,16 @@
   var fechar = gaveta.querySelector('.fechar');
   function abrirG() {
     gaveta.hidden = false;
-    requestAnimationFrame(function () { gaveta.classList.add('aberta'); });
+    requestAnimationFrame(function () { gaveta.classList.add('aberta'); setTimeout(function () { fechar.focus(); }, 60); });
     abrir.setAttribute('aria-expanded', 'true');
     document.body.classList.add('travado');
-    fechar.focus();
+    var m = document.getElementById('conteudo'); if (m) m.inert = true;
   }
   function fecharG(volta) {
     gaveta.classList.remove('aberta');
     abrir.setAttribute('aria-expanded', 'false');
     document.body.classList.remove('travado');
+    var m = document.getElementById('conteudo'); if (m) m.inert = false;
     setTimeout(function () { if (!gaveta.classList.contains('aberta')) gaveta.hidden = true; }, 320);
     if (volta) abrir.focus();
   }

@@ -91,7 +91,7 @@ qs('[data-limpar]').addEventListener('click', () => {
 // 2. Como recebe (componente inline) + quando (agora / agendar)
 // ---------------------------------------------------------------
 qs('[data-entrega-inline]').innerHTML = entregaHTML('ck');
-const entrega = montarEntrega(qs('[data-entrega-inline] [data-entrega]'), { aoSalvar: () => { renderQuando(); renderTotais(); } });
+const entrega = montarEntrega(qs('[data-entrega-inline] [data-entrega]'), { noFoco: true, aoSalvar: () => { renderQuando(); renderTotais(); } });
 
 const chaves = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
 let agendaMontada = false;

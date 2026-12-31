@@ -1919,3 +1919,7 @@ h2 { font-size: 28px; line-height: 1.15; }
 
 /* topos com foto: véu mais forte no celular (texto branco sobre toalha xadrez) */
 @media (max-width: 760px) { .inst-hero.com-foto::after { background: linear-gradient(180deg, rgba(20,14,10,.58), rgba(20,14,10,.72)); } }
+
+/* aviso de cookies: em páginas com barra de ação fixa (sacola, fechar pedido) ele vai para o topo e não tampa o botão */
+body:has(.barra-fixa:not([hidden])) .aviso-cookies { top: calc(var(--header-h) + 10px); bottom: auto !important; }
+body.tem-sub:has(.barra-fixa:not([hidden])) .aviso-cookies { top: calc(var(--header-h) + var(--sub-h) + var(--faixa-h) + 10px); }

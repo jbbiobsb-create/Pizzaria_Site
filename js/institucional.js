@@ -75,7 +75,7 @@ export const OFERTAS = [
   { href: 'eventos.html', ic: 'brinde', titulo: 'Eventos e festas', txt: 'Aniversários, confraternizações e agenda.' },
   { href: 'vivencia.html', ic: 'chef', titulo: 'Vivência', txt: 'Curso de pizza com o chef.' },
   { href: 'giftcard.html', ic: 'presente', titulo: 'Gift card', txt: 'Dê pizza de presente.' },
-  { href: 'promocoes.html', ic: 'cupom', titulo: 'Clube e promoções', txt: 'Cashback, cupons e ofertas.' },
+  { href: 'promocoes.html', ic: 'cupom', titulo: 'Clube e promoções', txt: '3% de cashback em todo pedido.' },
   { href: 'historia.html', ic: 'info', titulo: 'Nossa história', txt: 'Da cozinha de casa a três casas.' },
   { href: 'blog.html', ic: 'nota', titulo: 'Blog', txt: 'Ocasiões, dicas e histórias da casa.' },
 ];

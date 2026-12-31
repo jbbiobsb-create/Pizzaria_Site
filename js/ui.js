@@ -71,12 +71,12 @@ export function montarLayout({ pagina = '', subheader = true, sacola = true, mod
       <nav class="nav" aria-label="${site ? 'Site' : 'Delivery'}">${nav.map(link).join('')}</nav>
       ${subheader ? `<button type="button" class="pill-end pill-topo" data-abrir-entrega>${icone('pin')}<span data-endereco-txt>Informar endereço</span>${icone('chevron-baixo', 'chevron')}</button>` : ''}
       <div class="header-right">
-        ${site ? `<a href="reservas.html" class="btn btn-sm btn-outline btn-reservar">${icone('mesa')}<span>Reservar</span></a>
+        ${site ? `<a href="reservas.html" class="btn btn-sm btn-outline btn-reservar" aria-label="Reservar mesa">${icone('mesa')}<span>Reservar</span></a>
         <a href="delivery.html" class="btn btn-sm btn-delivery">${icone('moto')}<span>Pedir pizza</span></a>
         <a href="checkout.html" class="btn-carrinho" aria-label="Sua sacola" data-sacola-site hidden>${icone('sacola')}<span class="badge" data-badge></span></a>
-        <button type="button" class="btn-menu-site" data-abrir-menu aria-haspopup="dialog"><span>Menu</span>${icone('menu')}</button>`
+        <button type="button" class="btn-menu-site" data-abrir-menu aria-haspopup="dialog" aria-label="Menu"><span>Menu</span>${icone('menu')}</button>`
         : `<a href="checkout.html" class="btn-carrinho" aria-label="Sua sacola">${icone('sacola')}<span class="txt">Sacola</span><span class="badge" data-badge></span></a>
-        <button type="button" class="btn-menu-site" data-abrir-menu aria-haspopup="dialog"><span>Menu</span>${icone('menu')}</button>`}
+        <button type="button" class="btn-menu-site" data-abrir-menu aria-haspopup="dialog" aria-label="Menu"><span>Menu</span>${icone('menu')}</button>`}
       </div>
     </div>
   </header>
@@ -689,6 +689,8 @@ export function montarEntrega(raiz, opts = {}) {
       else { calc = await calcularEntrega(null, null); }
       if (!calc.ok && calc.motivo === 'sem_loja') { erro.textContent = 'Hoje nenhuma loja está entregando. Dá para retirar na loja ou falar com a gente no WhatsApp.'; erro.hidden = false; return; }
       if (!calc.ok) {
+        // o endereço salvo antes não vale mais: o cliente trocou por um fora da área
+        if (cart.entrega()?.tipo === 'entrega') { cart.limparEntrega(); opts.aoSalvar?.(null); }
         const c = await config(); const l = lojaSugerida(c, null);
         erro.innerHTML = `Esse endereço fica a <b>${calc.distancia_km} km</b> da loja mais perto, entregamos até ${calc.raio_km} km. Dá para <b>retirar na loja${l ? ' ' + esc(l.nome) : ''}</b> ou combinar pelo WhatsApp.`;
         erro.hidden = false; return;
