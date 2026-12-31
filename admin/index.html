@@ -43,6 +43,7 @@
       <div class="logo"><img src="/img/logo.jpg" alt=""><span>Painel</span></div>
       <nav class="abas" aria-label="Seções do painel">
         <button data-aba="pedidos" class="ativo">Pedidos <span class="badge" data-badge-novos></span></button>
+        <button data-aba="saipos" class="aba-saipos"><i class="sem-ponto" aria-hidden="true"></i>Saipos <span class="badge" data-badge-saipos></span></button>
         <button data-aba="loja">Loja</button>
         <button data-aba="cardapio">Cardápio</button>
         <button data-aba="cupons">Cupons</button>
@@ -66,9 +67,15 @@
         </details>
       </div>
     </header>
+    <div class="faixas-topo">
     <div class="adm-fechada" data-adm-fechada role="alert" hidden>
       <span class="ff-txt"><b>LOJA FECHADA</b><span data-adm-fechada-txt>As casas não recebem pedidos imediatos pelo site.</span></span>
       <button type="button" class="btn btn-sm btn-light" data-reabrir>Reabrir delivery</button>
+    </div>
+    <div class="faixa-cont" data-faixa-cont role="status" hidden>
+      <span class="ff-txt"><b>CONTINGÊNCIA: lance cada pedido no PDV</b><span data-faixa-cont-txt>Modo deste aparelho.</span></span>
+      <span class="botoes"><button type="button" class="btn btn-sm btn-light" data-cont-ir>Ver pedidos para lançar</button><button type="button" class="btn btn-sm btn-light" data-cont-desligar>Desligar</button></span>
+    </div>
     </div>
 
     <main>
@@ -90,6 +97,47 @@
           <div class="coluna" data-col="saida"><h3><span><span class="ic-w" data-icone="moto"></span>Saiu / pronto</span><span data-cnt></span></h3><div class="cards"></div></div>
           <div class="coluna" data-col="finalizados"><h3><span><span class="ic-w" data-icone="check-circulo"></span>Finalizados hoje</span><span data-cnt></span></h3><div class="cards"></div></div>
         </div>
+      </section>
+
+      <section data-secao="saipos" hidden aria-labelledby="t-saipos">
+        <div class="cont-cab">
+          <div><h2 id="t-saipos">Central de contingência Saipos</h2>
+            <p class="small muted">Os pedidos do site entram sozinhos no PDV Saipos. Aqui você vê se estão chegando e, se não estiverem, lança à mão com a comanda completa.</p></div>
+          <label class="small cont-loja">Loja <select data-cont-loja><option value="">todas</option></select></label>
+        </div>
+        <div class="semaforo" data-semaforo role="status" aria-live="polite" aria-atomic="true"></div>
+        <div data-cont-numeros></div>
+
+        <div class="painel cont-modo">
+          <div class="cont-modo-txt">
+            <h3>Modo contingência</h3>
+            <p class="small" data-cont-modo-txt aria-live="polite"></p>
+            <p class="small muted">Vale só para este aparelho (fica salvo neste navegador). Para imprimir sem a janela de impressão, abra o Chrome do computador da impressora com a opção de impressão direta (kiosk printing).</p>
+          </div>
+          <div class="cont-modo-ctl">
+            <button type="button" class="btn btn-lg cont-alternar" data-cont-alternar aria-pressed="false"></button>
+            <fieldset class="cont-papel"><legend class="small">Papel da comanda</legend>
+              <label class="check"><input type="radio" name="cont-papel" value="80"> Bobina 80 mm</label>
+              <label class="check"><input type="radio" name="cont-papel" value="a4"> Folha A4</label>
+            </fieldset>
+          </div>
+        </div>
+
+        <div class="cont-lista-cab">
+          <h3 data-cont-titulo-lista tabindex="-1">Para lançar no PDV <span data-cont-qtd></span></h3>
+          <button type="button" class="btn btn-sm btn-outline" data-cont-imprimir-todos hidden><span class="ic-w" data-icone="impressora"></span> Imprimir todas</button>
+        </div>
+        <p class="small muted">Pedidos pagos (ou a cobrar na entrega) que não estão garantidos na Saipos: com erro, esgotados ou sem resposta há mais de 3 minutos. Em ordem de chegada.</p>
+        <div class="cont-lista" data-cont-lista></div>
+
+        <details class="painel cont-hist" data-cont-hist>
+          <summary><b>Conferência do caixa: últimas 12 horas</b> <span class="small muted" data-cont-hist-resumo></span></summary>
+          <div data-cont-hist-corpo></div>
+        </details>
+        <details class="painel cont-hist" data-cont-eventos-box>
+          <summary><b>Avisos recebidos da Saipos</b> <span class="small muted" data-cont-ev-ultimo></span></summary>
+          <div data-cont-eventos><p class="small muted">Abra para carregar.</p></div>
+        </details>
       </section>
 
       <section data-secao="loja" hidden>
@@ -299,6 +347,8 @@
       <div class="dlg-botoes"><button class="btn btn-lg btn-outline" value="nao" data-cf-nao>Voltar</button><button class="btn btn-lg" value="sim" data-cf-sim>Confirmar</button></div>
     </form>
   </dialog>
+  <dialog class="painel dlg-comanda" data-dlg-comanda aria-labelledby="dlg-comanda-t"><div data-dlg-comanda-corpo></div></dialog>
+  <div id="comanda-print" aria-hidden="true"></div>
   <script type="module" src="/admin/admin.js"></script>
 </body>
 </html>

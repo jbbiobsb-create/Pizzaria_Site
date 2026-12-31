@@ -5,6 +5,7 @@ import { icone, hidratarIcones } from '../js/icons.js';
 import { carregarSite, carregarContatos, carregarAvaliacoes, carregarClientes } from './institucional.js';
 import { lerNumero, fmtNumero, waLink } from './num.js';
 import { VAPID_PUBLIC_KEY } from '../js/config.js';
+import { instalarReserva } from './reserva.js';
 
 hidratarIcones();
 
@@ -58,7 +59,7 @@ $form2fa.addEventListener('submit', async (ev) => {
   toast('Verificação em 2 etapas ativada');
 });
 
-function sair() { $login.hidden = false; $app.hidden = true; wake?.release?.().catch?.(() => {}); wake = null; mostrarLogin(false); if (canal) { supabase.removeChannel(canal); canal = null; } clearInterval(timerPoll); clearTimeout(timerReentrar); pedidosCarregados = false; vistos = new Set(); }
+function sair() { reserva?.sair(); $login.hidden = false; $app.hidden = true; wake?.release?.().catch?.(() => {}); wake = null; mostrarLogin(false); if (canal) { supabase.removeChannel(canal); canal = null; } clearInterval(timerPoll); clearTimeout(timerReentrar); pedidosCarregados = false; vistos = new Set(); }
 // erro de sessão de verdade (token vencido ou inválido) x falha de rede/servidor momentânea
 function erroDeSessao(e) { return /^PGRST30[123]$/.test(e?.code || '') || /jwt|token.*(expired|invalid)/i.test(e?.message || ''); }
 // entrar() roda no carregamento e a cada evento de sessão; em fila, para duas chamadas não assinarem o canal ao mesmo tempo
@@ -107,6 +108,7 @@ qsa('[data-aba]').forEach((b) => b.addEventListener('click', () => {
   if (b.dataset.aba === 'contatos') carregarContatos();
   if (b.dataset.aba === 'avaliacoes') carregarAvaliacoes();
   if (b.dataset.aba === 'clientes') carregarClientes();
+  if (b.dataset.aba === 'saipos') reserva?.abrirAba();
 }));
 // ------------------------------------------------------------------ som e tela acesa
 // O navegador (Safari no iPad sempre, Chrome no tablet até o primeiro toque) só libera áudio depois de um toque na página.
@@ -362,6 +364,7 @@ async function carregarPedidos() {
   if (pedidosCarregados && novos.length) { tocar(); toast(novos.length === 1 ? `Pedido novo: #${novos[0].numero}` : `${novos.length} pedidos novos`); }
   data.forEach((p) => vistos.add(p.id)); pedidosCarregados = true;
   pedidos = data; renderKanban();
+  reserva?.atualizar();   // aba Saipos: semáforo, lista para lançar no PDV e modo contingência
   qs('[data-ultima]').textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 qs('[data-recarregar]').addEventListener('click', () => { carregarConfig(); carregarPedidos(); });
@@ -676,7 +679,7 @@ function abrirDetalhe(id) {
     </div>
     ${p.observacoes ? `<p class="aviso aviso-ic" style="margin-top:8px">${icone('nota')}<span><b>OBS:</b> ${esc(p.observacoes)}</span></p>` : ''}
     <p class="small muted historico" style="margin-top:10px">${(p.status_historico || []).map((h) => `${esc(NOME[h.status] || h.status)} ${horaBR(h.em)}`).join(' → ')}</p>
-    <div class="acoes no-print"><button class="btn btn-outline" data-imprimir>${icone('impressora')} Imprimir comanda</button></div>
+    <div class="acoes no-print"><button class="btn btn-outline" data-imprimir>${icone('impressora')} Imprimir comanda</button><button class="btn btn-outline" data-comanda-pdv="${esc(p.id)}">${icone('nota')} Comanda para o PDV</button></div>
     ${finalizado ? '' : `<div class="zona-cancelar no-print"><small>Cancelar avisa o cliente e não pode ser desfeito.</small><button class="btn btn-sm btn-cancelar" data-st="cancelado" data-id="${esc(p.id)}">${icone('x')} Cancelar pedido</button></div>`}
   </div>`;
   const m = qs('#modal-pedido'); m.dataset.id = id; m.classList.add('aberto');
@@ -939,6 +942,13 @@ navigator.serviceWorker?.addEventListener('message', async (ev) => {
   if (!error) localStorage.setItem('adm_push_ok', ev.data.subscription.endpoint);
 });
 pintarPush();
+
+// ------------------------------------------------------------------ central de contingência Saipos (admin/reserva.js)
+// reaproveita as regras e as ações daqui (reenviar, "Lancei no PDV", confirmação, som); não grava nada novo no banco
+let reserva = null;
+try {
+  reserva = instalarReserva({ supabase, pedidos: () => pedidos, tocar, confirmar, marcarVisto, daLojaFiltro, cancelFalhou, duplicado, erroDeCadastro, minDesde, btnReenviar, cancelVistos });
+} catch (e) { console.error('central Saipos', e); }
 
 // ------------------------------------------------------------------ início
 // setTimeout: chamar o supabase dentro do próprio onAuthStateChange pode travar a renovação da sessão
