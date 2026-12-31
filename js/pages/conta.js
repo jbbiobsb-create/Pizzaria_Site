@@ -60,7 +60,7 @@ function renderEntrar(telInicial = '', msgErro = '') {
         <p class="muted small">Pediu, ganhou. Parte do que você paga volta em cashback para a próxima pizza.</p>
       </div>
       <div class="beneficios">
-        <div class="beneficio"><b>${esc(b.pct)} a ${esc(t.pct)}%</b>de cashback por pedido</div>
+        <div class="beneficio"><b>${b.pct === t.pct ? esc(b.pct) : esc(b.pct) + ' a ' + esc(t.pct)}%</b>de cashback por pedido</div>
         <div class="beneficio"><b>${esc(validadeDias(FID))} dias</b>de validade</div>
         <div class="beneficio"><b>Sem app</b>é só pedir pelo site</div>
       </div>

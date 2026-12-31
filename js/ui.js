@@ -583,7 +583,7 @@ export function montarEntrega(raiz, opts = {}) {
     if (emUso) {
       // já escolhido: resumo com taxa e "trocar" (0 toques)
       form.hidden = true; lembrado.hidden = true; resumo.hidden = false;
-      resumo.innerHTML = `<b>${esc(resumoEndereco(e.endereco))}</b> · ${esc(e.endereco.bairro || '')}<br><span class="taxa-linha">Taxa <b>${brl(e.taxa)}</b>${e.a_confirmar ? ' <span class="muted">(a confirmar pela pizzaria)</span>' : e.distancia_km ? ` · ${esc(e.distancia_km)} km` : ''}${e.loja_nome ? ` · sai da loja ${esc(e.loja_nome)}` : ''}${CFG ? ` · chega em ${esc(faixaMin(CFG.tempo_entrega_min, CFG.tempo_entrega_max))} depois de confirmar` : ''}</span> <button type="button" class="btn btn-ghost btn-sm" data-trocar-endereco>${icone('lapis')} trocar</button>`;
+      resumo.innerHTML = `<b>${esc(resumoEndereco(e.endereco))}</b> · ${esc(e.endereco.bairro || '')}<br><span class="taxa-linha">Taxa <b>${brl(e.taxa)}</b>${e.a_confirmar ? ' <span class="muted">(a confirmar pela pizzaria)</span>' : e.distancia_km ? ` · ${esc(Number(e.distancia_km).toFixed(2).replace('.', ','))} km` : ''}${e.loja_nome ? ` · sai da loja ${esc(e.loja_nome)}` : ''}${CFG ? ` · chega em ${esc(faixaMin(CFG.tempo_entrega_min, CFG.tempo_entrega_max))} depois de confirmar` : ''}</span> <button type="button" class="btn btn-ghost btn-sm" data-trocar-endereco>${icone('lapis')} trocar</button>`;
       qs('[data-trocar-endereco]', resumo).addEventListener('click', () => { abrirForm(e.endereco); });
     } else if (lemb && lemb.rua) {
       // endereço lembrado do último pedido: "Usar este" em 1 toque
@@ -692,7 +692,7 @@ export function montarEntrega(raiz, opts = {}) {
         // o endereço salvo antes não vale mais: o cliente trocou por um fora da área
         if (cart.entrega()?.tipo === 'entrega') { cart.limparEntrega(); opts.aoSalvar?.(null); }
         const c = await config(); const l = lojaSugerida(c, null);
-        erro.innerHTML = `Esse endereço fica a <b>${calc.distancia_km} km</b> da loja mais perto, entregamos até ${calc.raio_km} km. Dá para <b>retirar na loja${l ? ' ' + esc(l.nome) : ''}</b> ou combinar pelo WhatsApp.`;
+        erro.innerHTML = `Esse endereço fica a <b>${esc(Number(calc.distancia_km).toFixed(2).replace('.', ','))} km</b> da loja mais perto, entregamos até ${calc.raio_km} km. Dá para <b>retirar na loja${l ? ' ' + esc(l.nome) : ''}</b> ou combinar pelo WhatsApp.`;
         erro.hidden = false; return;
       }
       end.distancia_km = calc.distancia_km;
@@ -713,7 +713,8 @@ export function montarEntrega(raiz, opts = {}) {
   form.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { ev.preventDefault(); enviar(); } });
   // taxa calculada sozinha quando rua, número e bairro estão preenchidos (sem toque extra)
   const auto = debounce(() => { if (form.hidden) return; const end = validar(false); if (!end) return; const k = chaveForm(); if (k === S.ultimaChave) return; S.ultimaChave = k; calcular(end, false); }, 700);
-  ['rua', 'numero', 'bairro'].forEach((k) => { form.elements[k].addEventListener('input', auto); form.elements[k].addEventListener('change', auto); });
+  // só depois do bairro (último campo): número e complemento não ficam pela metade
+  form.elements.bairro.addEventListener('change', auto);
 
   config().then((c) => {
     $('[data-sub-entrega]').textContent = `chega em ${faixaMin(c.tempo_entrega_min, c.tempo_entrega_max)}${c.raio_entrega_km ? ` · até ${Number(c.raio_entrega_km)} km das lojas` : ''}`;

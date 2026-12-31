@@ -317,7 +317,7 @@ function renderCashback() {
   if (!r.tem_pin) {
     const ganho = calcularPrevisto(F, pct, base);
     el.innerHTML = `<div class="cb-bloco">
-      <div class="linha">${icone('presente')}<span><b>Não perca ${brl(ganho)} de volta neste pedido</b> (${esc(pct)}% · nível ${esc(nivel)}): entra no seu celular quando a pizza chegar.${r.tem_conta ? ' Você já tem saldo acumulando: crie seu PIN na página do pedido para ver e usar.' : ' Sem cadastro: o cashback fica guardado no seu celular.'}</span></div>
+      <div class="linha">${icone('presente')}<span><b>Não perca ${brl(ganho)} de volta neste pedido</b> (${esc(pct)}%${nivel && nivel !== 'Cashback' ? ' · nível ' + esc(nivel) : ''}): entra no seu celular quando a pizza chegar.${r.tem_conta ? ' Você já tem saldo acumulando: crie seu PIN na página do pedido para ver e usar.' : ' Sem cadastro: o cashback fica guardado no seu celular.'}</span></div>
       ${rodape}</div>`;
   } else {
     const uso = fid.saldo ? calcularUso(F, fid.saldo.saldo, base) : null;

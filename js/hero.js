@@ -14,12 +14,12 @@ const reduzido = () => window.matchMedia('(prefers-reduced-motion: reduce)').mat
 export function bannersParaMostrar(site, c) {
   const reais = (site?.banners || []).filter((b) => b && b.titulo);
   if (reais.length) return reais;
-  return c?.institucional?.mostrar_exemplos === false ? [] : BANNERS_EXEMPLO;
+  return c?.institucional?.mostrar_exemplos === true ? BANNERS_EXEMPLO : [];
 }
 export function promosParaMostrar(site, c) {
   const reais = (site?.banners || []).filter((b) => b && b.titulo).map((b) => ({ titulo: b.titulo, texto: b.subtitulo, img: b.imagem_url, link: b.link, cta: b.cta, dia: b.tag || '' }));
   if (reais.length) return reais;
-  return c?.institucional?.mostrar_exemplos === false ? [] : PROMOS_EXEMPLO;
+  return c?.institucional?.mostrar_exemplos === true ? PROMOS_EXEMPLO : [];
 }
 
 function slideHTML(b, i, n) {

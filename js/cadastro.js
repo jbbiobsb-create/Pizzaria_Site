@@ -7,7 +7,7 @@ export function montarCadastro(raiz) {
   if (!raiz) return;
   raiz.innerHTML = `
     <h2>Cadastre-se</h2>
-    <p class="muted">Cadastre-se para acompanhar seu cashback de 3% e, se quiser, receber novidades da casa. Leva menos de um minuto.</p>
+    <p class="muted">Deixe seu contato para a gente avisar das novidades da casa. O cashback de 3% vale com ou sem cadastro. Leva menos de um minuto.</p>
     <form class="form-cadastro" novalidate>
       <div class="campo"><label for="c-nome">Nome</label><input id="c-nome" name="nome" autocomplete="name" maxlength="80" required></div>
       <div class="linha-campos">
@@ -41,7 +41,7 @@ export function montarCadastro(raiz) {
         bairro: f.bairro.value.trim(), aceita_ofertas: f.aceita_ofertas.checked ? 'true' : 'false', aceite: 'true', site: f.site.value } });
       if (error || !data?.ok) throw new Error(data?.erro || 'Não foi possível cadastrar agora. Tente de novo em instantes.');
       track('cadastro_cliente', { ofertas: f.aceita_ofertas.checked });
-      raiz.innerHTML = '<h2>Cadastro feito</h2><p class="muted">Obrigado. Seu cashback de 3% fica ligado ao seu número de celular e vale nas três lojas.</p><p class="marca-acoes"><a class="btn btn-lg" href="cardapio.html">Ver o cardápio</a></p>';
+      raiz.innerHTML = '<h2>Cadastro feito</h2><p class="muted">Obrigado. A gente avisa das novidades pelo WhatsApp, se você marcou essa opção.</p><p class="marca-acoes"><a class="btn btn-lg" href="cardapio.html">Ver o cardápio</a></p>';
       toast('Cadastro feito');
     } catch (e) { falha(e.message); btn.disabled = false; btn.textContent = 'Fazer cadastro'; }
   });
