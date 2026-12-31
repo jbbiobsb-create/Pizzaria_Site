@@ -146,7 +146,7 @@ function render(p) {
 
     <div class="painel">
       <h2>Itens</h2>
-      ${(p.itens || []).map((i) => `<div class="item-carrinho" style="grid-template-columns:1fr auto;padding:8px 0"><div><b>${i.quantidade}× ${esc(nomeExibir(i.nome))}</b>${i.detalhes?.sabores?.length ? `<small>${i.detalhes.sabores.map((x) => esc(x.nome)).join(' / ')}</small>` : ''}${i.detalhes?.escolhas?.length ? `<small>${i.detalhes.escolhas.map((x) => esc(x.nome)).join(', ')}</small>` : ''}${i.detalhes?.observacao ? `<small>Obs.: ${esc(i.detalhes.observacao)}</small>` : ''}</div><span class="p strong">${brl(i.subtotal)}</span></div>`).join('')}
+      ${(p.itens || []).map((i) => `<div class="item-carrinho" style="grid-template-columns:1fr auto;padding:8px 0"><div><b>${esc(i.quantidade)}× ${esc(nomeExibir(i.nome))}</b>${i.detalhes?.sabores?.length ? `<small>${i.detalhes.sabores.map((x) => esc(x.nome)).join(' / ')}</small>` : ''}${i.detalhes?.escolhas?.length ? `<small>${i.detalhes.escolhas.map((x) => esc(x.nome)).join(', ')}</small>` : ''}${i.detalhes?.observacao ? `<small>Obs.: ${esc(i.detalhes.observacao)}</small>` : ''}</div><span class="p strong">${brl(i.subtotal)}</span></div>`).join('')}
       <div class="totais">
         <div><span>Subtotal</span><span>${brl(p.subtotal)}</span></div>
         ${Number(p.desconto) > 0 ? `<div class="desconto"><span>Desconto${p.cupom_codigo ? ' (' + esc(p.cupom_codigo) + ')' : ''}</span><span>− ${brl(p.desconto)}</span></div>` : ''}
