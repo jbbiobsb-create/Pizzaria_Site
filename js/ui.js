@@ -161,7 +161,7 @@ function observarFixos() {
 
 export function montarFooter() {
   config().then((c) => {
-    const lojas = (c.lojas || []).map((l) => `<p><a href="${esc(urlCasa(l.slug))}"><b>${esc(l.nome)}</b></a>: ${esc(enderecoLoja(l))}</p>`).join('');
+    const lojas = (c.lojas || []).map((l) => `<p class="footer-loja"><a href="${esc(urlCasa(l.slug))}"><b>${esc(l.nome)}</b></a><span>${esc(enderecoLoja(l))}</span></p>`).join('');
     const nomes = (c.lojas || []).map((l) => l.nome);
     const inst = c.institucional || {};
     const https = (u) => (/^https:\/\/[^\s"'<>]+$/i.test(String(u || '').trim()) ? String(u).trim() : '');
