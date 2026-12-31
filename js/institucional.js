@@ -2,7 +2,7 @@
 // Usado pela home (js/pages/home.js) e pelas páginas institucionais (js/pages/inst.js).
 import { enviarContato } from './api.js';
 import { qs, qsa, esc, toast, mascaraTelefone, soDigitos, lerLS, whatsappLink, track, resumoHorario } from './util.js';
-import { enderecoLoja, fornoTexto } from './ui.js';
+import { enderecoLoja, fornoTexto, config } from './ui.js';
 import { LS } from './config.js';
 import { icone } from './icons.js';
 import { AVALIACOES_EXTERNAS, IMPRENSA, dataPost } from './conteudo.js';
@@ -185,12 +185,14 @@ export function ligarFormulario(form, tipo, { aoEnviar, validar } = {}) {
     for (const el of form.elements) if (el.name?.startsWith('d_') && el.value && (el.type !== 'radio' || el.checked)) dados[el.name.slice(2)] = el.value.trim();
     const payload = { tipo, nome: f.nome.value.trim(), telefone: f.telefone.value, email: f.email?.value.trim() || null, mensagem: f.mensagem?.value.trim() || null, dados, site: f.site?.value || '' };
     if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
+    const texto = textoWhats(form, tipo, payload); const pai = form.parentNode;
     try {
       const r = await enviarContato(payload);
-      if (!r.ok) { mostrarErro(r.erro || 'Não foi possível enviar agora.'); return; }
+      if (!r.ok) { mostrarErro(r.erro || 'Não foi possível enviar agora.'); await oferecerWhats(form, pai, payload, texto, null, true); return; }
       track('contato_enviado', { tipo });
       aoEnviar ? aoEnviar(r, payload) : sucesso(form, r);
-    } catch { mostrarErro('Sem conexão agora. Tente de novo em instantes ou fale pelo WhatsApp.'); }
+      await oferecerWhats(form, pai, payload, texto, r?.protocolo);
+    } catch { mostrarErro('Sem conexão agora. Você pode mandar direto pelo WhatsApp.'); await oferecerWhats(form, pai, payload, texto, null, true); }
     finally { if (btn) { btn.disabled = false; btn.innerHTML = rotulo; } }
   });
 
@@ -199,6 +201,42 @@ export function ligarFormulario(form, tipo, { aoEnviar, validar } = {}) {
     erro.innerHTML = `${icone('alerta')} <span>${esc(m)}</span>`; erro.hidden = false;
     erro.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
+}
+
+// ---- o formulário também vai para o WhatsApp da casa (a equipe recebe na hora; o registro fica no painel)
+const TITULO_WHATS = { evento: 'Pedido de orçamento de evento', empresa: 'Pedido de proposta para empresa', giftcard: 'Pedido de vale-presente', trabalhe: 'Quero trabalhar na Sesconetto\'s', contato: 'Mensagem pelo site' };
+function textoWhats(form, tipo, p) {
+  const linhas = [`*${TITULO_WHATS[tipo] || 'Contato pelo site'}*`, `Nome: ${p.nome}`, `Celular: ${p.telefone}`];
+  if (p.email) linhas.push(`E-mail: ${p.email}`);
+  for (const el of form.elements) {
+    if (!el.name?.startsWith('d_') || !el.value || (el.type === 'radio' && !el.checked)) continue;
+    const rot = (form.querySelector(`label[for="${el.id}"]`)?.textContent || el.name.slice(2)).replace(/\*|opcional/g, '').trim();
+    let v = el.tagName === 'SELECT' ? el.options[el.selectedIndex]?.text : el.value.trim();
+    if (el.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(v)) v = v.split('-').reverse().join('/');
+    if (el.type === 'radio') { const r = form.querySelector(`label[for="${el.id}"]`) || el.closest('label'); v = (r?.textContent || v).trim(); }
+    linhas.push(`${rot}: ${v}`);
+  }
+  if (p.mensagem) linhas.push('', p.mensagem);
+  return linhas.join('\n');
+}
+async function oferecerWhats(form, pai, p, texto, protocolo, falhou = false) {
+  let numero = '';
+  try {
+    const c = await config();
+    const nomeLoja = p.dados?.loja; const l = nomeLoja && (c.lojas || []).find((x) => x.nome === nomeLoja);
+    numero = soDigitos(l && c.institucional?.lojas?.[l.slug]?.whatsapp) || soDigitos(c.whatsapp);
+  } catch {}
+  if (numero.length < 12) return;
+  const link = whatsappLink(numero, texto + (protocolo ? `\n\nProtocolo nº ${protocolo}` : ''));
+  const caixa = document.createElement('p');
+  caixa.className = 'marca-acoes enviar-whats';
+  caixa.innerHTML = `<a class="btn btn-lg btn-block" href="${esc(link)}" target="_blank" rel="noopener">${icone('wa')} ${falhou ? 'Enviar pelo WhatsApp' : 'Enviar também no WhatsApp'}</a>`;
+  pai?.querySelectorAll('.enviar-whats').forEach((x) => x.remove());
+  const alvo = (form.isConnected ? form : pai?.querySelector('.enviado')) || null;
+  if (alvo) alvo.after(caixa); else pai?.append(caixa);
+  track('contato_whatsapp', { auto: !falhou });
+  // abre o WhatsApp já com a mensagem pronta; se o navegador bloquear, o botão fica na tela
+  if (!falhou) { const w = window.open(link, '_blank', 'noopener'); void w; }
 }
 
 export function sucesso(form, r, texto = 'Recebemos sua mensagem. A equipe responde pelo WhatsApp.') {
