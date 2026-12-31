@@ -23,6 +23,8 @@ export function carregarCardapio(forcar = false) {
 }
 
 function indexar(d) {
+  // sabor tirado do cardápio pela casa (tag no painel): some do site, em vez de aparecer como esgotado
+  d.sabores = d.sabores.filter((x) => !(x.tags || []).includes('fora-do-cardapio'));
   d.saboresPorSlug = Object.fromEntries(d.sabores.map((s) => [s.slug, s]));
   d.produtosPorSlug = Object.fromEntries(d.produtos.map((p) => [p.slug, p]));
   d.tamanhosPorSlug = Object.fromEntries(d.tamanhos.map((t) => [t.slug, t]));

@@ -132,4 +132,7 @@ begin
   update public.sabores set disponivel=false where slug='verona';                            -- desativada na Saipos em 31/12
   update public.categorias set ativo=false where slug='combos';
   update public.produtos set disponivel=false where slug='combo-solteirao';
+  -- tirados do cardápio a pedido da casa: ficam no banco, mas somem do site (js/api.js)
+  update public.sabores set disponivel=false, tags=array_append(array_remove(tags,'fora-do-cardapio'),'fora-do-cardapio')
+    where slug in ('trentino','genova','bacalhau','verona','calzone-toscana','calzone-trentino');
 end $c$;
